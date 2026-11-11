@@ -105,6 +105,9 @@ const TimestampConverterPage = lazy(() =>
     default: module.TimestampConverterPage,
   })),
 );
+const AudioConverterPage = lazy(() =>
+  import("@/routes/AudioConverterPage").then((module) => ({ default: module.AudioConverterPage })),
+);
 
 function RouteLoadingFallback() {
   return (
@@ -313,6 +316,12 @@ const timestampConverterRoute = createRoute({
   component: withLazySuspense(TimestampConverterPage)
 });
 
+const audioConverterRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/audio-converter",
+  component: withLazySuspense(AudioConverterPage),
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   markdownToPdfRoute,
@@ -342,7 +351,8 @@ const routeTree = rootRoute.addChildren([
   passwordGeneratorRoute,
   base64Route,
   regexTesterRoute,
-  timestampConverterRoute
+  timestampConverterRoute,
+  audioConverterRoute
 ]);
 
 export const router = createRouter({

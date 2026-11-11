@@ -6,6 +6,27 @@
    surfaces so they fall back to solid for users who ask for less transparency. */
 @custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
 
+.audio-wave-bar {
+  display: block;
+  width: 2px;
+  height: 28px;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: center;
+  transition: transform 80ms linear;
+}
+.audio-loading-bar {
+  animation: audio-loading 1.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes audio-loading {
+  from { transform: translateX(-130%); }
+  to { transform: translateX(400%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .audio-wave-bar { transition: none; }
+  .audio-loading-bar { animation: none; width: 100%; }
+}
+
 @theme {
   --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;

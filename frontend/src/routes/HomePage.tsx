@@ -18,6 +18,7 @@ import {
   ScanSearch,
   Search,
   Sparkles,
+  Music2,
 } from "lucide-react";
 import { ToolCard } from "@/components/home/ToolCard";
 import {
@@ -64,6 +65,7 @@ const toolIcons: Record<ToolId, LucideIcon> = {
   // Hidden sub-routes, but the map is keyed by every ToolId.
   "docx-to-pdf": FileType,
   "docx-to-markdown": FileCode,
+  "audio-converter": Music2,
 };
 
 type CategoryFilter = "all" | "pdf" | "json" | "ai" | "security" | "utils";

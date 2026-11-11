@@ -21,7 +21,8 @@ export type ToolId =
   | "image-to-ico"
   | "docx-converter"
   | "docx-to-pdf"
-  | "docx-to-markdown";
+  | "docx-to-markdown"
+  | "audio-converter";
 
 export type ToolPath =
   | "/markdown-to-pdf"
@@ -46,7 +47,8 @@ export type ToolPath =
   | "/image-converter/to-ico"
   | "/docx-converter"
   | "/docx-converter/to-pdf"
-  | "/docx-converter/to-markdown";
+  | "/docx-converter/to-markdown"
+  | "/audio-converter";
 
 export interface ToolDefinition {
   id: ToolId;
@@ -303,5 +305,15 @@ export const tools: ToolDefinition[] = [
     metaDescription:
       "Convert Word .docx to Markdown in your browser. Headings, tables and lists preserved, images exported alongside. No uploads.",
     metaKeywords: ["docx to markdown", "word to markdown", "docx to md", "convert word to markdown"],
+  },
+  {
+    id: "audio-converter",
+    name: "Audio Converter",
+    description: "Convert audio files between MP3, M4A, WAV, OGG, and FLAC formats on your device.",
+    path: "/audio-converter",
+    ctaLabel: "Open",
+    sitemapPriority: "0.8",
+    metaDescription: "Convert audio between MP3, M4A, WAV, OGG, and FLAC in your browser. Your files stay on your device.",
+    metaKeywords: ["audio converter", "mp3 converter", "m4a to mp3", "wav converter", "audio format"],
   },
 ];

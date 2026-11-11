@@ -11,6 +11,7 @@ const navLinkClass =
 export function AppLayout() {
   const location = useLocation();
   const isHomeRoute = location.pathname === "/";
+  const isAudioConverterRoute = location.pathname === "/audio-converter";
 
   return (
     <div className="relative h-screen bg-background text-foreground overflow-hidden p-2 md:p-3">
@@ -23,7 +24,7 @@ export function AppLayout() {
       <div className="relative z-10 mx-auto flex h-full w-full flex-col px-1 pt-1 md:px-0 bg-transparent">
         <main
           className={cn(
-            "flex-1 mx-auto w-full border border-border/70 rounded-3xl relative bg-card/65 backdrop-blur-md shadow-glass",
+            "mx-auto w-full border border-border/70 rounded-3xl relative bg-card/65 backdrop-blur-md shadow-glass h-full max-h-[calc(100vh-2rem)] overflow-y-auto hide-scrollbar flex-1",
             isHomeRoute ? "overflow-visible" : "overflow-y-auto hide-scrollbar",
           )}
         >
