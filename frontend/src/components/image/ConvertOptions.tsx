@@ -105,7 +105,7 @@ export function ConvertOptions({ target, settings, hasSvg, onChange }: ConvertOp
       </div>
 
       {!isIcon && (
-        <div className="space-y-1.5">
+        <div className="space-y-1.5 col-span-2">
           <Label htmlFor="convert-max-width">Max size (px)</Label>
           <div className="flex items-center gap-2">
             <input

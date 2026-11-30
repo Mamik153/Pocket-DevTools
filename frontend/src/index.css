@@ -393,3 +393,56 @@ body {
     animation: sparkle-pulse 3.6s ease-in-out infinite;
   }
 }
+
+.checkerboard-bg {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #eef2f7 25%, transparent 25%),
+    linear-gradient(-45deg, #eef2f7 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #eef2f7 75%),
+    linear-gradient(-45deg, transparent 75%, #eef2f7 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.image-preview-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.image-preview-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.image-preview-dialog[open] {
+  opacity: 1;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@starting-style {
+  .image-preview-dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .image-preview-dialog[open] {
+    transform: scale(1);
+  }
+  @starting-style {
+    .image-preview-dialog[open] {
+      transform: scale(0.95);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-preview-dialog[open] {
+    transition-duration: 0.1s;
+  }
+}

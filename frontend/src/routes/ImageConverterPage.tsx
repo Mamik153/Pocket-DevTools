@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, FileImage, Image as ImageIcon, ShieldCheck, Star } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -102,6 +102,7 @@ export const ToIcoPage = () => <ImageConvertRoute mode={IMAGE_MODES[3]} />;
 
 function ImageConvertRoute({ mode }: { mode: ImageMode }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [hasFiles, setHasFiles] = useState(false);
 
   // Arriving here unmounts the card that was clicked, which drops focus to
   // <body> and sends the next Tab to the top of the document. Move it
@@ -119,17 +120,19 @@ function ImageConvertRoute({ mode }: { mode: ImageMode }) {
       className="max-w-7xl mx-auto w-full"
     >
       <div className="space-y-5">
-        <PrivacyNote />
+        {!hasFiles && <PrivacyNote />}
         {/* No back link here — ToolPageLayout's own one already goes up a level. */}
-        <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold">
-          {mode.label}
-        </h2>
+        {!hasFiles && (
+          <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold">
+            {mode.label}
+          </h2>
+        )}
         {/*
           Do NOT wrap this in AnimatePresence. ConvertPanel relies on unmount to
           abandon an in-flight batch; an exit animation holds it mounted past
           the state change. Same reasoning as PdfToolkit.tsx:107-114.
         */}
-        <ConvertPanel key={mode.target} target={mode.target} />
+        <ConvertPanel key={mode.target} target={mode.target} onActiveChange={setHasFiles} />
       </div>
     </ToolPageLayout>
   );

@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, Loader2, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Download, Loader2, Plus, Trash2, X, ZoomIn } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { FileSizePreview } from "@/components/common/FileSizePreview";
 import { ConvertOptions } from "@/components/image/ConvertOptions";
+import {
+  ImagePreviewDialog,
+  type PreviewableImage,
+} from "@/components/image/ImagePreviewDialog";
 import { ImageThumbnail } from "@/components/image/ImageThumbnail";
 import { Button } from "@/components/ui/button";
 import {
   convertImage,
   dedupeNames,
+  isConvertibleImage,
   outputName,
   sniffImageFormat,
   DEFAULT_ICO_SIZES,
@@ -33,18 +38,54 @@ const initialSettings = (target: ConvertTarget): ConvertSettings => ({
   svgRenderSize: DEFAULT_SVG_RENDER_PX,
 });
 
-export function ConvertPanel({ target }: { target: ConvertTarget }) {
+export function ConvertPanel({
+  target,
+  onActiveChange,
+}: {
+  target: ConvertTarget;
+  onActiveChange?: (active: boolean) => void;
+}) {
   const [files, setFiles] = useState<AcceptedFile[]>([]);
   const [results, setResults] = useState<Record<string, Result>>({});
   const [settings, setSettings] = useState<ConvertSettings>(() => initialSettings(target));
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [addError, setAddError] = useState<string | null>(null);
+  const addInputRef = useRef<HTMLInputElement>(null);
   // Generation counter: guards against a superseded run resolving after a newer
   // one. Same pattern as ImageToPdfPanel, UnlockPanel and CompressPanel.
   const requestIdRef = useRef(0);
 
-  const addFiles = useCallback((files: AcceptedFile[]) => {
-    setFiles((current) => [...current, ...files]);
+  useEffect(() => {
+    onActiveChange?.(files.length > 0);
+  }, [files.length, onActiveChange]);
+
+  const addFiles = useCallback((incoming: AcceptedFile[]) => {
+    setFiles((current) => [...current, ...incoming]);
   }, []);
+
+  const handleMoreInput = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const accepted: AcceptedFile[] = [];
+    const rejected: string[] = [];
+    for (const file of Array.from(fileList)) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (!isConvertibleImage(bytes)) {
+        rejected.push(file.name);
+        continue;
+      }
+      accepted.push({
+        id: crypto.randomUUID(),
+        name: file.name,
+        size: file.size,
+        bytes,
+      });
+    }
+    setAddError(
+      rejected.length > 0 ? `Skipped unsupported file(s): ${rejected.join(", ")}` : null,
+    );
+    if (accepted.length > 0) addFiles(accepted);
+  };
 
   const run = useCallback(async (current: AcceptedFile[], activeSettings: ConvertSettings) => {
     const requestId = ++requestIdRef.current;
@@ -88,21 +129,43 @@ export function ConvertPanel({ target }: { target: ConvertTarget }) {
     setSettings((current) => ({ ...current, ...patch }));
   };
 
-  const rows = files.map((file) => {
-    const format = sniffImageFormat(file.bytes);
-    return {
-      ...file,
-      output: results[file.id]?.output ?? null,
-      error: results[file.id]?.error ?? null,
-      note: format === "gif" || format === "webp" ? "Animated sources convert their first frame." : null,
-    };
-  });
+  const rows = useMemo(
+    () =>
+      files.map((file) => {
+        const format = sniffImageFormat(file.bytes);
+        return {
+          ...file,
+          output: results[file.id]?.output ?? null,
+          error: results[file.id]?.error ?? null,
+          note:
+            format === "gif" || format === "webp"
+              ? "Animated sources convert their first frame."
+              : null,
+        };
+      }),
+    [files, results],
+  );
+
   const converted = rows.filter((row) => row.output);
   const hasSvg = rows.some((row) => sniffImageFormat(row.bytes) === "svg");
-
-  // Every row has finished, one way or the other.
   const settled = rows.length > 0 && rows.every((row) => row.output || row.error);
   const canDownload = settled && converted.length > 0 && progress === null;
+
+  const previewItems: PreviewableImage[] = useMemo(
+    () =>
+      converted.map((row) => ({
+        id: row.id,
+        name: row.name,
+        originalBytes: row.bytes,
+        originalSize: row.size,
+        outputBlob: row.output as Blob,
+        outputFilename: outputName(row.name, target),
+      })),
+    [converted, target],
+  );
+
+  const activePreviewIdx = previewItems.findIndex((item) => item.id === previewId);
+  const activePreviewItem = activePreviewIdx >= 0 ? previewItems[activePreviewIdx] : null;
 
   const onDownloadAll = async () => {
     // Zipping a single file just makes the user unzip it again.
@@ -121,116 +184,256 @@ export function ConvertPanel({ target }: { target: ConvertTarget }) {
     );
   };
 
+  if (rows.length === 0) {
+    return (
+      <div className="space-y-4">
+        <FileDropzone
+          kind="convertible"
+          multiple
+          label="Drop images here, or click to choose"
+          onAccept={addFiles}
+        />
+
+        <p className="text-sm text-muted-foreground">
+          JPEG, PNG, GIF, BMP, WebP, AVIF and SVG in. Everything is converted in this tab — no file
+          is uploaded.
+        </p>
+
+        <ConvertOptions
+          target={target}
+          settings={settings}
+          hasSvg={hasSvg}
+          onChange={onSettingsChange}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <FileDropzone
-        kind="convertible"
+      <input
+        ref={addInputRef}
+        type="file"
+        accept="image/*,.svg"
         multiple
-        label={rows.length === 0 ? "Drop images here, or click to choose" : "Add more images"}
-        onAccept={addFiles}
+        className="sr-only"
+        onChange={(event) => {
+          void handleMoreInput(event.target.files);
+          event.target.value = "";
+        }}
       />
 
-      <p className="text-sm text-muted-foreground">
-        JPEG, PNG, GIF, BMP, WebP, AVIF and SVG in. Everything is converted in this tab — no file
-        is uploaded.
-      </p>
-
-      <ConvertOptions
-        target={target}
-        settings={settings}
-        hasSvg={hasSvg}
-        onChange={onSettingsChange}
-      />
-
-      {rows.length > 0 && (
-        <p aria-live="polite" aria-atomic="true">
-          <FileSizePreview
-            originalSize={rows.reduce((total, row) => total + row.size, 0)}
-            outputSize={
-              converted.length === rows.length
-                ? converted.reduce((total, row) => total + (row.output?.size ?? 0), 0)
-                : undefined
-            }
-            pending={progress !== null}
-          />
-          {settled && rows.some((row) => row.error) && (
-            <span className="text-xs text-destructive">Some files failed. Sizes below show each result.</span>
-          )}
-        </p>
-      )}
-
-      {rows.length > 0 && (
-        <ul className="space-y-2">
-          {rows.map((row) => (
-            <li
-              key={row.id}
-              className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm"
-            >
-              {row.output && <ImageThumbnail blob={row.output} />}
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{row.name}</span>
-                <FileSizePreview
-                  originalSize={row.size}
-                  outputSize={row.output?.size}
-                  pending={!row.output && !row.error}
-                />
-                {row.error && (
-                  <span role="alert" className="block text-xs text-destructive">
-                    {row.error}
-                  </span>
-                )}
-                {row.note && !row.error && (
-                  <span className="block text-xs text-muted-foreground">{row.note}</span>
-                )}
-              </span>
-              {row.output && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => downloadBlob(row.output as Blob, outputName(row.name, target))}
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  {outputName(row.name, target).split(".").pop()?.toUpperCase()}
-                </Button>
-              )}
-              <button data-cuelume-tap=""
-                type="button"
-                aria-label={`Remove ${row.name}`}
-                onClick={() => setFiles((current) => current.filter((entry) => entry.id !== row.id))}
-                className="rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {rows.length > 0 && (
-        <div className="sticky bottom-0 flex items-center justify-between gap-3 rounded-xl border border-border bg-card/70 px-4 py-3 backdrop-blur-md reduced-transparency:bg-card reduced-transparency:backdrop-blur-none">
-          <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+      {/* Top Action & Summary Bar — keeps results front and center */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-xs">
+        <div className="space-y-0.5">
+          <p className="text-sm font-medium tabular-nums" aria-live="polite">
             {progress
-              ? `Converting ${progress.done} of ${progress.total}`
+              ? `Converting ${progress.done} of ${progress.total}…`
               : `${converted.length} of ${rows.length} converted`}
           </p>
-          {/*
-            Once every row has settled, downloading is the only thing left to do:
-            changing an option re-runs the batch by itself, so a lingering
-            Convert button would be a no-op sitting in the primary slot.
-          */}
+          <p className="text-xs text-muted-foreground" aria-live="polite" aria-atomic="true">
+            <FileSizePreview
+              originalSize={rows.reduce((total, row) => total + row.size, 0)}
+              outputSize={
+                converted.length === rows.length
+                  ? converted.reduce((total, row) => total + (row.output?.size ?? 0), 0)
+                  : undefined
+              }
+              pending={progress !== null}
+            />
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => addInputRef.current?.click()}
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Add more
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setFiles([]);
+              setPreviewId(null);
+              setAddError(null);
+            }}
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            Clear
+          </Button>
           {canDownload ? (
-            <Button onClick={() => void onDownloadAll()}>
+            <Button size="sm" onClick={() => void onDownloadAll()}>
               <Download className="h-4 w-4" aria-hidden="true" />
-              {converted.length > 1 ? `Download all (${converted.length}) as ZIP` : "Download"}
+              {converted.length > 1 ? `Download ZIP (${converted.length})` : "Download"}
             </Button>
           ) : (
-            <Button onClick={() => void run(rows, settings)} disabled={progress !== null}>
+            <Button
+              size="sm"
+              onClick={() => void run(rows, settings)}
+              disabled={progress !== null}
+            >
               {progress ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
               Convert
             </Button>
           )}
         </div>
+      </div>
+
+      {addError && (
+        <p role="alert" className="text-sm text-destructive">
+          {addError}
+        </p>
       )}
+
+      {settled && rows.some((row) => row.error) && (
+        <p className="text-xs text-destructive">
+          Some files failed. Check individual cards below for details.
+        </p>
+      )}
+
+      {/* Results-First Split Layout: Converted Gallery Left, Live Settings Right */}
+      <div className="grid gap-6 lg:grid-cols-12 items-start">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-8 stagger-list">
+          {rows.map((row) => {
+            const convertedFileName = outputName(row.name, target);
+            return (
+              <li
+                key={row.id}
+                className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-colors hover:border-primary/35"
+              >
+                {/* Clickable Preview Stage */}
+                {row.output ? (
+                  <button
+                    type="button"
+                    onClick={() => setPreviewId(row.id)}
+                    aria-label={`Preview ${convertedFileName}`}
+                    className="group relative flex h-44 w-full items-center justify-center overflow-hidden border-b border-border checkerboard-bg p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <ImageThumbnail
+                      blob={row.output}
+                      alt={`Converted preview of ${row.name}`}
+                      className="h-full w-full border-0 rounded-none transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
+                    />
+                    <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-border/80 bg-card/90 px-2.5 py-1 text-[11px] font-medium text-foreground shadow-sm opacity-90 transition-opacity group-hover:opacity-100">
+                      <ZoomIn className="h-3 w-3 text-primary" aria-hidden="true" />
+                      Preview
+                    </span>
+                  </button>
+                ) : (
+                  <div className="flex h-44 w-full items-center justify-center border-b border-border bg-secondary/25 p-4 text-xs text-muted-foreground">
+                    {row.error ? (
+                      <span role="alert" className="text-center text-destructive">
+                        {row.error}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-2">
+                        <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
+                        Converting…
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {/* Card Metadata & Actions */}
+                <div className="flex flex-1 flex-col justify-between gap-3 p-3.5 text-sm">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <p className="truncate font-medium" title={row.name}>
+                        {row.name}
+                      </p>
+                      <div className="text-xs text-muted-foreground">
+                        <FileSizePreview
+                          originalSize={row.size}
+                          outputSize={row.output?.size}
+                          pending={!row.output && !row.error}
+                        />
+                      </div>
+                      {row.note && !row.error && (
+                        <p className="text-[11px] text-muted-foreground">{row.note}</p>
+                      )}
+                    </div>
+
+                    <button
+                      data-cuelume-tap=""
+                      type="button"
+                      aria-label={`Remove ${row.name}`}
+                      onClick={() =>
+                        setFiles((current) => current.filter((entry) => entry.id !== row.id))
+                      }
+                      className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  {row.output && (
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => setPreviewId(row.id)}
+                      >
+                        <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+                        Preview
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => downloadBlob(row.output as Blob, convertedFileName)}
+                      >
+                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                        {convertedFileName.split(".").pop()?.toUpperCase()}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* Live Conversion Options Sidebar */}
+        <aside className="space-y-4 lg:col-span-4 lg:sticky lg:top-4">
+          <ConvertOptions
+            target={target}
+            settings={settings}
+            hasSvg={hasSvg}
+            onChange={onSettingsChange}
+          />
+          <FileDropzone
+            kind="convertible"
+            multiple
+            label="Drop more images to add"
+            onAccept={addFiles}
+          />
+        </aside>
+      </div>
+
+      <ImagePreviewDialog
+        item={activePreviewItem}
+        hasPrev={activePreviewIdx > 0}
+        hasNext={activePreviewIdx >= 0 && activePreviewIdx < previewItems.length - 1}
+        onPrev={() => {
+          if (activePreviewIdx > 0) setPreviewId(previewItems[activePreviewIdx - 1].id);
+        }}
+        onNext={() => {
+          if (activePreviewIdx >= 0 && activePreviewIdx < previewItems.length - 1) {
+            setPreviewId(previewItems[activePreviewIdx + 1].id);
+          }
+        }}
+        onClose={() => setPreviewId(null)}
+        onDownload={(item) => downloadBlob(item.outputBlob, item.outputFilename)}
+      />
     </div>
   );
 }
