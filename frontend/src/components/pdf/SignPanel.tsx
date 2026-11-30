@@ -10,6 +10,7 @@ import {
   Trash2,
   Type,
   Undo2,
+  X,
 } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { Button } from "@/components/ui/button";
@@ -508,9 +509,64 @@ export function SignPanel({ onActiveChange }: { onActiveChange?: (active: boolea
     }
   };
 
+  if (!file) {
+    return (
+      <div className="space-y-4">
+        <FileDropzone label="Drop a PDF here, or click to choose" onAccept={(files) => void onAcceptPdf(files)} />
+        {failure && (
+          <p role="alert" className="text-sm text-destructive">
+            {failure}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <FileDropzone label="Drop a PDF here, or click to choose" onAccept={(files) => void onAcceptPdf(files)} />
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+        <div className="min-w-0">
+          <span className="font-medium">{file.name}</span>{" "}
+          <span className="text-xs text-muted-foreground tabular-nums">
+            · {formatBytes(file.size)}
+            {pages.length > 0 ? ` · ${pages.length} page${pages.length === 1 ? "" : "s"}` : ""}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <FileDropzone compact label="Change PDF" onAccept={(files) => void onAcceptPdf(files)} />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              requestIdRef.current += 1;
+              setFile(null);
+              setPages([]);
+              setActivePageIdx(0);
+              setPlacements([]);
+              setSelectedPlacementId(null);
+              setFailure(null);
+            }}
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            Clear
+          </Button>
+          {pages.length > 0 && (
+            <Button
+              size="sm"
+              onClick={() => void onExport()}
+              disabled={exporting || placements.length === 0}
+            >
+              {exporting ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-4 w-4" aria-hidden="true" />
+              )}
+              {exporting ? "Signing…" : "Download signed PDF"}
+            </Button>
+          )}
+        </div>
+      </div>
 
       {loading && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">

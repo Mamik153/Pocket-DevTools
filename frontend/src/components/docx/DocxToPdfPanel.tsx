@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Printer } from "lucide-react";
+import { Loader2, Printer, X } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/pdf";
 
-export function DocxToPdfPanel() {
+export function DocxToPdfPanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [file, setFile] = useState<AcceptedFile | null>(null);
+  useEffect(() => {
+    onActiveChange?.(file !== null);
+  }, [file, onActiveChange]);
+
   const [failure, setFailure] = useState<string | null>(null);
   const [isRendering, setIsRendering] = useState(false);
   const [isReady, setIsReady] = useState(false);
@@ -109,18 +113,59 @@ export function DocxToPdfPanel() {
     printWindow.print();
   };
 
+  const clearFile = () => {
+    requestIdRef.current += 1;
+    previewRef.current?.replaceChildren();
+    setFile(null);
+    setFailure(null);
+    setIsReady(false);
+    setIsRendering(false);
+  };
+
   return (
     <div className="space-y-4">
-      <FileDropzone
-        kind="docx"
-        label={file ? "Choose a different document" : "Drop a .docx here, or click to choose"}
-        onAccept={(files) => void onAccept(files)}
-      />
+      {!file ? (
+        <>
+          <FileDropzone
+            kind="docx"
+            label="Drop a .docx here, or click to choose"
+            onAccept={(files) => void onAccept(files)}
+          />
+          <p className="text-sm text-muted-foreground">
+            The document is rendered with its own fonts, margins and page breaks, then sent to your
+            browser's print dialog — choose "Save as PDF". Nothing is uploaded.
+          </p>
+        </>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+          <div className="min-w-0">
+            <p className="truncate font-medium">{file.name}</p>
+            <p className="text-xs text-muted-foreground tabular-nums">
+              {formatBytes(file.size)}
+              {isRendering ? " · Rendering preview…" : isReady ? " · Ready to save as PDF" : ""}
+            </p>
+          </div>
 
-      <p className="text-sm text-muted-foreground">
-        The document is rendered with its own fonts, margins and page breaks, then sent to your
-        browser's print dialog — choose "Save as PDF". Nothing is uploaded.
-      </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <FileDropzone
+              compact
+              kind="docx"
+              label="Change DOCX"
+              onAccept={(files) => void onAccept(files)}
+            />
+            <Button variant="ghost" size="sm" onClick={clearFile}>
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              Clear
+            </Button>
+            {isReady && (
+              <Button size="sm" onClick={() => void onPrint()}>
+                <Printer className="h-4 w-4" aria-hidden="true" />
+                Save as PDF
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
 
       {failure && (
         <p role="alert" className="text-sm text-destructive">
@@ -131,7 +176,7 @@ export function DocxToPdfPanel() {
       {isRendering && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Rendering…
+          Rendering document preview…
         </p>
       )}
 
@@ -143,22 +188,10 @@ export function DocxToPdfPanel() {
         ref={previewRef}
         className={
           isReady
-            ? "max-h-[70vh] overflow-auto rounded-xl border border-border bg-white p-2"
+            ? "max-h-[75vh] overflow-auto rounded-xl border border-border bg-white p-2 shadow-sm"
             : "hidden"
         }
       />
-
-      {isReady && file && (
-        <div className="sticky bottom-0 flex items-center justify-between gap-3 rounded-xl border border-border bg-card/70 px-4 py-3 backdrop-blur-md reduced-transparency:bg-card reduced-transparency:backdrop-blur-none">
-          <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-            {file.name} · {formatBytes(file.size)}
-          </p>
-          <Button onClick={() => void onPrint()}>
-            <Printer className="h-4 w-4" aria-hidden="true" />
-            Save as PDF
-          </Button>
-        </div>
-      )}
     </div>
   );
 }

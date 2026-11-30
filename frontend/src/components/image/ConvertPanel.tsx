@@ -432,7 +432,9 @@ export function ConvertPanel({
           }
         }}
         onClose={() => setPreviewId(null)}
-        onDownload={(item) => downloadBlob(item.outputBlob, item.outputFilename)}
+        onDownload={(item) => {
+          if (item.outputBlob) downloadBlob(item.outputBlob, item.outputFilename);
+        }}
       />
     </div>
   );

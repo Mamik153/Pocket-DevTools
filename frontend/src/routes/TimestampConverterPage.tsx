@@ -31,7 +31,8 @@ export function TimestampConverterPage() {
   const [timeInput, setTimeInput] = useState(toTimeInputValue(initialDate));
   const [selectedDate, setSelectedDate] = useState<Date>(initialDate);
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [epochError, setEpochError] = useState<string | null>(null);
+  const [dateError, setDateError] = useState<string | null>(null);
   const dateInput = useMemo(() => toDateInputValue(selectedDate), [selectedDate]);
   const dateLabel = useMemo(
     () => selectedDate.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }),
@@ -56,33 +57,33 @@ export function TimestampConverterPage() {
   const convertEpochToDate = () => {
     const numericValue = Number(epochInput.trim());
     if (!Number.isFinite(numericValue)) {
-      setError("Epoch value must be numeric.");
+      setEpochError("Epoch value must be numeric.");
       return;
     }
 
     const assumedMilliseconds = numericValue < 1_000_000_000_000 ? numericValue * 1000 : numericValue;
     const date = new Date(assumedMilliseconds);
     if (Number.isNaN(date.getTime())) {
-      setError("Epoch value is out of range.");
+      setEpochError("Epoch value is out of range.");
       return;
     }
 
     const localDateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
     setTimeInput(toTimeInputValue(date));
     setSelectedDate(localDateOnly);
-    setError(null);
+    setEpochError(null);
   };
 
   const convertDateToEpoch = () => {
     const dateValue = toDateInputValue(selectedDate);
     const date = new Date(`${dateValue}T${timeInput}`);
     if (Number.isNaN(date.getTime())) {
-      setError("Date value is invalid.");
+      setDateError("Date value is invalid.");
       return;
     }
 
     setEpochInput(date.getTime().toString());
-    setError(null);
+    setDateError(null);
   };
 
   return (
@@ -111,6 +112,7 @@ export function TimestampConverterPage() {
             <div className="flex flex-wrap gap-2">
               <Button onClick={convertEpochToDate}>To Date</Button>
             </div>
+            {epochError ? <p className="text-sm text-rose-700" role="alert">{epochError}</p> : null}
             {humanReadable ? (
               <p className="rounded-md border border-border/70 bg-secondary/20 p-2 font-mono text-xs">{humanReadable}</p>
             ) : null}
@@ -170,7 +172,7 @@ export function TimestampConverterPage() {
               </label>
             </div>
             <Button onClick={convertDateToEpoch}>To Epoch (ms)</Button>
-            {error ? <p className="text-sm text-rose-700">{error}</p> : null}
+            {dateError ? <p className="text-sm text-rose-700" role="alert">{dateError}</p> : null}
           </CardContent>
         </Card>
       </section>

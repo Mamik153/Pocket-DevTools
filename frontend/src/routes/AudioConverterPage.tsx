@@ -330,7 +330,7 @@ export function AudioConverterPage() {
             className="sr-only"
             onChange={(event) => acceptFile(event.target.files?.[0])}
           />
-          {source && !output && (
+          {source && (
             <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
               <label className="space-y-2 text-sm font-medium">
                 Convert to
@@ -348,7 +348,12 @@ export function AudioConverterPage() {
                 </Select>
               </label>
               <Button className="h-11" onClick={() => void convert()} disabled={busy}>
-                <Music2 className="h-4 w-4" />{busy ? "Converting…" : `Convert to ${target.toUpperCase()}`}
+                <Music2 className="h-4 w-4" />
+                {busy
+                  ? "Converting…"
+                  : output
+                    ? `Convert again to ${target.toUpperCase()}`
+                    : `Convert to ${target.toUpperCase()}`}
               </Button>
             </div>
           )}

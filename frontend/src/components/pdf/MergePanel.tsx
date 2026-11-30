@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Reorder } from "framer-motion";
-import { Download, Loader2 } from "lucide-react";
+import { Download, Loader2, X } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { ReorderableRow } from "@/components/pdf/ReorderableRow";
 import { Button } from "@/components/ui/button";
@@ -68,53 +68,51 @@ export function MergePanel({ onActiveChange }: { onActiveChange?: (active: boole
     }
   };
 
-  return (
-    <div className="space-y-4">
+  if (rows.length === 0) {
+    return (
       <FileDropzone
         multiple
-        label={
-          rows.length === 0
-            ? "Drop PDFs here, or click to choose"
-            : "Add more PDFs"
-        }
+        label="Drop PDFs here, or click to choose"
         onAccept={(files) => void addFiles(files)}
       />
+    );
+  }
 
-      {rows.length > 0 && (
-        <Reorder.Group axis="y" values={rows} onReorder={setRows} className="space-y-2">
-          {rows.map((row) => (
-            <ReorderableRow
-              key={row.id}
-              value={row}
-              name={row.name}
-              error={row.error}
-              meta={`${formatBytes(row.size)}${row.pageCount === null ? "" : ` \u00b7 ${row.pageCount} page${row.pageCount === 1 ? "" : "s"}`}`}
-              index={rows.findIndex((item) => item.id === row.id)}
-              total={rows.length}
-              onMove={(from, to) => setRows((current) => moveItem(current, from, to))}
-              onRemove={() => setRows((current) => current.filter((item) => item.id !== row.id))}
-            />
-          ))}
-        </Reorder.Group>
-      )}
-
-      {failure && (
-        <p role="alert" className="text-sm text-destructive">
-          {failure}
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
+        <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+          {progress
+            ? `Merging file ${progress.done} of ${progress.total}`
+            : pendingCount > 0
+              ? `Checking ${pendingCount} file${pendingCount === 1 ? "" : "s"}…`
+              : `${usable.length} PDF${usable.length === 1 ? "" : "s"} ready to merge`}
         </p>
-      )}
 
-      {rows.length > 0 && (
-        // Translucent action bar with the list scrolling under it.
-        <div className="sticky bottom-0 flex items-center justify-between gap-3 rounded-xl border border-border bg-card/70 px-4 py-3 backdrop-blur-md reduced-transparency:bg-card reduced-transparency:backdrop-blur-none">
-          <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-            {progress
-              ? `Merging file ${progress.done} of ${progress.total}`
-              : pendingCount > 0
-                ? `Checking ${pendingCount} file${pendingCount === 1 ? "" : "s"}…`
-                : `${usable.length} file${usable.length === 1 ? "" : "s"} ready`}
-          </p>
-          <Button onClick={() => void onExport()} disabled={usable.length < 2 || progress !== null}>
+        <div className="flex flex-wrap items-center gap-2">
+          <FileDropzone
+            compact
+            multiple
+            label="Add more PDFs"
+            onAccept={(files) => void addFiles(files)}
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={progress !== null}
+            onClick={() => {
+              setRows([]);
+              setFailure(null);
+            }}
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            Clear
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => void onExport()}
+            disabled={usable.length < 2 || progress !== null}
+          >
             {progress ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
@@ -123,8 +121,29 @@ export function MergePanel({ onActiveChange }: { onActiveChange?: (active: boole
             Export merged PDF
           </Button>
         </div>
+      </div>
+
+      {failure && (
+        <p role="alert" className="text-sm text-destructive">
+          {failure}
+        </p>
       )}
+
+      <Reorder.Group axis="y" values={rows} onReorder={setRows} className="space-y-2">
+        {rows.map((row, index) => (
+          <ReorderableRow
+            key={row.id}
+            value={row}
+            name={row.name}
+            error={row.error}
+            meta={`${formatBytes(row.size)}${row.pageCount === null ? "" : ` · ${row.pageCount} page${row.pageCount === 1 ? "" : "s"}`}`}
+            index={index}
+            total={rows.length}
+            onMove={(from, to) => setRows((current) => moveItem(current, from, to))}
+            onRemove={() => setRows((current) => current.filter((item) => item.id !== row.id))}
+          />
+        ))}
+      </Reorder.Group>
     </div>
   );
 }
-

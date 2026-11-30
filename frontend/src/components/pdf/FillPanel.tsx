@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Download, Loader2, Lock } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Loader2, Lock, X } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -103,9 +103,60 @@ export function FillPanel({ onActiveChange }: { onActiveChange?: (active: boolea
 
   const currentPage = pages[activePageIdx];
 
+  if (!file) {
+    return (
+      <div className="space-y-4">
+        <FileDropzone label="Drop a fillable PDF here, or click to choose" onAccept={(files) => void onAccept(files)} />
+        {failure && (
+          <p role="alert" className="text-sm text-destructive">
+            {failure}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <FileDropzone label="Drop a fillable PDF here, or click to choose" onAccept={(files) => void onAccept(files)} />
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+        <div className="min-w-0">
+          <span className="font-medium">{file.name}</span>{" "}
+          <span className="text-xs text-muted-foreground tabular-nums">
+            · {formatBytes(file.size)}
+            {fields.length > 0 ? ` · ${fields.length} field${fields.length === 1 ? "" : "s"}` : ""}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <FileDropzone compact label="Change PDF" onAccept={(files) => void onAccept(files)} />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              requestIdRef.current += 1;
+              setFile(null);
+              setFields([]);
+              setValues({});
+              setPages([]);
+              setActivePageIdx(0);
+              setFailure(null);
+            }}
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            Clear
+          </Button>
+          {fields.length > 0 && pages.length > 0 && (
+            <Button size="sm" onClick={() => void onExport()} disabled={saving}>
+              {saving ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-4 w-4" aria-hidden="true" />
+              )}
+              {saving ? "Saving…" : lockAnswers ? "Download locked PDF" : "Download filled PDF"}
+            </Button>
+          )}
+        </div>
+      </div>
 
       {loading && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">

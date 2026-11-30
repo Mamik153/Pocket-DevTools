@@ -1,5 +1,5 @@
 import { Reorder, useDragControls, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUp, GripVertical, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Expand, GripVertical, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface ReorderableRowProps<T> {
@@ -9,6 +9,8 @@ interface ReorderableRowProps<T> {
   /** Secondary line: size, page count, dimensions. Ignored when `error` is set. */
   meta: string;
   error?: string | null;
+  thumbnailUrl?: string;
+  onPreview?: () => void;
   index: number;
   total: number;
   onMove: (from: number, to: number) => void;
@@ -24,6 +26,8 @@ export function ReorderableRow<T>({
   name,
   meta,
   error = null,
+  thumbnailUrl,
+  onPreview,
   index,
   total,
   onMove,
@@ -60,6 +64,20 @@ export function ReorderableRow<T>({
       >
         <GripVertical className="h-4 w-4" aria-hidden="true" />
       </button>
+
+      {thumbnailUrl && (
+        <button
+          type="button"
+          onClick={onPreview}
+          aria-label={`Preview ${name}`}
+          className="group relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-border checkerboard-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <img src={thumbnailUrl} alt="" className="h-full w-full object-cover" />
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+            <Expand className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </button>
+      )}
 
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{name}</p>

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, Loader2, LockOpen, ShieldCheck } from "lucide-react";
+import { Download, Loader2, LockOpen, ShieldCheck, X } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { decryptPdf, downloadBytes, inspectPdf } from "@/lib/pdf";
+import { decryptPdf, downloadBytes, formatBytes, inspectPdf } from "@/lib/pdf";
 
 type Status =
   | { kind: "idle" }
@@ -84,25 +84,54 @@ export function UnlockPanel({ onActiveChange }: { onActiveChange?: (active: bool
     [attempt],
   );
 
+  if (!file) {
+    return (
+      <div className="space-y-4">
+        <div className="space-y-2 rounded-xl border border-border bg-card px-4 py-3">
+          <p className="flex items-start gap-2 text-sm font-medium">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>Your PDF and your password never leave this browser.</span>
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Unlocking happens entirely on your own device. Nothing is uploaded to a server,
+            nothing is stored, and the password you type is never saved or logged — it is held
+            in memory only while this tool is open and discarded the moment you leave it.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            This works on PDFs you can already open, and on password-protected PDFs when you
+            know the password. It cannot guess or crack a password.
+          </p>
+        </div>
+
+        <FileDropzone label="Drop a locked PDF here, or click to choose" onAccept={(files) => void onAccept(files)} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <div className="space-y-2 rounded-xl border border-border bg-card px-4 py-3">
-        <p className="flex items-start gap-2 text-sm font-medium">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-          <span>Your PDF and your password never leave this browser.</span>
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Unlocking happens entirely on your own device. Nothing is uploaded to a server,
-          nothing is stored, and the password you type is never saved or logged — it is held
-          in memory only while this tool is open and discarded the moment you leave it.
-        </p>
-        <p className="text-sm text-muted-foreground">
-          This works on PDFs you can already open, and on password-protected PDFs when you
-          know the password. It cannot guess or crack a password.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+        <div className="min-w-0">
+          <p className="truncate font-medium">{file.name}</p>
+          <p className="text-xs text-muted-foreground tabular-nums">{formatBytes(file.size)}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <FileDropzone compact label="Change PDF" onAccept={(files) => void onAccept(files)} />
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              requestIdRef.current += 1;
+              setFile(null);
+              setPassword("");
+              setStatus({ kind: "idle" });
+            }}
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            Clear
+          </Button>
+        </div>
       </div>
-
-      <FileDropzone label="Drop a locked PDF here, or click to choose" onAccept={(files) => void onAccept(files)} />
 
       {status.kind === "working" && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -112,8 +141,8 @@ export function UnlockPanel({ onActiveChange }: { onActiveChange?: (active: bool
       )}
 
       {status.kind === "not-encrypted" && (
-        <p className="text-sm text-muted-foreground">
-          {file?.name} is not locked — there is nothing to remove.
+        <p className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+          {file.name} is not locked — there is nothing to remove.
         </p>
       )}
 
@@ -123,9 +152,9 @@ export function UnlockPanel({ onActiveChange }: { onActiveChange?: (active: bool
         </p>
       )}
 
-      {(status.kind === "needs-password" || status.kind === "error") && file && (
+      {(status.kind === "needs-password" || status.kind === "error") && (
         <form
-          className="space-y-2"
+          className="space-y-2 rounded-xl border border-border bg-card p-4"
           onSubmit={(event) => {
             event.preventDefault();
             void attempt(file, password, requestIdRef.current);
@@ -154,15 +183,20 @@ export function UnlockPanel({ onActiveChange }: { onActiveChange?: (active: bool
         </form>
       )}
 
-      {status.kind === "done" && file && (
-        <div className="space-y-2 rounded-xl border border-border bg-card px-4 py-3">
-          <p className="text-sm">Unlocked. The copy has no password and no restrictions.</p>
-          {status.rebuilt && (
-            <p className="text-sm text-muted-foreground">
-              This file needed a page-level rebuild, so bookmarks and form fields may
-              not have carried over.
+      {status.kind === "done" && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 px-4 py-3">
+          <div className="space-y-0.5 text-sm">
+            <p className="font-medium">Unlocked {file.name}. The copy has no password or restrictions.</p>
+            <p className="text-xs text-muted-foreground tabular-nums">
+              Output size: {formatBytes(status.bytes.length)}
             </p>
-          )}
+            {status.rebuilt && (
+              <p className="text-xs text-muted-foreground">
+                This file needed a page-level rebuild, so bookmarks and form fields may
+                not have carried over.
+              </p>
+            )}
+          </div>
           <Button onClick={() => downloadBytes(status.bytes, `unlocked-${file.name}`)}>
             <Download className="h-4 w-4" aria-hidden="true" />
             Download unlocked PDF

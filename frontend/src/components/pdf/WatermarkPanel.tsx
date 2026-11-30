@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Download, Loader2, Stamp } from "lucide-react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Download, Expand, Loader2, Stamp, X } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,7 +63,18 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const pressedOutsideRef = useRef(false);
+  const previewTitleId = useId();
   const requestIdRef = useRef(0);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (previewOpen && !dialog.open) dialog.showModal();
+    else if (!previewOpen && dialog.open) dialog.close();
+  }, [previewOpen]);
 
   useEffect(() => () => pages.forEach((p) => URL.revokeObjectURL(p.url)), [pages]);
 
@@ -147,9 +158,178 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
     }
   };
 
+  const renderWatermarkOverlay = (page: PreviewPage) =>
+    currentPageHasWatermark && text.trim() ? (
+      <svg
+        viewBox={`0 0 ${page.pdfWidth} ${page.pdfHeight}`}
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        aria-hidden="true"
+      >
+        {pattern === "center" && (
+          <text
+            x={page.pdfWidth / 2}
+            y={page.pdfHeight / 2}
+            fill={colorHex}
+            fillOpacity={opacity}
+            fontSize={fontSize}
+            fontFamily={cssFontFamily}
+            fontWeight={bold ? 700 : 400}
+            textAnchor="middle"
+            dominantBaseline="central"
+            transform={`rotate(${-rotationDeg} ${page.pdfWidth / 2} ${page.pdfHeight / 2})`}
+          >
+            {text}
+          </text>
+        )}
+
+        {pattern === "tiled" &&
+          (() => {
+            const approxW = text.length * fontSize * 0.58;
+            const stepX = Math.max(approxW + 60, 140) * tileSpacing;
+            const stepY = Math.max(fontSize + 90, 120) * tileSpacing;
+            const diag = Math.hypot(page.pdfWidth, page.pdfHeight);
+            const nodes: React.JSX.Element[] = [];
+            const rad = (rotationDeg * Math.PI) / 180;
+            let key = 0;
+            for (let row = -diag; row <= diag; row += stepY) {
+              const offset = Math.round(row / stepY) % 2 === 0 ? 0 : stepX * 0.5;
+              for (let col = -diag; col <= diag; col += stepX) {
+                const rx = col + offset;
+                const ry = row;
+                const cx =
+                  page.pdfWidth / 2 +
+                  rx * Math.cos(rad * 0.25) -
+                  ry * Math.sin(rad * 0.25);
+                const cy =
+                  page.pdfHeight / 2 -
+                  (rx * Math.sin(rad * 0.25) + ry * Math.cos(rad * 0.25));
+                if (
+                  cx > -approxW &&
+                  cx < page.pdfWidth + approxW &&
+                  cy > -fontSize &&
+                  cy < page.pdfHeight + fontSize
+                ) {
+                  nodes.push(
+                    <text
+                      key={key++}
+                      x={cx}
+                      y={cy}
+                      fill={colorHex}
+                      fillOpacity={opacity}
+                      fontSize={fontSize}
+                      fontFamily={cssFontFamily}
+                      fontWeight={bold ? 700 : 400}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      transform={`rotate(${-rotationDeg} ${cx} ${cy})`}
+                    >
+                      {text}
+                    </text>,
+                  );
+                }
+              }
+            }
+            return nodes;
+          })()}
+
+        {pattern !== "center" &&
+          pattern !== "tiled" &&
+          (() => {
+            const margin = 36;
+            const approxW = text.length * fontSize * 0.55;
+            const cx = pattern.endsWith("left")
+              ? margin + approxW / 2
+              : page.pdfWidth - margin - approxW / 2;
+            const cy = pattern.startsWith("top")
+              ? margin + fontSize / 2
+              : page.pdfHeight - margin - fontSize / 2;
+            return (
+              <text
+                x={cx}
+                y={cy}
+                fill={colorHex}
+                fillOpacity={opacity}
+                fontSize={fontSize}
+                fontFamily={cssFontFamily}
+                fontWeight={bold ? 700 : 400}
+                textAnchor="middle"
+                dominantBaseline="central"
+                transform={`rotate(${-rotationDeg} ${cx} ${cy})`}
+              >
+                {text}
+              </text>
+            );
+          })()}
+      </svg>
+    ) : null;
+
+  const isOutsideDialog = (event: React.PointerEvent<HTMLDialogElement>, dialog: HTMLDialogElement) => {
+    const rect = dialog.getBoundingClientRect();
+    return (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    );
+  };
+
+  if (!file) {
+    return (
+      <div className="space-y-4">
+        <FileDropzone label="Drop a PDF here, or click to choose" onAccept={(files) => void onAccept(files)} />
+        {failure && (
+          <p role="alert" className="text-sm text-destructive">
+            {failure}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <FileDropzone label="Drop a PDF here, or click to choose" onAccept={(files) => void onAccept(files)} />
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+        <div className="min-w-0">
+          <span className="font-medium">{file.name}</span>{" "}
+          <span className="text-xs text-muted-foreground tabular-nums">
+            · {formatBytes(file.size)}
+            {pages.length > 0 ? ` · ${pages.length} page${pages.length === 1 ? "" : "s"}` : ""}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <FileDropzone compact label="Change PDF" onAccept={(files) => void onAccept(files)} />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              requestIdRef.current += 1;
+              setFile(null);
+              setPages([]);
+              setPreviewIdx(0);
+              setPreviewOpen(false);
+              setFailure(null);
+            }}
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            Clear
+          </Button>
+          {pages.length > 0 && (
+            <Button
+              size="sm"
+              onClick={() => void onExport()}
+              disabled={!text.trim() || exporting}
+            >
+              {exporting ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Stamp className="h-4 w-4" aria-hidden="true" />
+              )}
+              {exporting ? "Applying…" : "Download PDF"}
+            </Button>
+          )}
+        </div>
+      </div>
 
       {loading && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -164,17 +344,12 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
         </p>
       )}
 
-      {file && pages.length > 0 && (
+      {pages.length > 0 && (
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           {/* Left: Live Page Preview */}
           <div className="space-y-3 lg:col-span-7">
             <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2 text-sm">
-              <span className="truncate font-medium">
-                {file.name}{" "}
-                <span className="text-xs font-normal text-muted-foreground tabular-nums">
-                  ({formatBytes(file.size)})
-                </span>
-              </span>
+              <span className="text-xs text-muted-foreground">Click preview to enlarge</span>
               <div className="flex items-center gap-1.5">
                 <Button
                   type="button"
@@ -203,118 +378,23 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
             </div>
 
             {currentPage && (
-              <div className="relative mx-auto overflow-hidden rounded-xl border border-border bg-white shadow-sm">
+              <button
+                type="button"
+                aria-label={`Open full preview of Page ${currentPage.pageNumber}`}
+                onClick={() => setPreviewOpen(true)}
+                className="group relative mx-auto block w-full overflow-hidden rounded-xl border border-border bg-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
                 <img
                   src={currentPage.url}
                   alt={`Page ${currentPage.pageNumber} preview`}
                   className="block w-full h-auto select-none"
                 />
-
-                {/* SVG watermark overlay matched precisely to PDF page points */}
-                {currentPageHasWatermark && text.trim() && (
-                  <svg
-                    viewBox={`0 0 ${currentPage.pdfWidth} ${currentPage.pdfHeight}`}
-                    className="pointer-events-none absolute inset-0 h-full w-full"
-                    aria-hidden="true"
-                  >
-                    {pattern === "center" && (
-                      <text
-                        x={currentPage.pdfWidth / 2}
-                        y={currentPage.pdfHeight / 2}
-                        fill={colorHex}
-                        fillOpacity={opacity}
-                        fontSize={fontSize}
-                        fontFamily={cssFontFamily}
-                        fontWeight={bold ? 700 : 400}
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        transform={`rotate(${-rotationDeg} ${currentPage.pdfWidth / 2} ${currentPage.pdfHeight / 2})`}
-                      >
-                        {text}
-                      </text>
-                    )}
-
-                    {pattern === "tiled" &&
-                      (() => {
-                        const approxW = text.length * fontSize * 0.58;
-                        const stepX = Math.max(approxW + 60, 140) * tileSpacing;
-                        const stepY = Math.max(fontSize + 90, 120) * tileSpacing;
-                        const diag = Math.hypot(currentPage.pdfWidth, currentPage.pdfHeight);
-                        const nodes: React.JSX.Element[] = [];
-                        const rad = (rotationDeg * Math.PI) / 180;
-                        let key = 0;
-                        for (let row = -diag; row <= diag; row += stepY) {
-                          const offset = Math.round(row / stepY) % 2 === 0 ? 0 : stepX * 0.5;
-                          for (let col = -diag; col <= diag; col += stepX) {
-                            const rx = col + offset;
-                            const ry = row;
-                            const cx =
-                              currentPage.pdfWidth / 2 +
-                              rx * Math.cos(rad * 0.25) -
-                              ry * Math.sin(rad * 0.25);
-                            const cy =
-                              currentPage.pdfHeight / 2 -
-                              (rx * Math.sin(rad * 0.25) + ry * Math.cos(rad * 0.25));
-                            if (
-                              cx > -approxW &&
-                              cx < currentPage.pdfWidth + approxW &&
-                              cy > -fontSize &&
-                              cy < currentPage.pdfHeight + fontSize
-                            ) {
-                              nodes.push(
-                                <text
-                                  key={key++}
-                                  x={cx}
-                                  y={cy}
-                                  fill={colorHex}
-                                  fillOpacity={opacity}
-                                  fontSize={fontSize}
-                                  fontFamily={cssFontFamily}
-                                  fontWeight={bold ? 700 : 400}
-                                  textAnchor="middle"
-                                  dominantBaseline="central"
-                                  transform={`rotate(${-rotationDeg} ${cx} ${cy})`}
-                                >
-                                  {text}
-                                </text>,
-                              );
-                            }
-                          }
-                        }
-                        return nodes;
-                      })()}
-
-                    {pattern !== "center" &&
-                      pattern !== "tiled" &&
-                      (() => {
-                        const margin = 36;
-                        const approxW = text.length * fontSize * 0.55;
-                        const cx = pattern.endsWith("left")
-                          ? margin + approxW / 2
-                          : currentPage.pdfWidth - margin - approxW / 2;
-                        const cy = pattern.startsWith("top")
-                          ? margin + fontSize / 2
-                          : currentPage.pdfHeight - margin - fontSize / 2;
-                        return (
-                          <text
-                            x={cx}
-                            y={cy}
-                            fill={colorHex}
-                            fillOpacity={opacity}
-                            fontSize={fontSize}
-                            fontFamily={cssFontFamily}
-                            fontWeight={bold ? 700 : 400}
-                            textAnchor="middle"
-                            dominantBaseline="central"
-                            transform={`rotate(${-rotationDeg} ${cx} ${cy})`}
-                          >
-                            {text}
-                          </text>
-                        );
-                      })()}
-                  </svg>
-                )}
-              </div>
+                {renderWatermarkOverlay(currentPage)}
+                <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-md border border-border bg-card/90 px-2.5 py-1 text-xs font-medium text-foreground opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <Expand className="h-3.5 w-3.5" aria-hidden="true" />
+                  Preview
+                </span>
+              </button>
             )}
           </div>
 
@@ -513,6 +593,94 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
           </div>
         </div>
       )}
+
+      <dialog
+        ref={dialogRef}
+        {...({ closedby: "any" } as Record<string, string>)}
+        aria-labelledby={previewTitleId}
+        onClose={() => setPreviewOpen(false)}
+        onPointerDown={(event) => {
+          if ("closedBy" in HTMLDialogElement.prototype) return;
+          pressedOutsideRef.current = isOutsideDialog(event, event.currentTarget);
+        }}
+        onPointerUp={(event) => {
+          if ("closedBy" in HTMLDialogElement.prototype) return;
+          if (pressedOutsideRef.current && isOutsideDialog(event, event.currentTarget)) {
+            event.currentTarget.close();
+          }
+          pressedOutsideRef.current = false;
+        }}
+        className="image-preview-dialog m-auto w-[min(92vw,58rem)] max-h-[90vh] overflow-hidden rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-2xl"
+      >
+        {currentPage && (
+          <div className="flex max-h-[90vh] flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+              <div className="min-w-0">
+                <h2 id={previewTitleId} className="truncate text-sm font-semibold sm:text-base">
+                  {file.name} — Page {currentPage.pageNumber} of {pages.length}
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {currentPageHasWatermark && text.trim()
+                    ? `Live "${text.trim()}" watermark preview`
+                    : "No watermark on this page range"}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => void onExport()}
+                  disabled={!text.trim() || exporting}
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Download PDF
+                </Button>
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={() => dialogRef.current?.close()}
+                  aria-label="Close watermark preview"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div className="relative flex flex-1 items-center justify-center overflow-auto bg-secondary/30 p-4 sm:p-6">
+              {previewIdx > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setPreviewIdx((i) => Math.max(0, i - 1))}
+                  aria-label="Previous page"
+                  className="absolute left-3 top-1/2 z-10 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-md transition-transform hover:scale-105"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+
+              <div className="relative max-h-[70vh] overflow-hidden rounded-lg border border-border bg-white shadow-sm">
+                <img
+                  src={currentPage.url}
+                  alt={`Page ${currentPage.pageNumber} preview`}
+                  className="block max-h-[70vh] w-auto max-w-full object-contain select-none"
+                />
+                {renderWatermarkOverlay(currentPage)}
+              </div>
+
+              {previewIdx < pages.length - 1 && (
+                <button
+                  type="button"
+                  onClick={() => setPreviewIdx((i) => Math.min(pages.length - 1, i + 1))}
+                  aria-label="Next page"
+                  className="absolute right-3 top-1/2 z-10 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-md transition-transform hover:scale-105"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }

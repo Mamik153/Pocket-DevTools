@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, Eraser, Loader2, Save, ShieldCheck } from "lucide-react";
+import { Download, Eraser, Loader2, Save, ShieldCheck, X } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -107,20 +107,66 @@ export function MetadataPanel({ onActiveChange }: { onActiveChange?: (active: bo
     }
   };
 
+  if (!file) {
+    return (
+      <div className="space-y-4">
+        <div className="space-y-1.5 rounded-xl border border-border bg-card px-4 py-3">
+          <p className="flex items-start gap-2 text-sm font-medium">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>Inspect, edit, or completely scrub hidden PDF properties locally.</span>
+          </p>
+          <p className="text-sm text-muted-foreground">
+            PDFs often store your name, software version, timestamps, and an embedded XMP XML
+            packet without showing them on the page. Leave fields blank to delete them.
+          </p>
+        </div>
+
+        <FileDropzone label="Drop a PDF here, or click to choose" onAccept={(files) => void onAccept(files)} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <div className="space-y-1.5 rounded-xl border border-border bg-card px-4 py-3">
-        <p className="flex items-start gap-2 text-sm font-medium">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-          <span>Inspect, edit, or completely scrub hidden PDF properties locally.</span>
-        </p>
-        <p className="text-sm text-muted-foreground">
-          PDFs often store your name, software version, timestamps, and an embedded XMP XML
-          packet without showing them on the page. Leave fields blank to delete them.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
+        <div className="text-sm min-w-0">
+          <span className="font-medium">{file.name}</span>{" "}
+          <span className="text-muted-foreground tabular-nums">
+            · {formatBytes(file.size)}
+            {pageCount !== null ? ` · ${pageCount} page${pageCount === 1 ? "" : "s"}` : ""}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {pageCount !== null && !loading && (
+            <Button type="button" variant="outline" size="sm" onClick={clearAll}>
+              <Eraser className="h-4 w-4" aria-hidden="true" />
+              Clear all fields
+            </Button>
+          )}
+          <FileDropzone compact label="Change PDF" onAccept={(files) => void onAccept(files)} />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              requestIdRef.current += 1;
+              setFile(null);
+              setPageCount(null);
+              setFailure(null);
+              setResultBytes(null);
+            }}
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            Clear
+          </Button>
+          {resultBytes && (
+            <Button size="sm" onClick={() => downloadBytes(resultBytes, `metadata-${file.name}`)}>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Download PDF
+            </Button>
+          )}
+        </div>
       </div>
-
-      <FileDropzone label="Drop a PDF here, or click to choose" onAccept={(files) => void onAccept(files)} />
 
       {loading && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -129,20 +175,29 @@ export function MetadataPanel({ onActiveChange }: { onActiveChange?: (active: bo
         </p>
       )}
 
-      {file && pageCount !== null && !loading && (
-        <form onSubmit={(e) => void onSave(e)} className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
-            <div className="text-sm">
-              <span className="font-medium">{file.name}</span>{" "}
-              <span className="text-muted-foreground tabular-nums">
-                · {formatBytes(file.size)} · {pageCount} page{pageCount === 1 ? "" : "s"}
-              </span>
-            </div>
-            <Button type="button" variant="outline" size="sm" onClick={clearAll}>
-              <Eraser className="h-4 w-4" aria-hidden="true" />
-              Clear all fields
-            </Button>
+      {failure && (
+        <p role="alert" className="text-sm text-destructive">
+          {failure}
+        </p>
+      )}
+
+      {resultBytes && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 px-4 py-3">
+          <div className="text-sm">
+            <p className="font-medium">Metadata updated.</p>
+            <p className="text-xs text-muted-foreground tabular-nums">
+              Output size: {formatBytes(resultBytes.length)}
+            </p>
           </div>
+          <Button onClick={() => downloadBytes(resultBytes, `metadata-${file.name}`)}>
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Download PDF
+          </Button>
+        </div>
+      )}
+
+      {pageCount !== null && !loading && (
+        <form onSubmit={(e) => void onSave(e)} className="space-y-4">
 
           <div className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2">
             <div className="space-y-1.5">
@@ -249,27 +304,6 @@ export function MetadataPanel({ onActiveChange }: { onActiveChange?: (active: bo
             Apply metadata changes
           </Button>
         </form>
-      )}
-
-      {failure && (
-        <p role="alert" className="text-sm text-destructive">
-          {failure}
-        </p>
-      )}
-
-      {resultBytes && file && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
-          <div className="text-sm">
-            <p className="font-medium">Metadata updated.</p>
-            <p className="text-xs text-muted-foreground tabular-nums">
-              Output size: {formatBytes(resultBytes.length)}
-            </p>
-          </div>
-          <Button onClick={() => downloadBytes(resultBytes, `metadata-${file.name}`)}>
-            <Download className="h-4 w-4" aria-hidden="true" />
-            Download PDF
-          </Button>
-        </div>
       )}
     </div>
   );

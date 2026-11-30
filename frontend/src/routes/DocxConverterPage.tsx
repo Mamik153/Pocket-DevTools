@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, FileCode, FileType, ShieldCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -11,7 +11,7 @@ interface DocxMode {
   label: string;
   description: string;
   icon: LucideIcon;
-  Panel: () => React.JSX.Element;
+  Panel: ({ onActiveChange }: { onActiveChange?: (active: boolean) => void }) => React.JSX.Element;
 }
 
 const MODES: DocxMode[] = [
@@ -81,6 +81,7 @@ export function DocxConverterIndex() {
 
 function DocxRoute({ mode }: { mode: DocxMode }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [hasDocument, setHasDocument] = useState(false);
 
   // Arriving here unmounts the card that was clicked, dropping focus to <body>
   // and sending the next Tab to the top of the document. Move it deliberately.
@@ -98,16 +99,20 @@ function DocxRoute({ mode }: { mode: DocxMode }) {
       className="max-w-7xl mx-auto w-full"
     >
       <div className="space-y-5">
-        <PrivacyNote />
-        <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold">
-          {mode.label}
-        </h2>
+        {!hasDocument && (
+          <>
+            <PrivacyNote />
+            <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold">
+              {mode.label}
+            </h2>
+          </>
+        )}
         {/*
           Do NOT wrap this in AnimatePresence. Both panels rely on unmount to
           abandon in-flight work; an exit animation holds them mounted past the
           state change. Same reasoning as PdfToolkit.tsx:107-114.
         */}
-        <mode.Panel key={mode.slug} />
+        <mode.Panel key={mode.slug} onActiveChange={setHasDocument} />
       </div>
     </ToolPageLayout>
   );

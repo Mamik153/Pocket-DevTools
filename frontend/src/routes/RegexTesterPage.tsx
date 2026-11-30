@@ -103,7 +103,7 @@ export function RegexTesterPage() {
               {result.error ? "Regex error detected." : `${result.matches.length} match(es) found.`}
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="max-h-[420px] space-y-2 overflow-y-auto">
             {result.error ? <p className="text-sm text-rose-700">{result.error}</p> : null}
             {!result.error && result.matches.length === 0 ? (
               <p className="text-sm text-muted-foreground">No matches.</p>

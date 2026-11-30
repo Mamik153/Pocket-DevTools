@@ -6,10 +6,18 @@ import { formatBytes } from "@/lib/pdf";
 export interface PreviewableImage {
   id: string;
   name: string;
-  originalBytes: Uint8Array;
-  originalSize: number;
-  outputBlob: Blob;
   outputFilename: string;
+  outputBlob?: Blob;
+  outputUrl?: string;
+  outputSize?: number;
+  originalBytes?: Uint8Array;
+  originalUrl?: string;
+  originalSize?: number;
+  primaryLabel?: string;
+  secondaryLabel?: string;
+  subtitle?: string;
+  /** CSS class applied inside a checkerboard preview stage (default: checkerboard-bg). */
+  transparentStage?: boolean;
 }
 
 interface ImagePreviewDialogProps {
@@ -19,7 +27,8 @@ interface ImagePreviewDialogProps {
   onPrev: () => void;
   onNext: () => void;
   onClose: () => void;
-  onDownload: (item: PreviewableImage) => void;
+  onDownload?: (item: PreviewableImage) => void;
+  downloadLabel?: string;
 }
 
 export function ImagePreviewDialog({
@@ -30,29 +39,44 @@ export function ImagePreviewDialog({
   onNext,
   onClose,
   onDownload,
+  downloadLabel = "Download",
 }: ImagePreviewDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pressedOutsideRef = useRef(false);
   const titleId = useId();
-  const [viewMode, setViewMode] = useState<"converted" | "original">("converted");
-  const [urls, setUrls] = useState<{ converted: string; original: string } | null>(null);
+  const [viewMode, setViewMode] = useState<"primary" | "secondary">("primary");
+  const [urls, setUrls] = useState<{ primary: string; secondary: string | null } | null>(null);
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
 
   useEffect(() => {
-    setViewMode("converted");
+    setViewMode("primary");
     setDimensions(null);
     if (!item) {
       setUrls(null);
       return;
     }
 
-    const convertedUrl = URL.createObjectURL(item.outputBlob);
-    const originalUrl = URL.createObjectURL(new Blob([item.originalBytes as BlobPart]));
-    setUrls({ converted: convertedUrl, original: originalUrl });
+    const created: string[] = [];
+    let primary = item.outputUrl ?? "";
+    if (!primary && item.outputBlob) {
+      primary = URL.createObjectURL(item.outputBlob);
+      created.push(primary);
+    }
+    if (!primary) {
+      setUrls(null);
+      return;
+    }
+
+    let secondary: string | null = item.originalUrl ?? null;
+    if (!secondary && item.originalBytes) {
+      secondary = URL.createObjectURL(new Blob([item.originalBytes as BlobPart]));
+      created.push(secondary);
+    }
+
+    setUrls({ primary, secondary });
 
     return () => {
-      URL.revokeObjectURL(convertedUrl);
-      URL.revokeObjectURL(originalUrl);
+      created.forEach((url) => URL.revokeObjectURL(url));
     };
   }, [item]);
 
@@ -68,7 +92,7 @@ export function ImagePreviewDialog({
     }
   }, [item]);
 
-  // Arrow-key navigation between converted images while the modal is open.
+  // Arrow-key navigation between previewable images while the modal is open.
   useEffect(() => {
     if (!item) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -95,10 +119,20 @@ export function ImagePreviewDialog({
     );
   };
 
-  const activeUrl = urls ? (viewMode === "converted" ? urls.converted : urls.original) : undefined;
+  const hasComparison = Boolean(urls?.secondary);
+  const activeUrl = urls
+    ? viewMode === "primary"
+      ? urls.primary
+      : (urls.secondary ?? urls.primary)
+    : undefined;
+
+  const primaryLabel = item?.primaryLabel ?? "Converted";
+  const secondaryLabel = item?.secondaryLabel ?? "Original";
+  const outputByteSize = item?.outputSize ?? item?.outputBlob?.size;
+  const originalByteSize = item?.originalSize;
   const deltaPct =
-    item && item.originalSize > 0
-      ? Math.round(((item.outputBlob.size - item.originalSize) / item.originalSize) * 100)
+    outputByteSize !== undefined && originalByteSize && originalByteSize > 0
+      ? Math.round(((outputByteSize - originalByteSize) / originalByteSize) * 100)
       : 0;
 
   return (
@@ -129,44 +163,63 @@ export function ImagePreviewDialog({
                 {item.outputFilename}
               </h2>
               <p className="text-xs text-muted-foreground tabular-nums">
-                {formatBytes(item.originalSize)} → {formatBytes(item.outputBlob.size)}
-                {deltaPct !== 0 && ` (${deltaPct > 0 ? `+${deltaPct}%` : `${deltaPct}%`})`}
-                {dimensions ? ` · ${dimensions.width} × ${dimensions.height} px` : ""}
+                {item.subtitle ? (
+                  <>
+                    {item.subtitle}
+                    {dimensions ? ` · ${dimensions.width} × ${dimensions.height} px` : ""}
+                  </>
+                ) : originalByteSize !== undefined && outputByteSize !== undefined ? (
+                  <>
+                    {formatBytes(originalByteSize)} → {formatBytes(outputByteSize)}
+                    {deltaPct !== 0 && ` (${deltaPct > 0 ? `+${deltaPct}%` : `${deltaPct}%`})`}
+                    {dimensions ? ` · ${dimensions.width} × ${dimensions.height} px` : ""}
+                  </>
+                ) : (
+                  <>
+                    {outputByteSize !== undefined ? formatBytes(outputByteSize) : ""}
+                    {outputByteSize !== undefined && dimensions ? " · " : ""}
+                    {dimensions ? `${dimensions.width} × ${dimensions.height} px` : ""}
+                  </>
+                )}
               </p>
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="inline-flex rounded-lg border border-border bg-secondary/40 p-0.5 text-xs">
-                <button
-                  type="button"
-                  aria-pressed={viewMode === "converted"}
-                  onClick={() => setViewMode("converted")}
-                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    viewMode === "converted"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  Converted
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={viewMode === "original"}
-                  onClick={() => setViewMode("original")}
-                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    viewMode === "original"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  Original
-                </button>
-              </div>
+              {hasComparison && (
+                <div className="inline-flex rounded-lg border border-border bg-secondary/40 p-0.5 text-xs">
+                  <button
+                    type="button"
+                    aria-pressed={viewMode === "primary"}
+                    onClick={() => setViewMode("primary")}
+                    className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                      viewMode === "primary"
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {primaryLabel}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={viewMode === "secondary"}
+                    onClick={() => setViewMode("secondary")}
+                    className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                      viewMode === "secondary"
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {secondaryLabel}
+                  </button>
+                </div>
+              )}
 
-              <Button size="sm" onClick={() => onDownload(item)}>
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Download
-              </Button>
+              {onDownload && (
+                <Button size="sm" onClick={() => onDownload(item)}>
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  {downloadLabel}
+                </Button>
+              )}
 
               <button
                 type="button"
@@ -181,7 +234,11 @@ export function ImagePreviewDialog({
           </div>
 
           {/* Image Stage */}
-          <div className="relative flex flex-1 items-center justify-center overflow-auto checkerboard-bg p-4 sm:p-6 min-h-[260px]">
+          <div
+            className={`relative flex flex-1 items-center justify-center overflow-auto p-4 sm:p-6 min-h-[260px] ${
+              item.transparentStage === false ? "bg-secondary/30" : "checkerboard-bg"
+            }`}
+          >
             {hasPrev && (
               <button
                 type="button"
@@ -196,16 +253,18 @@ export function ImagePreviewDialog({
             {activeUrl && (
               <img
                 src={activeUrl}
-                alt={`${viewMode === "converted" ? "Converted" : "Original"} preview of ${item.name}`}
+                alt={`${viewMode === "primary" ? primaryLabel : secondaryLabel} preview of ${item.name}`}
                 onLoad={(event) => {
-                  if (viewMode === "converted") {
+                  if (viewMode === "primary") {
                     setDimensions({
                       width: event.currentTarget.naturalWidth,
                       height: event.currentTarget.naturalHeight,
                     });
                   }
                 }}
-                className="max-h-[65vh] max-w-full rounded-lg object-contain shadow-sm"
+                className={`max-h-[65vh] max-w-full rounded-lg object-contain shadow-sm ${
+                  item.transparentStage === false ? "bg-white" : ""
+                }`}
               />
             )}
 

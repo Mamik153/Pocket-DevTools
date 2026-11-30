@@ -259,6 +259,20 @@ export function PromptImproverPage() {
     setConstraints(SAMPLE_CONSTRAINTS);
     setContextInput(SAMPLE_CONTEXT);
     setExamples(SAMPLE_EXAMPLES);
+    setOutput(
+      buildImprovedPrompt({
+        rawPrompt: SAMPLE_PROMPT,
+        persona: SAMPLE_PERSONA,
+        audience: SAMPLE_AUDIENCE,
+        tone: SAMPLE_TONE,
+        length: SAMPLE_LENGTH,
+        outputFormat: SAMPLE_OUTPUT_FORMAT,
+        constraints: SAMPLE_CONSTRAINTS,
+        contextInput: SAMPLE_CONTEXT,
+        examples: SAMPLE_EXAMPLES,
+      }),
+    );
+    setError(null);
   };
 
   return (
@@ -453,21 +467,26 @@ export function PromptImproverPage() {
           </CardContent>
         </Card>
 
-        {/* ── Right: Improved output ───────────────────────────────── */}
-        <Card>
+        {/* ── Right: Sticky Improved output ───────────────────────── */}
+        <Card className="lg:sticky lg:top-4">
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle>Improved Prompt</CardTitle>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void onCopyPrompt()}
-                disabled={!output}
-                aria-label={copied ? "Copied" : "Copy prompt"}
-              >
-                <Copy className="mr-2 h-4 w-4" />
-                {copied ? "Copied" : "Copy"}
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button size="sm" onClick={onImprove}>
+                  Improve Prompt
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void onCopyPrompt()}
+                  disabled={!output}
+                  aria-label={copied ? "Copied" : "Copy prompt"}
+                >
+                  <Copy className="mr-2 h-4 w-4" />
+                  {copied ? "Copied" : "Copy"}
+                </Button>
+              </div>
             </div>
             <CardDescription>
               Copy and reuse this structured prompt with any LLM.

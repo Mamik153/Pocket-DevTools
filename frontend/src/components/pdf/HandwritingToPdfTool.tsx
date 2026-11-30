@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   ChevronLeft,
   ChevronRight,
   Copy,
   Download,
+  Expand,
   FileText,
   Loader2,
   RotateCw,
@@ -12,8 +13,10 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
+import { ImagePreviewDialog, type PreviewableImage } from "@/components/image/ImagePreviewDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -72,6 +75,7 @@ export function HandwritingToPdfTool({
   const [cleanedPreviewUrl, setCleanedPreviewUrl] = useState<string | null>(null);
   const [cleaningPreview, setCleaningPreview] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const previewSeqRef = useRef(0);
   const pagesRef = useRef<SourcePageInput[]>([]);
@@ -267,64 +271,116 @@ export function HandwritingToPdfTool({
     }
   };
 
+  const activePreviewItem = useMemo<PreviewableImage | null>(() => {
+    if (!previewOpen || !currentPage) return null;
+    const isCleaned = mode === "clean-scan" && Boolean(cleanedPreviewUrl);
+    return {
+      id: currentPage.id,
+      name: currentPage.name,
+      outputFilename: `${currentPage.name} — Page ${activeIdx + 1} of ${pages.length}`,
+      outputUrl: isCleaned ? (cleanedPreviewUrl ?? currentPage.url) : currentPage.url,
+      originalUrl: isCleaned ? currentPage.url : undefined,
+      primaryLabel: "Cleaned",
+      secondaryLabel: "Original",
+      subtitle: `Page ${activeIdx + 1} of ${pages.length}`,
+      transparentStage: false,
+    };
+  }, [previewOpen, currentPage, mode, cleanedPreviewUrl, activeIdx, pages.length]);
+
+  const modeSwitcher = (
+    <div
+      role="tablist"
+      aria-label="Handwriting to PDF mode"
+      className="grid grid-cols-2 rounded-2xl border border-border bg-card p-1 shadow-xs"
+    >
+      <button data-cuelume-tap=""
+        type="button"
+        role="tab"
+        aria-selected={mode === "retypeset"}
+        onClick={() => setMode("retypeset")}
+        className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all ${
+          mode === "retypeset"
+            ? "bg-primary text-primary-foreground shadow-sm"
+            : "text-muted-foreground hover:text-foreground"
+        }`}
+      >
+        <FileText className="h-4 w-4" aria-hidden="true" />
+        Read & re-typeset
+      </button>
+      <button data-cuelume-tap=""
+        type="button"
+        role="tab"
+        aria-selected={mode === "clean-scan"}
+        onClick={() => setMode("clean-scan")}
+        className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all ${
+          mode === "clean-scan"
+            ? "bg-primary text-primary-foreground shadow-sm"
+            : "text-muted-foreground hover:text-foreground"
+        }`}
+      >
+        <Sparkles className="h-4 w-4" aria-hidden="true" />
+        Clean up scan
+      </button>
+    </div>
+  );
+
   return (
-    <div className="space-y-5">
-      <div className="flex items-start gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-        <span>
-          Everything runs in your browser. Handwriting recognition and scan cleanup happen locally
-          on your device — your notes and photos are never uploaded.
-        </span>
-      </div>
+    <div className="space-y-4">
+      {pages.length === 0 && (
+        <>
+          <div className="flex items-start gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>
+              Everything runs in your browser. Handwriting recognition and scan cleanup happen locally
+              on your device — your notes and photos are never uploaded.
+            </span>
+          </div>
 
-      {/* Mode Switcher */}
-      <div className="mx-auto max-w-2xl">
-        <div
-          role="tablist"
-          aria-label="Handwriting to PDF mode"
-          className="grid grid-cols-2 rounded-2xl border border-border bg-card p-1 shadow-xs"
-        >
-          <button data-cuelume-tap=""
-            type="button"
-            role="tab"
-            aria-selected={mode === "retypeset"}
-            onClick={() => setMode("retypeset")}
-            className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all ${
-              mode === "retypeset"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <FileText className="h-4 w-4" aria-hidden="true" />
-            Read & re-typeset
-          </button>
-          <button data-cuelume-tap=""
-            type="button"
-            role="tab"
-            aria-selected={mode === "clean-scan"}
-            onClick={() => setMode("clean-scan")}
-            className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all ${
-              mode === "clean-scan"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-            Clean up scan
-          </button>
+          <div className="mx-auto max-w-2xl">{modeSwitcher}</div>
+
+          <FileDropzone
+            kind="pdfOrImage"
+            multiple
+            label="Drop handwritten PDFs or photos (JPEG, PNG, WebP) here, or click to choose"
+            onAccept={(files) => void onAcceptFiles(files)}
+          />
+        </>
+      )}
+
+      {pages.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2.5">
+          <div className="w-full sm:w-auto sm:min-w-72">{modeSwitcher}</div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {pages.length} page{pages.length === 1 ? "" : "s"} loaded
+            </span>
+            <FileDropzone
+              compact
+              kind="pdfOrImage"
+              multiple
+              label="Add pages"
+              onAccept={(files) => void onAcceptFiles(files)}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                previewSeqRef.current += 1;
+                pages.forEach((p) => URL.revokeObjectURL(p.url));
+                setPages([]);
+                setActiveIdx(0);
+                setRecognizedById({});
+                setPreviewOpen(false);
+                setFailure(null);
+              }}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              Clear
+            </Button>
+          </div>
         </div>
-      </div>
-
-      <FileDropzone
-        kind="pdfOrImage"
-        multiple
-        label={
-          pages.length === 0
-            ? "Drop handwritten PDFs or photos (JPEG, PNG, WebP) here, or click to choose"
-            : "Add more pages or photos"
-        }
-        onAccept={(files) => void onAcceptFiles(files)}
-      />
+      )}
 
       {loadingFiles && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -415,7 +471,12 @@ export function HandwritingToPdfTool({
               </div>
             </div>
 
-            <div className="relative overflow-hidden rounded-xl border border-border bg-white shadow-sm">
+            <button
+              type="button"
+              aria-label={`Open preview of ${currentPage.name}`}
+              onClick={() => setPreviewOpen(true)}
+              className="group relative block w-full overflow-hidden rounded-xl border border-border bg-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               {mode === "clean-scan" && !showOriginalScan && cleanedPreviewUrl ? (
                 <img
                   src={cleanedPreviewUrl}
@@ -430,13 +491,17 @@ export function HandwritingToPdfTool({
                   className="block w-full h-auto"
                 />
               )}
+              <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1 rounded-md border border-border bg-card/90 px-2.5 py-1 text-xs font-medium text-foreground opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                <Expand className="h-3.5 w-3.5" aria-hidden="true" />
+                Preview
+              </span>
               {mode === "clean-scan" && cleaningPreview && !showOriginalScan && (
                 <div className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-card/90 px-2.5 py-1 text-xs shadow">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
                   Cleaning…
                 </div>
               )}
-            </div>
+            </button>
 
             <p className="text-xs text-muted-foreground truncate">{currentPage.name}</p>
           </div>
@@ -800,6 +865,15 @@ export function HandwritingToPdfTool({
           </div>
         </div>
       )}
+
+      <ImagePreviewDialog
+        item={activePreviewItem}
+        hasPrev={activeIdx > 0}
+        hasNext={activeIdx < pages.length - 1}
+        onPrev={() => setActiveIdx((i) => Math.max(0, i - 1))}
+        onNext={() => setActiveIdx((i) => Math.min(pages.length - 1, i + 1))}
+        onClose={() => setPreviewOpen(false)}
+      />
     </div>
   );
 }

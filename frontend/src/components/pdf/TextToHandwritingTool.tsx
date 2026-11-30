@@ -1,18 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
   Download,
+  Expand,
   FileText,
   Loader2,
   RefreshCw,
   ShieldCheck,
   Upload,
+  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
+import { ImagePreviewDialog, type PreviewableImage } from "@/components/image/ImagePreviewDialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -93,6 +96,7 @@ export function TextToHandwritingTool({
   const [rendering, setRendering] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [zoomed, setZoomed] = useState(false);
+  const [previewPageNumber, setPreviewPageNumber] = useState<number | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
   const renderSeqRef = useRef(0);
@@ -305,47 +309,84 @@ export function TextToHandwritingTool({
   const showPaperSelector = inputMode === "text" || pdfLayout === "notebook";
   const showAsPrintedInk = inputMode === "pdf" && pdfLayout === "same-as-pdf";
 
-  return (
-    <div className="space-y-5">
-      {/* Privacy banner + helper links matching Pocket DevTools style */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
-        <p className="flex items-start gap-2">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-          <span>
-            Everything runs in your browser. Your notes and PDFs are never uploaded.
-          </span>
-        </p>
-        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-          {inputMode === "text" && (
-            <button data-cuelume-tap=""
-              type="button"
-              onClick={() => setInputMode("pdf")}
-              className="underline underline-offset-4 hover:text-primary"
-            >
-              Have a PDF? Convert the whole PDF to handwriting
-            </button>
-          )}
-          <button data-cuelume-tap=""
-            type="button"
-            onClick={() => setShowTip((prev) => !prev)}
-            className="underline underline-offset-4 hover:text-primary"
-          >
-            How to make a handwritten assignment
-          </button>
-        </div>
-      </div>
+  const previewItems = useMemo<PreviewableImage[]>(() => {
+    if (pdfPreviewMode === "original" && inputMode === "pdf" && originalPages.length > 0) {
+      return originalPages.map((page, idx) => ({
+        id: String(page.pageNumber),
+        name: `Page ${page.pageNumber}`,
+        outputFilename: `${pdfFile?.name.replace(/\.pdf$/i, "") ?? "document"} — Page ${page.pageNumber}`,
+        outputUrl: handwrittenPages[idx]?.url ?? page.url,
+        originalUrl: handwrittenPages[idx] ? page.url : undefined,
+        primaryLabel: "Handwritten",
+        secondaryLabel: "Original",
+        subtitle: `Page ${page.pageNumber} of ${originalPages.length}`,
+        transparentStage: false,
+      }));
+    }
+    return handwrittenPages.map((page, idx) => ({
+      id: String(page.pageNumber),
+      name: `Page ${page.pageNumber}`,
+      outputFilename: `Handwritten — Page ${page.pageNumber}`,
+      outputUrl: page.url,
+      originalUrl: inputMode === "pdf" ? originalPages[idx]?.url : undefined,
+      primaryLabel: "Handwritten",
+      secondaryLabel: "Original",
+      subtitle: `Page ${page.pageNumber} of ${handwrittenPages.length}`,
+      transparentStage: false,
+    }));
+  }, [pdfPreviewMode, inputMode, originalPages, handwrittenPages, pdfFile]);
 
-      {showTip && (
-        <div className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs sm:text-sm text-foreground space-y-1">
-          <p className="font-medium">Tips for realistic assignments & notes:</p>
-          <p className="text-muted-foreground">
-            1. Pick <strong>Ruled</strong> or <strong>Legal</strong> paper and set Ink to{" "}
-            <strong>Blue</strong> or <strong>Black</strong>. 2. Lower <strong>Neatness</strong>{" "}
-            slightly (65–80%) and click <strong>Vary the writing</strong> so repeated letters look
-            naturally handwritten. 3. Maths symbols like <code>∫ x² dx = x³/3 + c</code> work out
-            of the box!
-          </p>
-        </div>
+  const activePreviewIdx =
+    previewPageNumber === null
+      ? -1
+      : previewItems.findIndex((item) => item.id === String(previewPageNumber));
+  const activePreview = activePreviewIdx >= 0 ? previewItems[activePreviewIdx] : null;
+
+  return (
+    <div className="space-y-4">
+      {/* Privacy banner + helper links hidden once actively editing/converting */}
+      {!showWorkspace && (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+            <p className="flex items-start gap-2">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <span>
+                Everything runs in your browser. Your notes and PDFs are never uploaded.
+              </span>
+            </p>
+            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+              {inputMode === "text" && (
+                <button data-cuelume-tap=""
+                  type="button"
+                  onClick={() => setInputMode("pdf")}
+                  className="underline underline-offset-4 hover:text-primary"
+                >
+                  Have a PDF? Convert the whole PDF to handwriting
+                </button>
+              )}
+              <button data-cuelume-tap=""
+                type="button"
+                onClick={() => setShowTip((prev) => !prev)}
+                className="underline underline-offset-4 hover:text-primary"
+              >
+                How to make a handwritten assignment
+              </button>
+            </div>
+          </div>
+
+          {showTip && (
+            <div className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs sm:text-sm text-foreground space-y-1">
+              <p className="font-medium">Tips for realistic assignments & notes:</p>
+              <p className="text-muted-foreground">
+                1. Pick <strong>Ruled</strong> or <strong>Legal</strong> paper and set Ink to{" "}
+                <strong>Blue</strong> or <strong>Black</strong>. 2. Lower <strong>Neatness</strong>{" "}
+                slightly (65–80%) and click <strong>Vary the writing</strong> so repeated letters look
+                naturally handwritten. 3. Maths symbols like <code>∫ x² dx = x³/3 + c</code> work out
+                of the box!
+              </p>
+            </div>
+          )}
+        </>
       )}
 
       {/* Two-Option Tab Switcher: PDF file | Type or paste */}
@@ -477,9 +518,11 @@ export function TextToHandwritingTool({
                     setPdfFile(null);
                     setExtractedPdf(null);
                     setHandwrittenPages([]);
+                    setPreviewPageNumber(null);
                   }}
                 >
-                  Change
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  Clear
                 </Button>
               </div>
             </div>
@@ -487,7 +530,7 @@ export function TextToHandwritingTool({
 
           {showWorkspace && (
             <>
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span className="tabular-nums">
                   {rendering ? (
                     <span className="inline-flex items-center gap-1.5">
@@ -495,20 +538,34 @@ export function TextToHandwritingTool({
                       Rendering handwriting…
                     </span>
                   ) : pdfPreviewMode === "original" && inputMode === "pdf" ? (
-                    `${originalPages.length} original page${originalPages.length === 1 ? "" : "s"}`
+                    `${originalPages.length} original page${originalPages.length === 1 ? "" : "s"} · Click page to inspect`
                   ) : (
-                    `${handwrittenPages.length} page${handwrittenPages.length === 1 ? "" : "s"}`
+                    `${handwrittenPages.length} page${handwrittenPages.length === 1 ? "" : "s"} · Click page to inspect`
                   )}
                 </span>
 
-                <button data-cuelume-tap=""
-                  type="button"
-                  onClick={() => setZoomed((z) => !z)}
-                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 hover:bg-secondary/60 hover:text-foreground"
-                >
-                  {zoomed ? <ZoomOut className="h-3.5 w-3.5" /> : <ZoomIn className="h-3.5 w-3.5" />}
-                  {zoomed ? "Fit width" : "Zoom"}
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button data-cuelume-tap=""
+                    type="button"
+                    onClick={() => setZoomed((z) => !z)}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 hover:bg-secondary/60 hover:text-foreground"
+                  >
+                    {zoomed ? <ZoomOut className="h-3.5 w-3.5" /> : <ZoomIn className="h-3.5 w-3.5" />}
+                    {zoomed ? "Fit width" : "Zoom"}
+                  </button>
+                  <Button
+                    size="sm"
+                    onClick={() => void onDownloadPdf()}
+                    disabled={exporting || rendering || (!hasActiveText && !hasActivePdf)}
+                  >
+                    {exporting ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    Download PDF
+                  </Button>
+                </div>
               </div>
 
               <div
@@ -518,24 +575,46 @@ export function TextToHandwritingTool({
               >
                 {pdfPreviewMode === "original" && inputMode === "pdf"
                   ? originalPages.map((page) => (
-                      <img
+                      <button
                         key={page.pageNumber}
-                        src={page.url}
-                        alt={`Original page ${page.pageNumber}`}
-                        className={`mx-auto rounded-lg border border-border bg-white shadow-sm ${
-                          zoomed ? "w-[135%] max-w-none" : "w-full"
-                        }`}
-                      />
+                        type="button"
+                        aria-label={`Preview Original page ${page.pageNumber}`}
+                        onClick={() => setPreviewPageNumber(page.pageNumber)}
+                        className="group relative block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <img
+                          src={page.url}
+                          alt={`Original page ${page.pageNumber}`}
+                          className={`mx-auto rounded-lg border border-border bg-white shadow-sm ${
+                            zoomed ? "w-[135%] max-w-none" : "w-full"
+                          }`}
+                        />
+                        <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-md border border-border bg-card/90 px-2 py-0.5 text-[11px] font-medium text-foreground opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                          <Expand className="h-3 w-3" aria-hidden="true" />
+                          Preview
+                        </span>
+                      </button>
                     ))
                   : handwrittenPages.map((page) => (
-                      <img
+                      <button
                         key={page.pageNumber}
-                        src={page.url}
-                        alt={`Handwritten page ${page.pageNumber}`}
-                        className={`mx-auto rounded-lg border border-border bg-white shadow-sm animate-pop-in ${
-                          zoomed ? "w-[135%] max-w-none" : "w-full"
-                        }`}
-                      />
+                        type="button"
+                        aria-label={`Preview Handwritten page ${page.pageNumber}`}
+                        onClick={() => setPreviewPageNumber(page.pageNumber)}
+                        className="group relative block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <img
+                          src={page.url}
+                          alt={`Handwritten page ${page.pageNumber}`}
+                          className={`mx-auto rounded-lg border border-border bg-white shadow-sm animate-pop-in ${
+                            zoomed ? "w-[135%] max-w-none" : "w-full"
+                          }`}
+                        />
+                        <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-md border border-border bg-card/90 px-2 py-0.5 text-[11px] font-medium text-foreground opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                          <Expand className="h-3 w-3" aria-hidden="true" />
+                          Preview
+                        </span>
+                      </button>
                     ))}
               </div>
 
@@ -548,9 +627,9 @@ export function TextToHandwritingTool({
           )}
         </div>
 
-        {/* Right Column: Style, Ink, Paper/Layout, More Options, Download */}
+        {/* Right Column: Sticky Style, Ink, Paper/Layout, More Options, Download */}
         {showWorkspace && (
-          <div className="space-y-4 rounded-xl border border-border bg-card p-4 lg:col-span-5">
+          <div className="space-y-4 rounded-xl border border-border bg-card p-4 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
             {/* Handwriting Style Cards */}
             <div className="space-y-2">
               <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -891,6 +970,22 @@ export function TextToHandwritingTool({
           </div>
         )}
       </div>
+
+      <ImagePreviewDialog
+        item={activePreview}
+        hasPrev={activePreviewIdx > 0}
+        hasNext={activePreviewIdx >= 0 && activePreviewIdx < previewItems.length - 1}
+        onPrev={() =>
+          activePreviewIdx > 0 && setPreviewPageNumber(Number(previewItems[activePreviewIdx - 1].id))
+        }
+        onNext={() =>
+          activePreviewIdx < previewItems.length - 1 &&
+          setPreviewPageNumber(Number(previewItems[activePreviewIdx + 1].id))
+        }
+        onClose={() => setPreviewPageNumber(null)}
+        onDownload={() => void onDownloadPdf()}
+        downloadLabel="Download PDF"
+      />
     </div>
   );
 }

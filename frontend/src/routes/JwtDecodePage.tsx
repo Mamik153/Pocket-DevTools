@@ -25,38 +25,51 @@ const formatDateClaim = (value: unknown) => {
   return date.toLocaleString();
 };
 
+const parseJwtParts = (
+  rawToken: string,
+): { header: Record<string, unknown> | null; payload: Record<string, unknown> | null; error: string | null } => {
+  const cleanToken = rawToken.trim().replace(/^Bearer\s+/i, "");
+  const parts = cleanToken.split(".");
+  if (parts.length < 2) {
+    return {
+      header: null,
+      payload: null,
+      error: "Invalid token format. Expected at least header.payload.",
+    };
+  }
+  try {
+    return {
+      header: JSON.parse(decodeBase64Url(parts[0])) as Record<string, unknown>,
+      payload: JSON.parse(decodeBase64Url(parts[1])) as Record<string, unknown>,
+      error: null,
+    };
+  } catch {
+    return {
+      header: null,
+      payload: null,
+      error: "Unable to decode token. Ensure header and payload are valid base64url JSON.",
+    };
+  }
+};
+
 export function JwtDecodePage() {
   const [token, setToken] = useState(SAMPLE_JWT);
-  const [header, setHeader] = useState<Record<string, unknown> | null>(null);
-  const [payload, setPayload] = useState<Record<string, unknown> | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const initialDecoded = useMemo(() => parseJwtParts(SAMPLE_JWT), []);
+  const [header, setHeader] = useState<Record<string, unknown> | null>(initialDecoded.header);
+  const [payload, setPayload] = useState<Record<string, unknown> | null>(initialDecoded.payload);
+  const [error, setError] = useState<string | null>(initialDecoded.error);
   const [revealKey, setRevealKey] = useState(0);
 
+  const decodeValue = (rawToken: string) => {
+    const parsed = parseJwtParts(rawToken);
+    setHeader(parsed.header);
+    setPayload(parsed.payload);
+    setError(parsed.error);
+    setRevealKey((k) => k + 1);
+  };
+
   const onDecode = () => {
-    const cleanToken = token.trim().replace(/^Bearer\s+/i, "");
-    const parts = cleanToken.split(".");
-
-    if (parts.length < 2) {
-      setError("Invalid token format. Expected at least header.payload.");
-      setHeader(null);
-      setPayload(null);
-      setRevealKey((k) => k + 1);
-      return;
-    }
-
-    try {
-      const decodedHeader = JSON.parse(decodeBase64Url(parts[0])) as Record<string, unknown>;
-      const decodedPayload = JSON.parse(decodeBase64Url(parts[1])) as Record<string, unknown>;
-      setHeader(decodedHeader);
-      setPayload(decodedPayload);
-      setError(null);
-      setRevealKey((k) => k + 1);
-    } catch {
-      setError("Unable to decode token. Ensure header and payload are valid base64url JSON.");
-      setHeader(null);
-      setPayload(null);
-      setRevealKey((k) => k + 1);
-    }
+    decodeValue(token);
   };
 
   const claimNotes = useMemo(() => {
@@ -98,7 +111,13 @@ export function JwtDecodePage() {
             />
             <div className="flex flex-wrap gap-2">
               <Button onClick={onDecode}>Decode</Button>
-              <Button variant="ghost" onClick={() => setToken(SAMPLE_JWT)}>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setToken(SAMPLE_JWT);
+                  decodeValue(SAMPLE_JWT);
+                }}
+              >
                 Load Sample
               </Button>
             </div>
