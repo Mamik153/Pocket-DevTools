@@ -629,7 +629,7 @@ export function TextToHandwritingTool({
 
         {/* Right Column: Sticky Style, Ink, Paper/Layout, More Options, Download */}
         {showWorkspace && (
-          <div className="space-y-4 rounded-xl border border-border bg-card p-4 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+          <div className="space-y-4 rounded-xl border border-border bg-card p-4 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto">
             {/* Handwriting Style Cards */}
             <div className="space-y-2">
               <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -648,7 +648,7 @@ export function TextToHandwritingTool({
                           style: style.id as HandwritingStyleId,
                         }))
                       }
-                      className={`interactive-lift rounded-xl border px-3 py-2.5 text-left ${
+                      className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${
                         selected
                           ? "border-primary bg-primary text-primary-foreground shadow-sm"
                           : "border-border bg-background hover:bg-secondary/40"

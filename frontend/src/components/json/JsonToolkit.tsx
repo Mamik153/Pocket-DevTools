@@ -380,14 +380,12 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
             </Card>
           </div>
         ) : mode === "scaffold" ? (
-          <div className="grid gap-4 lg:grid-cols-12 items-start">
-            <div className="lg:col-span-5">
-              <JsonScaffoldBuilder
-                onInsertLeft={(json) => insertScaffold("left", json)}
-                onInsertRight={(json) => insertScaffold("right", json)}
-              />
-            </div>
-            <div className="space-y-4 lg:col-span-7">
+          <div className="space-y-4">
+            <JsonScaffoldBuilder
+              onInsertLeft={(json) => insertScaffold("left", json)}
+              onInsertRight={(json) => insertScaffold("right", json)}
+            />
+            <div className="grid gap-4 lg:grid-cols-2">
               {renderEditorCard("left")}
               {renderEditorCard("right")}
             </div>

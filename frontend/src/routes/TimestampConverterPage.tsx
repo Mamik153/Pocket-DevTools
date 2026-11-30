@@ -33,6 +33,7 @@ export function TimestampConverterPage() {
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [epochError, setEpochError] = useState<string | null>(null);
   const [dateError, setDateError] = useState<string | null>(null);
+  const [convertedEpoch, setConvertedEpoch] = useState<number | null>(null);
   const dateInput = useMemo(() => toDateInputValue(selectedDate), [selectedDate]);
   const dateLabel = useMemo(
     () => selectedDate.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }),
@@ -82,7 +83,9 @@ export function TimestampConverterPage() {
       return;
     }
 
-    setEpochInput(date.getTime().toString());
+    const ms = date.getTime();
+    setEpochInput(ms.toString());
+    setConvertedEpoch(ms);
     setDateError(null);
   };
 
@@ -173,6 +176,11 @@ export function TimestampConverterPage() {
             </div>
             <Button onClick={convertDateToEpoch}>To Epoch (ms)</Button>
             {dateError ? <p className="text-sm text-rose-700" role="alert">{dateError}</p> : null}
+            {convertedEpoch !== null && !dateError ? (
+              <p className="rounded-md border border-border/70 bg-secondary/20 p-2 font-mono text-xs tabular-nums">
+                {convertedEpoch} ms · {Math.floor(convertedEpoch / 1000)} s
+              </p>
+            ) : null}
           </CardContent>
         </Card>
       </section>

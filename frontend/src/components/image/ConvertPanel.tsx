@@ -405,6 +405,7 @@ export function ConvertPanel({
         {/* Live Conversion Options Sidebar */}
         <aside className="space-y-4 lg:col-span-4 lg:sticky lg:top-4">
           <ConvertOptions
+            sidebar
             target={target}
             settings={settings}
             hasSvg={hasSvg}
