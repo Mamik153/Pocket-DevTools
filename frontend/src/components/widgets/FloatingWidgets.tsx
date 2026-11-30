@@ -342,6 +342,7 @@ export function FloatingWidgets() {
   return (
     <motion.aside
       layout
+      data-cuelume-theme="bubble"
       className="pointer-events-none fixed right-6 top-6 z-30 flex w-[min(22rem,calc(100vw-2rem))] flex-col items-end gap-3"
     >
       <AnimatePresence initial={false} mode="wait">
@@ -366,6 +367,7 @@ export function FloatingWidgets() {
             <motion.button
               whileTap={{ scale: 0.92 }}
               type="button"
+              data-cuelume-toggle=""
               className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-border/70 bg-background/70 hover:bg-secondary/60"
               onClick={() => setIsCurrencyMinimized(false)}
               aria-label="Expand currency widget"
@@ -395,6 +397,7 @@ export function FloatingWidgets() {
                   <motion.button
                     whileTap={{ scale: 0.92 }}
                     type="button"
+                    data-cuelume-toggle=""
                     className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border/70 bg-background/60 hover:bg-secondary/60"
                     onClick={() => setIsCurrencyMinimized(true)}
                     aria-label="Minimize currency widget"
@@ -569,6 +572,7 @@ export function FloatingWidgets() {
             <motion.button
               whileTap={{ scale: 0.92 }}
               type="button"
+              data-cuelume-toggle=""
               className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-border/70 bg-background/70 hover:bg-secondary/60"
               onClick={() => setIsClockMinimized(false)}
               aria-label="Expand world clock widget"
@@ -599,6 +603,7 @@ export function FloatingWidgets() {
                   <motion.button
                     whileTap={{ scale: 0.92 }}
                     type="button"
+                    data-cuelume-toggle=""
                     className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border/70 bg-background/60 hover:bg-secondary/60"
                     onClick={() => setIsClockMinimized(true)}
                     aria-label="Minimize world clock widget"

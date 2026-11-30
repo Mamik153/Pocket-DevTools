@@ -66,6 +66,8 @@ export function RegexTesterPage() {
               <label className="space-y-2 text-sm">
                 <span className="text-muted-foreground">Pattern</span>
                 <input
+                  data-cuelume-type=""
+                  data-cuelume-theme="bubble"
                   value={pattern}
                   onChange={(event) => setPattern(event.target.value)}
                   className="h-10 w-full rounded-md border border-input bg-background/50 px-3 font-mono text-sm"
@@ -75,6 +77,8 @@ export function RegexTesterPage() {
               <label className="space-y-2 text-sm">
                 <span className="text-muted-foreground">Flags (gimsyu)</span>
                 <input
+                  data-cuelume-type=""
+                  data-cuelume-theme="bubble"
                   value={flags}
                   onChange={(event) => setFlags(event.target.value)}
                   className="h-10 w-full rounded-md border border-input bg-background/50 px-3 font-mono text-sm"

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
+import { play } from "cuelume";
 
 const DEFAULT_GLYPHS = "0123456789abcdef#$%&*+?@~";
 const DEFAULT_PRESERVE_PATTERN = /\s/;
@@ -102,6 +103,7 @@ export const useCipherReveal = (
     const totalDuration = durationMs + perRowDelay * Math.max(0, activeTargets.length - 1);
 
     setIsScrambling(true);
+    play("loading", { theme: "bubble" });
 
     const step = (now: number) => {
       const elapsed = now - start;
@@ -130,6 +132,7 @@ export const useCipherReveal = (
       } else {
         setFrames(activeTargets.map((text) => ({ resolved: text, cipher: "" })));
         setIsScrambling(false);
+        play("ready", { theme: "bubble" });
         rafRef.current = null;
       }
     };

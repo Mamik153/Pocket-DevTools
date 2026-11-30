@@ -93,6 +93,8 @@ export function UuidGeneratorPage() {
               <span className="text-muted-foreground">Count</span>
               <input
                 type="number"
+                data-cuelume-type=""
+                data-cuelume-theme="bubble"
                 min={1}
                 max={MAX_UUID_COUNT}
                 value={countInput}

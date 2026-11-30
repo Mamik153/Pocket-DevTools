@@ -111,6 +111,8 @@ export function ConvertOptions({ target, settings, hasSvg, onChange }: ConvertOp
             <input
               id="convert-max-width"
               type="number"
+              data-cuelume-type=""
+              data-cuelume-theme="bubble"
               min={1}
               placeholder="width"
               value={settings.maxWidth ?? ""}
@@ -122,6 +124,8 @@ export function ConvertOptions({ target, settings, hasSvg, onChange }: ConvertOp
             </span>
             <input
               type="number"
+              data-cuelume-type=""
+              data-cuelume-theme="bubble"
               min={1}
               placeholder="height"
               aria-label="Max height in pixels"
@@ -142,6 +146,8 @@ export function ConvertOptions({ target, settings, hasSvg, onChange }: ConvertOp
           <input
             id="convert-svg-size"
             type="number"
+            data-cuelume-type=""
+            data-cuelume-theme="bubble"
             min={16}
             max={MAX_SVG_RENDER_PX}
             value={settings.svgRenderSize}

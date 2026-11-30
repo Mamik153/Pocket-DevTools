@@ -289,6 +289,8 @@ export function HomePage() {
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-900" />
               <input
                 type="text"
+                data-cuelume-type=""
+                data-cuelume-theme="bubble"
                 placeholder="Search tools (e.g. PDF, JSON, Password)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

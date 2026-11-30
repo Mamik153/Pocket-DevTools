@@ -231,6 +231,8 @@ export function FillPanel({ onActiveChange }: { onActiveChange?: (active: boolea
                       if (field.type === "text" && field.multiline) {
                         return (
                           <textarea
+                            data-cuelume-type=""
+                            data-cuelume-theme="bubble"
                             key={`${field.name}-${wIdx}`}
                             aria-label={field.name}
                             value={typeof val === "string" ? val : ""}
@@ -246,6 +248,8 @@ export function FillPanel({ onActiveChange }: { onActiveChange?: (active: boolea
                           <input
                             key={`${field.name}-${wIdx}`}
                             type="text"
+                            data-cuelume-type=""
+                            data-cuelume-theme="bubble"
                             aria-label={field.name}
                             value={typeof val === "string" ? val : ""}
                             onChange={(e) => setFieldValue(field.name, e.target.value)}
