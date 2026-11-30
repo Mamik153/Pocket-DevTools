@@ -50,8 +50,11 @@ const DEFAULT_ENABLED = new Set<AutoDetectCategory>(
   AUTO_DETECT_CATEGORIES.filter((c) => c.defaultEnabled).map((c) => c.id),
 );
 
-export function RedactPanel() {
+export function RedactPanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [file, setFile] = useState<AcceptedFile | null>(null);
+  useEffect(() => {
+    onActiveChange?.(file !== null);
+  }, [file, onActiveChange]);
   const [pages, setPages] = useState<PreviewPage[]>([]);
   const [activePageIdx, setActivePageIdx] = useState(0);
   const [scanResult, setScanResult] = useState<RedactScanResult | null>(null);
@@ -431,7 +434,7 @@ export function RedactPanel() {
 
       {/* Hidden metadata notice */}
       {scanResult && scanResult.metadataFindings.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-950">
+        <div className="animate-pop-in flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-950">
           <ShieldAlert className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
           <span>
             <strong>Hidden metadata detected</strong> (
@@ -712,13 +715,13 @@ export function RedactPanel() {
 
               {/* Scrollable List of Matches */}
               {findings.length > 0 && (
-                <ul className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
+                <ul className="max-h-64 space-y-1.5 overflow-y-auto pr-1 stagger-list">
                   {findings.map((item) => {
                     const meta = PII_CATEGORY_META[item.category];
                     return (
                       <li
                         key={item.id}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-xs"
+                        className="interactive-lift flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-xs"
                       >
                         <button data-cuelume-tap=""
                           type="button"

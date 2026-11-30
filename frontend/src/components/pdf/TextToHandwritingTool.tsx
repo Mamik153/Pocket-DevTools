@@ -69,7 +69,9 @@ const PAGE_SIZES: Array<{ id: PageSizeId; label: string }> = [
   { id: "legal", label: "Legal" },
 ];
 
-export function TextToHandwritingTool() {
+export function TextToHandwritingTool({
+  onActiveChange,
+}: { onActiveChange?: (active: boolean) => void } = {}) {
   const [inputMode, setInputMode] = useState<InputMode>("text");
   const [text, setText] = useState("");
   const [options, setOptions] = useState<HandwritingOptions>(DEFAULT_HANDWRITING_OPTIONS);
@@ -297,6 +299,9 @@ export function TextToHandwritingTool() {
   };
 
   const showWorkspace = hasActiveText || (inputMode === "pdf" && pdfFile !== null);
+  useEffect(() => {
+    onActiveChange?.(showWorkspace);
+  }, [showWorkspace, onActiveChange]);
   const showPaperSelector = inputMode === "text" || pdfLayout === "notebook";
   const showAsPrintedInk = inputMode === "pdf" && pdfLayout === "same-as-pdf";
 
@@ -527,7 +532,7 @@ export function TextToHandwritingTool() {
                         key={page.pageNumber}
                         src={page.url}
                         alt={`Handwritten page ${page.pageNumber}`}
-                        className={`mx-auto rounded-lg border border-border bg-white shadow-sm ${
+                        className={`mx-auto rounded-lg border border-border bg-white shadow-sm animate-pop-in ${
                           zoomed ? "w-[135%] max-w-none" : "w-full"
                         }`}
                       />
@@ -564,7 +569,7 @@ export function TextToHandwritingTool() {
                           style: style.id as HandwritingStyleId,
                         }))
                       }
-                      className={`rounded-xl border px-3 py-2.5 text-left transition-all ${
+                      className={`interactive-lift rounded-xl border px-3 py-2.5 text-left ${
                         selected
                           ? "border-primary bg-primary text-primary-foreground shadow-sm"
                           : "border-border bg-background hover:bg-secondary/40"
@@ -860,7 +865,11 @@ export function TextToHandwritingTool() {
                       }))
                     }
                   >
-                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <RefreshCw
+                      className="h-3.5 w-3.5 transition-transform duration-300 motion-reduce:transition-none"
+                      style={{ transform: `rotate(${(options.variationSeed - 1) * 180}deg)` }}
+                      aria-hidden="true"
+                    />
                     Vary the writing
                   </Button>
                 </div>

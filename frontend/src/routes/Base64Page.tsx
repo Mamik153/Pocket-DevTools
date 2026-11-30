@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Binary } from "lucide-react";
+import { CipherOutputBox } from "@/components/common/CipherOutput";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,19 +27,26 @@ export function Base64Page() {
   const [input, setInput] = useState(SAMPLE_TEXT);
   const [output, setOutput] = useState(encodeUtf8ToBase64(SAMPLE_TEXT));
   const [error, setError] = useState<string | null>(null);
+  const [revealKey, setRevealKey] = useState(1);
+  const [statusText, setStatusText] = useState<"Encrypting" | "Decrypting">("Encrypting");
 
   const onEncode = () => {
     setOutput(encodeUtf8ToBase64(input));
     setError(null);
+    setStatusText("Encrypting");
+    setRevealKey((k) => k + 1);
   };
 
   const onDecode = () => {
     try {
       setOutput(decodeBase64ToUtf8(input.trim()));
       setError(null);
+      setStatusText("Decrypting");
+      setRevealKey((k) => k + 1);
     } catch {
       setOutput("");
       setError("Invalid Base64 input.");
+      setRevealKey((k) => k + 1);
     }
   };
 
@@ -81,11 +89,12 @@ export function Base64Page() {
             <CardDescription>Encoded or decoded result.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Textarea
+            <CipherOutputBox
               value={output}
-              readOnly
-              className="min-h-[260px] font-mono text-sm"
-              aria-label="Base64 output"
+              triggerKey={revealKey}
+              ariaLabel="Base64 output"
+              placeholder="Click Encode or Decode to see the result…"
+              statusText={statusText}
             />
           </CardContent>
         </Card>

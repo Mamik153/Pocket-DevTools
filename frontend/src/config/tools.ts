@@ -346,10 +346,11 @@ export const tools: ToolDefinition[] = [
   {
     id: "url-shortener",
     name: "URL Shortener",
-    description: "Generate short codes for long URLs and keep a small local history.",
+    description: "Create server-backed short links with persistent history and click counts.",
     path: "/url-shortener",
     ctaLabel: "Open",
-    metaDescription: "Create short codes for long URLs. Local history, no account required.",
+    showOnHome: false,
+    metaDescription: "Create server-backed short links with persistent history and click counts. No account required.",
     metaKeywords: ["url shortener", "short url", "link shortener"],
   },
   {

@@ -30,8 +30,11 @@ interface Result {
   aggressive: boolean;
 }
 
-export function CompressPanel() {
+export function CompressPanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [file, setFile] = useState<AcceptedFile | null>(null);
+  useEffect(() => {
+    onActiveChange?.(file !== null);
+  }, [file, onActiveChange]);
   const [aggressive, setAggressive] = useState(false);
   const [dpi, setDpi] = useState(150);
   const [quality, setQuality] = useState(0.7);

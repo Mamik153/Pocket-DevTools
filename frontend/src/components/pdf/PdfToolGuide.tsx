@@ -15,11 +15,11 @@ export function PdfToolGuide({ slug }: PdfToolGuideProps) {
       className="space-y-8 border-t border-border/60 pt-8 pb-4"
     >
       {/* 3 Feature Highlight Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-3 stagger-list">
         {guide.highlights.map((item) => (
           <div
             key={item.title}
-            className="space-y-1.5 rounded-xl border border-border bg-card p-4 shadow-xs"
+            className="interactive-lift space-y-1.5 rounded-xl border border-border bg-card p-4 shadow-xs hover:border-primary/35"
           >
             <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -64,11 +64,11 @@ export function PdfToolGuide({ slug }: PdfToolGuideProps) {
       {/* Common Use Cases Grid */}
       <div className="space-y-3">
         <h2 className="text-lg font-semibold text-foreground">{guide.useCasesTitle}</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 stagger-list">
           {guide.useCases.map((useCase) => (
             <div
               key={useCase.title}
-              className="space-y-1 rounded-xl border border-border bg-card p-4"
+              className="interactive-lift space-y-1 rounded-xl border border-border bg-card p-4 hover:border-primary/35"
             >
               <h3 className="text-sm font-semibold text-foreground">{useCase.title}</h3>
               <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">

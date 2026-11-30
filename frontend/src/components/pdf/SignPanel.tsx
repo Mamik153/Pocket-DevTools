@@ -113,8 +113,11 @@ const exportTrimmedCanvasPng = async (
   };
 };
 
-export function SignPanel() {
+export function SignPanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [file, setFile] = useState<AcceptedFile | null>(null);
+  useEffect(() => {
+    onActiveChange?.(file !== null);
+  }, [file, onActiveChange]);
   const [pages, setPages] = useState<PreviewPage[]>([]);
   const [activePageIdx, setActivePageIdx] = useState(0);
   const [loading, setLoading] = useState(false);

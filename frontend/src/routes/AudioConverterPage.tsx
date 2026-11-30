@@ -270,7 +270,7 @@ export function AudioConverterPage() {
     <ToolPageLayout
       title="Audio Converter"
       description="Convert audio between popular formats. Files are processed in this browser and never uploaded."
-      className="overflow-x-auto"
+      className="overflow-x-auto min-h-full"
     >
       <audio
         ref={audioRef}

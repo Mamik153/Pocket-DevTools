@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { HandwritingToPdfTool } from "@/components/pdf/HandwritingToPdfTool";
 import { PdfToolGuide } from "@/components/pdf/PdfToolGuide";
 
 export function HandwritingToPdfPage() {
+  const [isActive, setIsActive] = useState(false);
+
   return (
     <ToolPageLayout
       title="Handwriting to PDF"
@@ -11,8 +14,8 @@ export function HandwritingToPdfPage() {
       className="max-w-7xl mx-auto w-full"
     >
       <div className="space-y-10">
-        <HandwritingToPdfTool />
-        <PdfToolGuide slug="handwriting-to-pdf" />
+        <HandwritingToPdfTool onActiveChange={setIsActive} />
+        {!isActive && <PdfToolGuide slug="handwriting-to-pdf" />}
       </div>
     </ToolPageLayout>
   );

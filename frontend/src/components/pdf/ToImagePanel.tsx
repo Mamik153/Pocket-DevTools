@@ -19,8 +19,11 @@ const DPI_PRESETS = [
   { dpi: 300, label: "300 DPI (high)" },
 ];
 
-export function ToImagePanel() {
+export function ToImagePanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [file, setFile] = useState<AcceptedFile | null>(null);
+  useEffect(() => {
+    onActiveChange?.(file !== null);
+  }, [file, onActiveChange]);
   const [format, setFormat] = useState<"png" | "jpeg">("png");
   const [dpi, setDpi] = useState(150);
   const [quality, setQuality] = useState(0.85);

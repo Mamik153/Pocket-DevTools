@@ -106,7 +106,7 @@ export function FileDropzone({
   );
 
   return (
-    <div className="space-y-2 max-w-xl mx-auto bg-white">
+    <div className="space-y-2 bg-white">
       <motion.label
         htmlFor={inputId}
         // Highlight the instant the file is over the zone, not on drop.
@@ -127,11 +127,21 @@ export function FileDropzone({
         animate={{ scale: isOver && !prefersReducedMotion ? 1.01 : 1 }}
         transition={{ type: "spring", bounce: 0, duration: 0.25 }}
         className={cn(
-          "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors",
-          isOver ? "border-primary bg-primary/5" : "border-border hover:bg-secondary/20",
+          "group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-22 text-center transition-colors",
+          isOver ? "border-primary bg-primary/5" : "border-border hover:border-primary/40 hover:bg-secondary/20",
         )}
       >
-        <Upload className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+        <motion.div
+          animate={
+            isOver && !prefersReducedMotion
+              ? { y: [-2, -6, -2], scale: 1.12 }
+              : { y: 0, scale: 1 }
+          }
+          transition={{ duration: 0.45, repeat: isOver && !prefersReducedMotion ? Infinity : 0 }}
+          className="rounded-xl bg-secondary/60 p-2.5 text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary"
+        >
+          <Upload className="h-6 w-6" aria-hidden="true" />
+        </motion.div>
         <span className="text-sm text-muted-foreground">{label}</span>
         <input
           id={inputId}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link2 } from "lucide-react";
+import { CipherOutputBox } from "@/components/common/CipherOutput";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,19 +12,26 @@ export function UrlEncoderDecoderPage() {
   const [input, setInput] = useState(SAMPLE_URL);
   const [output, setOutput] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [revealKey, setRevealKey] = useState(0);
+  const [statusText, setStatusText] = useState<"Encrypting" | "Decrypting">("Encrypting");
 
   const onEncode = () => {
     setOutput(encodeURIComponent(input));
     setError(null);
+    setStatusText("Encrypting");
+    setRevealKey((k) => k + 1);
   };
 
   const onDecode = () => {
     try {
       setOutput(decodeURIComponent(input));
       setError(null);
+      setStatusText("Decrypting");
+      setRevealKey((k) => k + 1);
     } catch {
       setError("Unable to decode value. Check for malformed escape sequences.");
       setOutput("");
+      setRevealKey((k) => k + 1);
     }
   };
 
@@ -66,7 +74,13 @@ export function UrlEncoderDecoderPage() {
             <CardDescription>Result of encode/decode operation.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Textarea value={output} readOnly className="min-h-[260px] font-mono text-sm" aria-label="URL output" />
+            <CipherOutputBox
+              value={output}
+              triggerKey={revealKey}
+              ariaLabel="URL output"
+              placeholder="Click Encode or Decode to see the result…"
+              statusText={statusText}
+            />
           </CardContent>
         </Card>
       </section>

@@ -255,14 +255,19 @@ export function HomePage() {
         onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
       >
         {/* Hero Section with Illustration */}
-        <div className="grid gap-6 lg:grid-cols-12 items-center max-w-7xl w-full mx-auto bg-gradient-to-br from-card/90 via-card/70 to-secondary/30 border border-border/80 rounded-3xl p-6 md:p-10 shadow-glass backdrop-blur-md relative overflow-hidden">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
-          <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full bg-accent/10 blur-3xl" />
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.99 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: "spring", stiffness: 260, damping: 24 }}
+          className="grid gap-6 lg:grid-cols-12 items-center max-w-7xl w-full mx-auto bg-gradient-to-br from-card/90 via-card/70 to-secondary/30 border border-border/80 rounded-3xl p-6 md:p-10 shadow-glass backdrop-blur-md relative overflow-hidden"
+        >
+          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-primary/10 blur-3xl animate-drift" />
+          <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full bg-accent/10 blur-3xl animate-drift" />
 
           <div className="space-y-4 lg:col-span-7 z-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3.5 py-1 text-xs font-semibold text-accent">
+            <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3.5 py-1 text-xs font-semibold text-accent animate-pop-in">
               <Sparkles className="h-3.5 w-3.5" />
-              Fast • Private • Fun & Functional
+              Fast • Private • Fun &amp; Functional
             </div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl lg:text-5xl leading-tight">
               Slick everyday <span className="gradient-heading">devtools</span> for creators
@@ -275,7 +280,7 @@ export function HomePage() {
           <div className="lg:col-span-5 flex justify-center z-10">
             <HeroDeveloperIllustration className="w-full max-w-xs md:max-w-sm h-auto drop-shadow-md" />
           </div>
-        </div>
+        </motion.div>
 
         {/* Search & Category Filter Bar */}
         <div className="space-y-4 max-w-7xl w-full mx-auto">
@@ -351,7 +356,7 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2 stagger-list">
             {resourceSections.map((resource) => {
               const Icon = resourceIcons[resource.title];
               return (

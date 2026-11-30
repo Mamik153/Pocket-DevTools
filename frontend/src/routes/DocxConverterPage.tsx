@@ -51,20 +51,23 @@ export function DocxConverterIndex() {
     >
       <div className="space-y-5">
         <PrivacyNote />
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2 stagger-list">
           {MODES.map(({ slug, label, description, icon: Icon }) => (
             <li key={slug}>
-              <Link data-cuelume-navigate=""
+              <Link
+                data-cuelume-navigate=""
                 to={`/docx-converter/${slug}` as "/docx-converter/to-pdf"}
-                className="flex w-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 text-left transition-colors hover:bg-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] motion-reduce:active:scale-100"
+                className="group interactive-lift flex w-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 text-left hover:border-primary/40 hover:bg-secondary/30 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{label}</span>
+                  <span className="block font-medium transition-colors group-hover:text-primary">{label}</span>
                   <span className="block text-sm text-muted-foreground">{description}</span>
                 </span>
                 <ChevronRight
-                  className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
                   aria-hidden="true"
                 />
               </Link>

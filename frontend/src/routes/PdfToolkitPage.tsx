@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentType } from "react";
+import { lazy, Suspense, useState, type ComponentType } from "react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { PdfToolGuide } from "@/components/pdf/PdfToolGuide";
 import { PdfToolkit } from "@/components/pdf/PdfToolkit";
@@ -19,14 +19,20 @@ export function PdfToolkitPage() {
   );
 }
 
+interface PdfPanelProps {
+  onActiveChange?: (active: boolean) => void;
+}
+
 interface PdfSubRouteProps {
   slug: Exclude<PdfToolSlug, "text-to-handwriting" | "handwriting-to-pdf">;
   title: string;
   description: string;
-  Panel: ComponentType;
+  Panel: ComponentType<PdfPanelProps>;
 }
 
 function PdfSubRoutePage({ slug, title, description, Panel }: PdfSubRouteProps) {
+  const [isActive, setIsActive] = useState(false);
+
   return (
     <ToolPageLayout
       title={title}
@@ -38,9 +44,9 @@ function PdfSubRoutePage({ slug, title, description, Panel }: PdfSubRouteProps) 
         <Suspense
           fallback={<p className="py-4 text-sm text-muted-foreground">Loading tool…</p>}
         >
-          <Panel />
+          <Panel onActiveChange={setIsActive} />
         </Suspense>
-        <PdfToolGuide slug={slug} />
+        {!isActive && <PdfToolGuide slug={slug} />}
       </div>
     </ToolPageLayout>
   );

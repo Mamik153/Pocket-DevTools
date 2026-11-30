@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Reorder } from "framer-motion";
 import { Download, Loader2 } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
@@ -6,8 +6,11 @@ import { ReorderableRow } from "@/components/pdf/ReorderableRow";
 import { Button } from "@/components/ui/button";
 import { downloadBytes, formatBytes, imagesToPdf, moveItem } from "@/lib/pdf";
 
-export function ImageToPdfPanel() {
+export function ImageToPdfPanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [rows, setRows] = useState<AcceptedFile[]>([]);
+  useEffect(() => {
+    onActiveChange?.(rows.length > 0);
+  }, [rows.length, onActiveChange]);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   // Generation counter: guards against a superseded export resolving after a

@@ -42,8 +42,11 @@ const PATTERNS: Array<{ id: WatermarkPattern; label: string }> = [
   { id: "bottom-right", label: "Bottom Right" },
 ];
 
-export function WatermarkPanel() {
+export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [file, setFile] = useState<AcceptedFile | null>(null);
+  useEffect(() => {
+    onActiveChange?.(file !== null);
+  }, [file, onActiveChange]);
   const [pages, setPages] = useState<PreviewPage[]>([]);
   const [previewIdx, setPreviewIdx] = useState(0);
   const [text, setText] = useState("CONFIDENTIAL");

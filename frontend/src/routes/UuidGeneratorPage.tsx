@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
-import { Fingerprint } from "lucide-react";
+import { Check, Copy, Fingerprint, RefreshCw } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Textarea } from "@/components/ui/textarea";
+import { useCipherReveal } from "@/hooks/useCipherReveal";
 
 const MAX_UUID_COUNT = 50;
+const UUID_PRESERVE_PATTERN = /[\s-]/;
 
 const fallbackUuid = () => {
   const template = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx";
@@ -26,6 +27,16 @@ const createUuid = () => {
 export function UuidGeneratorPage() {
   const [countInput, setCountInput] = useState("5");
   const [uuids, setUuids] = useState<string[]>(() => Array.from({ length: 5 }, () => createUuid()));
+  const [copied, setCopied] = useState(false);
+  const [copiedRowIdx, setCopiedRowIdx] = useState<number | null>(null);
+  const [spinCount, setSpinCount] = useState(0);
+  const [runId, setRunId] = useState(1);
+
+  const { frames, isScrambling } = useCipherReveal(uuids, {
+    triggerKey: runId,
+    preservePattern: UUID_PRESERVE_PATTERN,
+    durationMs: 480,
+  });
 
   const parsedCount = useMemo(() => {
     const numericValue = Number.parseInt(countInput, 10);
@@ -35,6 +46,33 @@ export function UuidGeneratorPage() {
 
   const generate = () => {
     setUuids(Array.from({ length: parsedCount }, () => createUuid()));
+    setCopied(false);
+    setCopiedRowIdx(null);
+    setSpinCount((c) => c + 1);
+    setRunId((id) => id + 1);
+  };
+
+  const generateSingle = () => {
+    setCountInput("1");
+    setUuids([createUuid()]);
+    setCopied(false);
+    setCopiedRowIdx(null);
+    setSpinCount((c) => c + 1);
+    setRunId((id) => id + 1);
+  };
+
+  const copyAll = async () => {
+    await navigator.clipboard.writeText(uuids.join("\n"));
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  const copyRow = async (idx: number) => {
+    const value = uuids[idx];
+    if (!value) return;
+    await navigator.clipboard.writeText(value);
+    setCopiedRowIdx(idx);
+    window.setTimeout(() => setCopiedRowIdx((cur) => (cur === idx ? null : cur)), 1400);
   };
 
   return (
@@ -64,9 +102,24 @@ export function UuidGeneratorPage() {
               />
             </label>
             <div className="flex flex-wrap gap-2">
-              <Button onClick={generate}>Generate UUIDs</Button>
-              <Button variant="secondary" onClick={() => { setCountInput("1"); setUuids([createUuid()]); }}>
+              <Button onClick={generate}>
+                <RefreshCw
+                  className="h-4 w-4 transition-transform duration-300 motion-reduce:transition-none"
+                  style={{ transform: `rotate(${spinCount * 180}deg)` }}
+                  aria-hidden="true"
+                />
+                Generate UUIDs
+              </Button>
+              <Button variant="secondary" onClick={generateSingle}>
                 Single UUID
+              </Button>
+              <Button variant="outline" onClick={() => void copyAll()}>
+                {copied ? (
+                  <Check className="h-4 w-4 text-emerald-600 animate-pop-in" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                )}
+                {copied ? "Copied" : "Copy"}
               </Button>
             </div>
           </CardContent>
@@ -74,16 +127,57 @@ export function UuidGeneratorPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Output</CardTitle>
-            <CardDescription>One UUID per line.</CardDescription>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle>Output</CardTitle>
+              <span
+                className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium transition-colors ${
+                  isScrambling
+                    ? "bg-emerald-500/15 text-emerald-700"
+                    : "bg-secondary text-muted-foreground"
+                }`}
+              >
+                {isScrambling ? "DECRYPTING…" : `${uuids.length} READY`}
+              </span>
+            </div>
+            <CardDescription>One UUID per line. Click any row to copy it.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Textarea
-              value={uuids.join("\n")}
-              readOnly
-              className="min-h-[280px] font-mono text-sm"
+            <div
+              role="region"
               aria-label="UUID output"
-            />
+              className="min-h-[280px] max-h-[380px] overflow-y-auto rounded-2xl border border-input bg-background/60 p-3 font-mono text-sm leading-relaxed shadow-xs"
+            >
+              <ul className="space-y-1">
+                {frames.map((row, idx) => {
+                  const isRowCopied = copiedRowIdx === idx;
+                  return (
+                    <li
+                      key={idx}
+                      className="group flex items-center justify-between gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-secondary/50"
+                    >
+                      <span className="select-all truncate tabular-nums">
+                        <span className="text-foreground">{row.resolved}</span>
+                        {row.cipher && (
+                          <span className="text-emerald-600 font-semibold">{row.cipher}</span>
+                        )}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void copyRow(idx)}
+                        aria-label={`Copy UUID ${idx + 1}`}
+                        className="shrink-0 rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
+                      >
+                        {isRowCopied ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </CardContent>
         </Card>
       </section>

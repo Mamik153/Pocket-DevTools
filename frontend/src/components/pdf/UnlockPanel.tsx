@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Loader2, LockOpen, ShieldCheck } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { Button } from "@/components/ui/button";
@@ -27,8 +27,11 @@ const isPasswordError = (error: unknown): boolean =>
   error instanceof Error &&
   (error.message.includes("NEEDS PASSWORD") || error.message.includes("Password incorrect"));
 
-export function UnlockPanel() {
+export function UnlockPanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [file, setFile] = useState<AcceptedFile | null>(null);
+  useEffect(() => {
+    onActiveChange?.(file !== null);
+  }, [file, onActiveChange]);
   // The password lives only in component state. Leaving this tool unmounts the
   // panel, which discards the state along with it — nothing is persisted or logged.
   const [password, setPassword] = useState("");

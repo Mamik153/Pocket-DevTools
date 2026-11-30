@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { KeyRound } from "lucide-react";
+import { CipherOutputBox } from "@/components/common/CipherOutput";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,6 +30,7 @@ export function JwtDecodePage() {
   const [header, setHeader] = useState<Record<string, unknown> | null>(null);
   const [payload, setPayload] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [revealKey, setRevealKey] = useState(0);
 
   const onDecode = () => {
     const cleanToken = token.trim().replace(/^Bearer\s+/i, "");
@@ -38,6 +40,7 @@ export function JwtDecodePage() {
       setError("Invalid token format. Expected at least header.payload.");
       setHeader(null);
       setPayload(null);
+      setRevealKey((k) => k + 1);
       return;
     }
 
@@ -47,10 +50,12 @@ export function JwtDecodePage() {
       setHeader(decodedHeader);
       setPayload(decodedPayload);
       setError(null);
+      setRevealKey((k) => k + 1);
     } catch {
       setError("Unable to decode token. Ensure header and payload are valid base64url JSON.");
       setHeader(null);
       setPayload(null);
+      setRevealKey((k) => k + 1);
     }
   };
 
@@ -107,11 +112,12 @@ export function JwtDecodePage() {
               <CardTitle>Header</CardTitle>
             </CardHeader>
             <CardContent>
-              <Textarea
+              <CipherOutputBox
                 value={header ? JSON.stringify(header, null, 2) : ""}
-                readOnly
-                className="min-h-[220px] font-mono text-sm"
-                aria-label="JWT header output"
+                triggerKey={revealKey}
+                ariaLabel="JWT header output"
+                placeholder="Click Decode to inspect header JSON…"
+                className="min-h-[220px]"
               />
             </CardContent>
           </Card>
@@ -121,11 +127,12 @@ export function JwtDecodePage() {
               <CardTitle>Payload</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Textarea
+              <CipherOutputBox
                 value={payload ? JSON.stringify(payload, null, 2) : ""}
-                readOnly
-                className="min-h-[220px] font-mono text-sm"
-                aria-label="JWT payload output"
+                triggerKey={revealKey}
+                ariaLabel="JWT payload output"
+                placeholder="Click Decode to inspect payload claims…"
+                className="min-h-[220px]"
               />
               {claimNotes.length > 0 ? (
                 <div className="rounded-md border border-border/70 bg-secondary/20 p-3 text-sm text-muted-foreground">

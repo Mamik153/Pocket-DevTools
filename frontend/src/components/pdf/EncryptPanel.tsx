@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Eye, EyeOff, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { Button } from "@/components/ui/button";
@@ -30,8 +30,11 @@ const DEFAULT_PERMISSIONS: EncryptPdfPermissions = {
   documentAssembly: false,
 };
 
-export function EncryptPanel() {
+export function EncryptPanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [file, setFile] = useState<AcceptedFile | null>(null);
+  useEffect(() => {
+    onActiveChange?.(file !== null);
+  }, [file, onActiveChange]);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [userPassword, setUserPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");

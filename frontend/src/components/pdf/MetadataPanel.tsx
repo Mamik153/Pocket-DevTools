@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Eraser, Loader2, Save, ShieldCheck } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { Button } from "@/components/ui/button";
@@ -25,8 +25,11 @@ const EMPTY_META: Omit<PdfMetadata, "hasXmpMetadata"> = {
   modificationDate: "",
 };
 
-export function MetadataPanel() {
+export function MetadataPanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [file, setFile] = useState<AcceptedFile | null>(null);
+  useEffect(() => {
+    onActiveChange?.(file !== null);
+  }, [file, onActiveChange]);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [form, setForm] = useState<Omit<PdfMetadata, "hasXmpMetadata">>(EMPTY_META);
   const [hasXmp, setHasXmp] = useState(false);

@@ -46,9 +46,14 @@ import { downloadBytes, inspectPdf, isPdfBytes } from "@/lib/pdf";
 
 type OutputMode = "retypeset" | "clean-scan";
 
-export function HandwritingToPdfTool() {
+export function HandwritingToPdfTool({
+  onActiveChange,
+}: { onActiveChange?: (active: boolean) => void } = {}) {
   const [mode, setMode] = useState<OutputMode>("retypeset");
   const [pages, setPages] = useState<SourcePageInput[]>([]);
+  useEffect(() => {
+    onActiveChange?.(pages.length > 0);
+  }, [pages.length, onActiveChange]);
   const [activeIdx, setActiveIdx] = useState(0);
   const [loadingFiles, setLoadingFiles] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);

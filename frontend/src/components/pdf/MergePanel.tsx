@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Reorder } from "framer-motion";
 import { Download, Loader2 } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
@@ -11,8 +11,11 @@ interface MergeRow extends AcceptedFile {
   error: string | null;
 }
 
-export function MergePanel() {
+export function MergePanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [rows, setRows] = useState<MergeRow[]>([]);
+  useEffect(() => {
+    onActiveChange?.(rows.length > 0);
+  }, [rows.length, onActiveChange]);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 

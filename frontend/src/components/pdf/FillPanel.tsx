@@ -24,8 +24,11 @@ import {
   type PreviewPage,
 } from "@/lib/pdf";
 
-export function FillPanel() {
+export function FillPanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [file, setFile] = useState<AcceptedFile | null>(null);
+  useEffect(() => {
+    onActiveChange?.(file !== null);
+  }, [file, onActiveChange]);
   const [fields, setFields] = useState<PdfFormFieldInfo[]>([]);
   const [values, setValues] = useState<Record<string, string | boolean | string[]>>({});
   const [pages, setPages] = useState<PreviewPage[]>([]);
