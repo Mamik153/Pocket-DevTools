@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ExternalLink, Link2Off } from "lucide-react";
+import { Check, Copy, ExternalLink, Link2Off } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,6 +40,14 @@ export function UrlShortenerPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const copyShortUrl = async (key: string, value: string) => {
+    if (!value) return;
+    await navigator.clipboard.writeText(value);
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey((curr) => (curr === key ? null : curr)), 1600);
+  };
 
   const loadRecentLinks = async () => {
     setIsLoading(true);
@@ -118,8 +126,8 @@ export function UrlShortenerPage() {
       title="URL Shortener"
       description="Create server-backed short links that redirect through the API and track clicks."
     >
-      <section className="space-y-4">
-        <Card>
+      <section className="grid gap-4 lg:grid-cols-12 items-start">
+        <Card className="lg:col-span-5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Link2Off className="h-4 w-4" /> Input
@@ -165,33 +173,52 @@ export function UrlShortenerPage() {
               </Button>
             </div>
 
-            {error ? <p className="text-sm text-rose-700">{error}</p> : null}
+            {error ? <p className="text-sm text-rose-700" role="alert">{error}</p> : null}
           </CardContent>
         </Card>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="space-y-4 lg:col-span-7">
           <Card>
             <CardHeader>
-              <CardTitle>Latest Result</CardTitle>
-              <CardDescription>Most recently created short URL.</CardDescription>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <CardTitle>Latest Result</CardTitle>
+                  <CardDescription>Most recently created short URL.</CardDescription>
+                </div>
+                {latestShortUrl ? (
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void copyShortUrl("latest", latestShortUrl)}
+                    >
+                      {copiedKey === "latest" ? (
+                        <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      {copiedKey === "latest" ? "Copied" : "Copy"}
+                    </Button>
+                    <a
+                      href={latestShortUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex h-8 items-center gap-1 rounded-md border border-border px-2.5 text-xs font-medium text-primary hover:bg-secondary/60"
+                    >
+                      Open <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                ) : null}
+              </div>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent>
               <Textarea
                 value={latestShortUrl}
                 readOnly
-                className="min-h-[120px] font-mono text-sm"
+                className="min-h-[84px] font-mono text-sm"
                 aria-label="Latest short URL"
+                placeholder="Shortened URL will appear here…"
               />
-              {latestShortUrl ? (
-                <a
-                  href={latestShortUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
-                >
-                  Open short URL <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              ) : null}
             </CardContent>
           </Card>
 
@@ -200,23 +227,40 @@ export function UrlShortenerPage() {
               <CardTitle>Recent Links</CardTitle>
               <CardDescription>Persistent server-side links and click counts.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="max-h-[380px] space-y-3 overflow-y-auto">
               {isLoading ? <p className="text-sm text-muted-foreground">Loading links...</p> : null}
               {!isLoading && links.length === 0 ? <p className="text-sm text-muted-foreground">No links yet.</p> : null}
               {links.map((link) => (
-                <div key={`${link.code}-${link.created_at}`} className="rounded-md border border-border/70 bg-secondary/20 p-3">
-                  <a
-                    href={link.short_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="block truncate font-mono text-xs text-primary hover:underline"
+                <div
+                  key={`${link.code}-${link.created_at}`}
+                  className="flex items-start justify-between gap-3 rounded-md border border-border/70 bg-secondary/20 p-3"
+                >
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <a
+                      href={link.short_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block truncate font-mono text-xs text-primary hover:underline"
+                    >
+                      {link.short_url}
+                    </a>
+                    <p className="truncate text-sm">{link.long_url}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Created {new Date(link.created_at).toLocaleString()} • Clicks {link.click_count}
+                    </p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Copy ${link.short_url}`}
+                    onClick={() => void copyShortUrl(link.code, link.short_url)}
                   >
-                    {link.short_url}
-                  </a>
-                  <p className="truncate text-sm">{link.long_url}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Created {new Date(link.created_at).toLocaleString()} • Clicks {link.click_count}
-                  </p>
+                    {copiedKey === link.code ? (
+                      <Check className="h-4 w-4 text-primary" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </Button>
                 </div>
               ))}
             </CardContent>

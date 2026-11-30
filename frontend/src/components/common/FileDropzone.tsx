@@ -26,6 +26,11 @@ export const LARGE_FILE_WARNING_BYTES = 50 * 1024 * 1024;
 const KINDS = {
   pdf: { noun: "PDF", accept: "application/pdf,.pdf", sniff: isPdfBytes },
   image: { noun: "image", accept: "image/*", sniff: isEmbeddableImage },
+  pdfOrImage: {
+    noun: "PDF or image",
+    accept: "application/pdf,.pdf,image/*",
+    sniff: (bytes: Uint8Array) => isPdfBytes(bytes) || isEmbeddableImage(bytes),
+  },
   convertible: { noun: "image", accept: "image/*,.svg", sniff: isConvertibleImage },
   // Async, unlike the others: confirming a zip is a Word document means opening
   // it, and fflate is behind a dynamic import.
@@ -40,6 +45,8 @@ interface FileDropzoneProps {
   kind?: keyof typeof KINDS;
   multiple?: boolean;
   label?: string;
+  compact?: boolean;
+  className?: string;
   onAccept: (files: AcceptedFile[]) => void;
 }
 
@@ -47,6 +54,8 @@ export function FileDropzone({
   kind = "pdf",
   multiple = false,
   label = "Drop a PDF here, or click to choose",
+  compact = false,
+  className,
   onAccept,
 }: FileDropzoneProps) {
   const { noun, accept, sniff } = KINDS[kind];
@@ -101,7 +110,7 @@ export function FileDropzone({
   );
 
   return (
-    <div className="space-y-2">
+    <div className={cn("space-y-2", className)}>
       <motion.label
         htmlFor={inputId}
         // Highlight the instant the file is over the zone, not on drop.
@@ -122,12 +131,27 @@ export function FileDropzone({
         animate={{ scale: isOver && !prefersReducedMotion ? 1.01 : 1 }}
         transition={{ type: "spring", bounce: 0, duration: 0.25 }}
         className={cn(
-          "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors",
-          isOver ? "border-primary bg-primary/5" : "border-border hover:bg-secondary/20",
+          compact
+            ? "group inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-1.5 text-xs font-medium transition-colors"
+            : "group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-white px-6 py-22 text-center transition-colors",
+          isOver ? "border-primary bg-primary/5" : "border-border hover:border-primary/40 hover:bg-secondary/20",
         )}
       >
-        <Upload className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
-        <span className="text-sm text-muted-foreground">{label}</span>
+        <motion.div
+          animate={
+            isOver && !prefersReducedMotion
+              ? { y: [-2, -6, -2], scale: 1.12 }
+              : { y: 0, scale: 1 }
+          }
+          transition={{ duration: 0.45, repeat: isOver && !prefersReducedMotion ? Infinity : 0 }}
+          className={cn(
+            "text-muted-foreground transition-colors group-hover:text-primary",
+            !compact && "rounded-xl bg-secondary/60 p-2.5 group-hover:bg-primary/10",
+          )}
+        >
+          <Upload className={compact ? "h-3.5 w-3.5" : "h-6 w-6"} aria-hidden="true" />
+        </motion.div>
+        <span className={compact ? "text-foreground" : "text-sm text-muted-foreground"}>{label}</span>
         <input
           id={inputId}
           type="file"

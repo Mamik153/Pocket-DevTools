@@ -85,6 +85,8 @@ export function JsonEditorWithLineNumbers({
           ) : null}
 
           <textarea
+            data-cuelume-type=""
+            data-cuelume-theme="bubble"
             value={value}
             onChange={(event) => onChange(event.target.value)}
             onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}

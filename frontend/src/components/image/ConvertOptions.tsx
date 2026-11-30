@@ -105,12 +105,14 @@ export function ConvertOptions({ target, settings, hasSvg, onChange }: ConvertOp
       </div>
 
       {!isIcon && (
-        <div className="space-y-1.5">
+        <div className="space-y-1.5 col-span-2">
           <Label htmlFor="convert-max-width">Max size (px)</Label>
           <div className="flex items-center gap-2">
             <input
               id="convert-max-width"
               type="number"
+              data-cuelume-type=""
+              data-cuelume-theme="bubble"
               min={1}
               placeholder="width"
               value={settings.maxWidth ?? ""}
@@ -122,6 +124,8 @@ export function ConvertOptions({ target, settings, hasSvg, onChange }: ConvertOp
             </span>
             <input
               type="number"
+              data-cuelume-type=""
+              data-cuelume-theme="bubble"
               min={1}
               placeholder="height"
               aria-label="Max height in pixels"
@@ -142,6 +146,8 @@ export function ConvertOptions({ target, settings, hasSvg, onChange }: ConvertOp
           <input
             id="convert-svg-size"
             type="number"
+            data-cuelume-type=""
+            data-cuelume-theme="bubble"
             min={16}
             max={MAX_SVG_RENDER_PX}
             value={settings.svgRenderSize}

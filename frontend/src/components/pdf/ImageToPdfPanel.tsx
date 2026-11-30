@@ -1,24 +1,83 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Reorder } from "framer-motion";
-import { Download, Loader2 } from "lucide-react";
+import { Download, Loader2, X } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
+import { ImagePreviewDialog, type PreviewableImage } from "@/components/image/ImagePreviewDialog";
 import { ReorderableRow } from "@/components/pdf/ReorderableRow";
 import { Button } from "@/components/ui/button";
 import { downloadBytes, formatBytes, imagesToPdf, moveItem } from "@/lib/pdf";
 
-export function ImageToPdfPanel() {
-  const [rows, setRows] = useState<AcceptedFile[]>([]);
+interface ImageRow extends AcceptedFile {
+  previewUrl: string;
+}
+
+export function ImageToPdfPanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
+  const [rows, setRows] = useState<ImageRow[]>([]);
+  useEffect(() => {
+    onActiveChange?.(rows.length > 0);
+  }, [rows.length, onActiveChange]);
+
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   // Generation counter: guards against a superseded export resolving after a
   // newer one. Same pattern as UnlockPanel, ToImagePanel and CompressPanel.
   const requestIdRef = useRef(0);
+  const urlsRef = useRef(new Set<string>());
+
+  useEffect(
+    () => () => {
+      urlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      urlsRef.current.clear();
+    },
+    [],
+  );
 
   // The dropzone already sniffed every file's header, so nothing needs
   // inspecting here — unlike Merge, where each PDF must be probed for encryption.
   const addFiles = useCallback((files: AcceptedFile[]) => {
-    setRows((current) => [...current, ...files]);
+    const nextRows: ImageRow[] = files.map((file) => {
+      const previewUrl = URL.createObjectURL(new Blob([file.bytes as BlobPart]));
+      urlsRef.current.add(previewUrl);
+      return { ...file, previewUrl };
+    });
+    setRows((current) => [...current, ...nextRows]);
   }, []);
+
+  const removeRow = (row: ImageRow) => {
+    URL.revokeObjectURL(row.previewUrl);
+    urlsRef.current.delete(row.previewUrl);
+    setRows((current) => current.filter((item) => item.id !== row.id));
+    if (previewId === row.id) setPreviewId(null);
+  };
+
+  const clearAll = () => {
+    requestIdRef.current += 1;
+    rows.forEach((row) => {
+      URL.revokeObjectURL(row.previewUrl);
+      urlsRef.current.delete(row.previewUrl);
+    });
+    setRows([]);
+    setProgress(null);
+    setFailure(null);
+    setPreviewId(null);
+  };
+
+  const previewItems = useMemo<PreviewableImage[]>(
+    () =>
+      rows.map((row, idx) => ({
+        id: row.id,
+        name: row.name,
+        outputFilename: row.name,
+        outputUrl: row.previewUrl,
+        outputSize: row.size,
+        subtitle: `Page ${idx + 1} of ${rows.length} · ${formatBytes(row.size)}`,
+      })),
+    [rows],
+  );
+
+  const previewIdx = previewId === null ? -1 : previewItems.findIndex((item) => item.id === previewId);
+  const activePreview = previewIdx >= 0 ? previewItems[previewIdx] : null;
 
   const onExport = async () => {
     const requestId = ++requestIdRef.current;
@@ -42,56 +101,38 @@ export function ImageToPdfPanel() {
     }
   };
 
+  if (rows.length === 0) {
+    return (
+      <div className="space-y-4">
+        <FileDropzone
+          kind="image"
+          multiple
+          label="Drop images here, or click to choose"
+          onAccept={addFiles}
+        />
+        <p className="text-sm text-muted-foreground">
+          JPEG, PNG, GIF, BMP and WebP. Each image becomes one page, sized to fit that
+          image exactly.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <FileDropzone
-        kind="image"
-        multiple
-        label={
-          rows.length === 0
-            ? "Drop images here, or click to choose"
-            : "Add more images"
-        }
-        onAccept={addFiles}
-      />
-
-      <p className="text-sm text-muted-foreground">
-        JPEG, PNG, GIF, BMP and WebP. Each image becomes one page, sized to fit that
-        image exactly, in the order shown below.
-      </p>
-
-      {rows.length > 0 && (
-        <Reorder.Group axis="y" values={rows} onReorder={setRows} className="space-y-2">
-          {rows.map((row) => (
-            <ReorderableRow
-              key={row.id}
-              value={row}
-              name={row.name}
-              meta={formatBytes(row.size)}
-              index={rows.findIndex((item) => item.id === row.id)}
-              total={rows.length}
-              onMove={(from, to) => setRows((current) => moveItem(current, from, to))}
-              onRemove={() => setRows((current) => current.filter((item) => item.id !== row.id))}
-            />
-          ))}
-        </Reorder.Group>
-      )}
-
-      {failure && (
-        <p role="alert" className="text-sm text-destructive">
-          {failure}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
+        <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+          {progress
+            ? `Adding image ${progress.done} of ${progress.total}`
+            : `${rows.length} image${rows.length === 1 ? "" : "s"} · Drag or click thumbnail to preview`}
         </p>
-      )}
-
-      {rows.length > 0 && (
-        // Translucent action bar with the list scrolling under it.
-        <div className="sticky bottom-0 flex items-center justify-between gap-3 rounded-xl border border-border bg-card/70 px-4 py-3 backdrop-blur-md reduced-transparency:bg-card reduced-transparency:backdrop-blur-none">
-          <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-            {progress
-              ? `Adding image ${progress.done} of ${progress.total}`
-              : `${rows.length} image${rows.length === 1 ? "" : "s"} ready`}
-          </p>
-          <Button onClick={() => void onExport()} disabled={progress !== null}>
+        <div className="flex flex-wrap items-center gap-2">
+          <FileDropzone compact kind="image" multiple label="Add images" onAccept={addFiles} />
+          <Button variant="ghost" size="sm" onClick={clearAll} disabled={progress !== null}>
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            Clear
+          </Button>
+          <Button size="sm" onClick={() => void onExport()} disabled={progress !== null}>
             {progress ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
@@ -100,7 +141,41 @@ export function ImageToPdfPanel() {
             Export PDF
           </Button>
         </div>
+      </div>
+
+      {failure && (
+        <p role="alert" className="text-sm text-destructive">
+          {failure}
+        </p>
       )}
+
+      <Reorder.Group axis="y" values={rows} onReorder={setRows} className="space-y-2">
+        {rows.map((row, index) => (
+          <ReorderableRow
+            key={row.id}
+            value={row}
+            name={row.name}
+            meta={`Page ${index + 1} · ${formatBytes(row.size)}`}
+            thumbnailUrl={row.previewUrl}
+            onPreview={() => setPreviewId(row.id)}
+            index={index}
+            total={rows.length}
+            onMove={(from, to) => setRows((current) => moveItem(current, from, to))}
+            onRemove={() => removeRow(row)}
+          />
+        ))}
+      </Reorder.Group>
+
+      <ImagePreviewDialog
+        item={activePreview}
+        hasPrev={previewIdx > 0}
+        hasNext={previewIdx >= 0 && previewIdx < previewItems.length - 1}
+        onPrev={() => previewIdx > 0 && setPreviewId(previewItems[previewIdx - 1].id)}
+        onNext={() =>
+          previewIdx < previewItems.length - 1 && setPreviewId(previewItems[previewIdx + 1].id)
+        }
+        onClose={() => setPreviewId(null)}
+      />
     </div>
   );
 }

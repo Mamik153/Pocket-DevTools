@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, FileImage, Image as ImageIcon, ShieldCheck, Star } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -65,20 +65,22 @@ export function ImageConverterIndex() {
     >
       <div className="space-y-5">
         <PrivacyNote />
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2 stagger-list">
           {IMAGE_MODES.map(({ slug, label, description, icon: Icon }) => (
             <li key={slug}>
-              <Link
+              <Link data-cuelume-navigate=""
                 to={`/image-converter/${slug}` as "/image-converter/to-jpeg"}
-                className="flex w-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 text-left transition-colors hover:bg-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] motion-reduce:active:scale-100"
+                className="group interactive-lift flex w-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 text-left hover:border-primary/40 hover:bg-secondary/30 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{label}</span>
+                  <span className="block font-medium transition-colors group-hover:text-primary">{label}</span>
                   <span className="block text-sm text-muted-foreground">{description}</span>
                 </span>
                 <ChevronRight
-                  className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
                   aria-hidden="true"
                 />
               </Link>
@@ -100,6 +102,7 @@ export const ToIcoPage = () => <ImageConvertRoute mode={IMAGE_MODES[3]} />;
 
 function ImageConvertRoute({ mode }: { mode: ImageMode }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [hasFiles, setHasFiles] = useState(false);
 
   // Arriving here unmounts the card that was clicked, which drops focus to
   // <body> and sends the next Tab to the top of the document. Move it
@@ -117,17 +120,19 @@ function ImageConvertRoute({ mode }: { mode: ImageMode }) {
       className="max-w-7xl mx-auto w-full"
     >
       <div className="space-y-5">
-        <PrivacyNote />
+        {!hasFiles && <PrivacyNote />}
         {/* No back link here — ToolPageLayout's own one already goes up a level. */}
-        <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold">
-          {mode.label}
-        </h2>
+        {!hasFiles && (
+          <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold">
+            {mode.label}
+          </h2>
+        )}
         {/*
           Do NOT wrap this in AnimatePresence. ConvertPanel relies on unmount to
           abandon an in-flight batch; an exit animation holds it mounted past
           the state change. Same reasoning as PdfToolkit.tsx:107-114.
         */}
-        <ConvertPanel key={mode.target} target={mode.target} />
+        <ConvertPanel key={mode.target} target={mode.target} onActiveChange={setHasFiles} />
       </div>
     </ToolPageLayout>
   );

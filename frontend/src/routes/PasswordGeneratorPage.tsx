@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { Copy, KeyRound, RefreshCw } from "lucide-react";
+import { Check, Copy, KeyRound, RefreshCw } from "lucide-react";
+import { CipherOutputBox } from "@/components/common/CipherOutput";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
 const LOWERCASE = "abcdefghijklmnopqrstuvwxyz";
@@ -204,10 +204,13 @@ const buildPassword = (length: number, selectedSets: string[], options: Password
 const formatEntropy = (entropy: number) => `${Math.round(entropy)} bits`;
 
 const getStrength = (entropy: number) => {
-  if (entropy >= 90) return { label: "Very strong", toneClass: "text-emerald-700" };
-  if (entropy >= 70) return { label: "Strong", toneClass: "text-green-700" };
-  if (entropy >= 50) return { label: "Moderate", toneClass: "text-amber-700" };
-  return { label: "Weak", toneClass: "text-rose-700" };
+  if (entropy >= 90)
+    return { label: "Very strong", toneClass: "text-emerald-700", barClass: "bg-emerald-500", pct: 100 };
+  if (entropy >= 70)
+    return { label: "Strong", toneClass: "text-green-700", barClass: "bg-green-500", pct: 78 };
+  if (entropy >= 50)
+    return { label: "Moderate", toneClass: "text-amber-700", barClass: "bg-amber-500", pct: 52 };
+  return { label: "Weak", toneClass: "text-rose-700", barClass: "bg-rose-500", pct: 26 };
 };
 
 export function PasswordGeneratorPage() {
@@ -220,6 +223,8 @@ export function PasswordGeneratorPage() {
   const [password, setPassword] = useState(initialResult.password);
   const [error, setError] = useState<string | null>(initialResult.error);
   const [copied, setCopied] = useState(false);
+  const [spinCount, setSpinCount] = useState(0);
+  const [revealKey, setRevealKey] = useState(1);
 
   const selectedSets = useMemo(() => getSelectedSets(options), [options]);
   const characterPool = useMemo(
@@ -248,6 +253,8 @@ export function PasswordGeneratorPage() {
     setPassword(result.password);
     setError(result.error);
     setCopied(false);
+    setSpinCount((c) => c + 1);
+    setRevealKey((k) => k + 1);
   };
 
   const copyToClipboard = async () => {
@@ -329,13 +336,22 @@ export function PasswordGeneratorPage() {
             <CardDescription>Use Generate to create a fresh value with your selected rules.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input
+            <CipherOutputBox
               value={password}
-              readOnly
-              className="font-mono text-base"
-              aria-label="Generated password"
+              triggerKey={revealKey}
+              ariaLabel="Generated password"
+              placeholder="Adjust settings and click Generate…"
+              singleLine
+              showCopyButton={false}
+              statusText="Encrypting"
             />
-            <div className="grid gap-1 text-sm text-muted-foreground">
+            <div className="space-y-2 text-sm text-muted-foreground">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+                <div
+                  className={`h-full rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${strength.barClass}`}
+                  style={{ width: `${strength.pct}%` }}
+                />
+              </div>
               <p>
                 Character pool: <span className="font-medium text-foreground">{characterPool.length}</span>
               </p>
@@ -349,11 +365,18 @@ export function PasswordGeneratorPage() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Button onClick={generate}>
-                <RefreshCw className="mr-2 h-4 w-4" />
+                <RefreshCw
+                  className="mr-2 h-4 w-4 transition-transform duration-300 motion-reduce:transition-none"
+                  style={{ transform: `rotate(${spinCount * 180}deg)` }}
+                />
                 Generate
               </Button>
               <Button variant="secondary" onClick={copyToClipboard} disabled={!password}>
-                <Copy className="mr-2 h-4 w-4" />
+                {copied ? (
+                  <Check className="mr-2 h-4 w-4 text-emerald-600 animate-pop-in" />
+                ) : (
+                  <Copy className="mr-2 h-4 w-4" />
+                )}
                 {copied ? "Copied" : "Copy"}
               </Button>
             </div>

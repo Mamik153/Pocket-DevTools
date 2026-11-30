@@ -32,10 +32,10 @@ export function HeroDeveloperIllustration({ className = "w-full max-w-sm h-auto"
       <circle cx="200" cy="150" r="110" fill="url(#hero-grad-1)" opacity="0.15" filter="url(#glow-hero)" />
 
       {/* Floating Sparkles / Particles */}
-      <circle cx="70" cy="60" r="4" fill="#38BDF8" opacity="0.9" />
-      <circle cx="340" cy="80" r="6" fill="#2563EB" opacity="0.85" />
-      <circle cx="320" cy="240" r="5" fill="#7C3AED" opacity="0.85" />
-      <circle cx="50" cy="220" r="4" fill="#A855F7" opacity="0.8" />
+      <circle cx="70" cy="60" r="4" fill="#38BDF8" opacity="0.9" className="hero-sparkle" />
+      <circle cx="340" cy="80" r="6" fill="#2563EB" opacity="0.85" className="hero-sparkle" style={{ animationDelay: "0.9s" }} />
+      <circle cx="320" cy="240" r="5" fill="#7C3AED" opacity="0.85" className="hero-sparkle" style={{ animationDelay: "1.8s" }} />
+      <circle cx="50" cy="220" r="4" fill="#A855F7" opacity="0.8" className="hero-sparkle" style={{ animationDelay: "2.4s" }} />
 
       {/* Main IDE Window */}
       <g transform="translate(75, 45)">
@@ -60,22 +60,28 @@ export function HeroDeveloperIllustration({ className = "w-full max-w-sm h-auto"
 
       {/* Floating Tool Badge 1: JSON Braces */}
       <g transform="translate(45, 120)">
-        <rect x="0" y="0" width="56" height="56" rx="14" fill="#FFFFFF" stroke="url(#hero-grad-1)" strokeWidth="2" />
-        <path d="M22 20C20 20 18 22 18 24V26C18 27.5 17 28 16 28C17 28 18 28.5 18 30V32C18 34 20 36 22 36" stroke="#2563EB" strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M34 20C36 20 38 22 38 24V26C38 27.5 39 28 40 28C39 28 38 28.5 38 30V32C38 34 36 36 34 36" stroke="#2563EB" strokeWidth="2.5" strokeLinecap="round" />
+        <g className="hero-float-1">
+          <rect x="0" y="0" width="56" height="56" rx="14" fill="#FFFFFF" stroke="url(#hero-grad-1)" strokeWidth="2" />
+          <path d="M22 20C20 20 18 22 18 24V26C18 27.5 17 28 16 28C17 28 18 28.5 18 30V32C18 34 20 36 22 36" stroke="#2563EB" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M34 20C36 20 38 22 38 24V26C38 27.5 39 28 40 28C39 28 38 28.5 38 30V32C38 34 36 36 34 36" stroke="#2563EB" strokeWidth="2.5" strokeLinecap="round" />
+        </g>
       </g>
 
       {/* Floating Tool Badge 2: Markdown & PDF */}
       <g transform="translate(290, 140)">
-        <rect x="0" y="0" width="60" height="60" rx="16" fill="#FFFFFF" stroke="url(#hero-grad-2)" strokeWidth="2" />
-        <path d="M20 42V18L28 26L36 18V42" stroke="#2563EB" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M40 32L40 42M40 42L36 38M40 42L44 38" stroke="#7C3AED" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <g className="hero-float-2">
+          <rect x="0" y="0" width="60" height="60" rx="16" fill="#FFFFFF" stroke="url(#hero-grad-2)" strokeWidth="2" />
+          <path d="M20 42V18L28 26L36 18V42" stroke="#2563EB" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M40 32L40 42M40 42L36 38M40 42L44 38" stroke="#7C3AED" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
       </g>
 
       {/* Floating Gear / Shield Badge 3 */}
       <g transform="translate(260, 30)">
-        <rect x="0" y="0" width="48" height="48" rx="12" fill="#FFFFFF" stroke="url(#hero-grad-3)" strokeWidth="2" />
-        <path d="M24 14L32 18V25C32 30 28 34 24 36C20 34 16 30 16 25V18L24 14Z" fill="url(#hero-grad-3)" opacity="0.3" stroke="#7C3AED" strokeWidth="2" />
+        <g className="hero-float-3">
+          <rect x="0" y="0" width="48" height="48" rx="12" fill="#FFFFFF" stroke="url(#hero-grad-3)" strokeWidth="2" />
+          <path d="M24 14L32 18V25C32 30 28 34 24 36C20 34 16 30 16 25V18L24 14Z" fill="url(#hero-grad-3)" opacity="0.3" stroke="#7C3AED" strokeWidth="2" />
+        </g>
       </g>
     </svg>
   );
@@ -87,7 +93,7 @@ export function EmptyStateIllustration({ className = "w-48 h-48 mx-auto" }: { cl
       viewBox="0 0 200 200"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={className}
+      className={`${className} hero-float-1`}
       aria-hidden="true"
     >
       <circle cx="100" cy="100" r="70" fill="#2563EB" fillOpacity="0.08" />

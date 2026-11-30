@@ -423,6 +423,7 @@ export function MarkdownToPdfPage() {
     <ToolPageLayout
       title="Markdown to PDF"
       description="Write markdown, preview it live, and export a print-ready PDF with the same fonts, visible table borders, and wrapped code."
+      shouldScroll
     >
       <section className="grid min-h-0 gap-4 lg:grid-cols-12 h-[75dvh]">
         <motion.div

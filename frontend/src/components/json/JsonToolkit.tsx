@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Braces, Split } from "lucide-react";
+import { Braces, Check, Copy, Split } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { JsonEditorWithLineNumbers } from "@/components/json/JsonEditorWithLineNumbers";
 import { JsonScaffoldBuilder } from "@/components/json/JsonScaffoldBuilder";
@@ -68,6 +68,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
   const [comparePressed, setComparePressed] = useState(false);
   const [toolMessage, setToolMessage] = useState<string | null>(null);
   const [toonSource, setToonSource] = useState<JsonPaneTarget>("left");
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const leftValidation = useMemo(() => validateJson(leftInput), [leftInput]);
   const rightValidation = useMemo(() => validateJson(rightInput), [rightInput]);
@@ -104,6 +105,13 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
     setRightInput(RIGHT_SAMPLE);
     setComparePressed(false);
     setToolMessage(null);
+  };
+
+  const copyText = async (key: string, text: string) => {
+    if (!text) return;
+    await navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey((curr) => (curr === key ? null : curr)), 1600);
   };
 
   const formatSide = (
@@ -147,6 +155,74 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
     setToolMessage(`Scaffold inserted into ${sideTitle(target)} JSON.`);
   };
 
+  const renderCopyButton = (key: string, text: string) => (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      disabled={!text}
+      onClick={() => void copyText(key, text)}
+    >
+      {copiedKey === key ? (
+        <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+      ) : (
+        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+      )}
+      {copiedKey === key ? "Copied" : "Copy"}
+    </Button>
+  );
+
+  const renderEditorCard = (side: JsonPaneTarget) => {
+    const isLeft = side === "left";
+    const value = isLeft ? leftInput : rightInput;
+    const issue = isLeft ? leftIssue : rightIssue;
+    const setValue = isLeft ? setLeftInput : setRightInput;
+    const title = isLeft ? "Left JSON" : "Right JSON";
+
+    return (
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="flex items-center gap-2 text-base">
+              {isLeft && <Split className="h-4 w-4" aria-hidden="true" />}
+              {title}
+            </CardTitle>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {mode === "beautify" && (
+                <>
+                  <Button size="sm" onClick={() => formatSide(side, "beautify")}>
+                    Beautify
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => formatSide(side, "minify")}
+                  >
+                    Minify
+                  </Button>
+                </>
+              )}
+              {renderCopyButton(side, value)}
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <JsonEditorWithLineNumbers
+            label={title}
+            ariaLabel={title}
+            value={value}
+            onChange={(next) => {
+              setValue(next);
+              setToolMessage(null);
+            }}
+            issue={issue}
+            minHeightClassName="min-h-[300px]"
+          />
+        </CardContent>
+      </Card>
+    );
+  };
+
   return (
     <ToolPageLayout
       title="JSON Toolkit"
@@ -155,229 +231,173 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
       shouldScroll={true}
     >
       <section className="space-y-4 pb-4 max-w-7xl mx-auto">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Braces className="h-4 w-4" /> Toolkit Modes
-            </CardTitle>
-            <CardDescription>
-              Switch modes without losing your shared left/right JSON workspace.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex flex-wrap gap-2">
-              {MODE_CONFIG.map((modeOption) => (
-                <Button
-                  key={modeOption.id}
-                  variant={mode === modeOption.id ? "default" : "outline"}
-                  onClick={() => handleSetMode(modeOption.id)}
-                >
-                  {modeOption.label}
-                </Button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <Button variant="ghost" onClick={handleLoadSample}>
-                Load Sample Pair
+        {/* Compact Mode & Primary Action Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Braces className="h-4 w-4 text-primary" aria-hidden="true" />
+            {MODE_CONFIG.map((modeOption) => (
+              <Button
+                key={modeOption.id}
+                size="sm"
+                variant={mode === modeOption.id ? "default" : "outline"}
+                onClick={() => handleSetMode(modeOption.id)}
+              >
+                {modeOption.label}
               </Button>
-            </div>
+            ))}
+          </div>
 
+          <div className="flex flex-wrap items-center gap-2">
             {toolMessage ? (
-              <p className="text-sm text-primary">{toolMessage}</p>
+              <span className="text-xs sm:text-sm text-primary font-medium">{toolMessage}</span>
             ) : null}
-          </CardContent>
-        </Card>
-
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Split className="h-4 w-4" /> Left JSON
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <JsonEditorWithLineNumbers
-                label="Left JSON"
-                ariaLabel="Left JSON"
-                value={leftInput}
-                onChange={(value) => {
-                  setLeftInput(value);
+            <Button variant="ghost" size="sm" onClick={handleLoadSample}>
+              Load Sample Pair
+            </Button>
+            {mode === "compare" && (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setComparePressed(true);
                   setToolMessage(null);
                 }}
-                issue={leftIssue}
-                minHeightClassName="min-h-[300px]"
-              />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Right JSON</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <JsonEditorWithLineNumbers
-                label="Right JSON"
-                ariaLabel="Right JSON"
-                value={rightInput}
-                onChange={(value) => {
-                  setRightInput(value);
-                  setToolMessage(null);
-                }}
-                issue={rightIssue}
-                minHeightClassName="min-h-[300px]"
-              />
-            </CardContent>
-          </Card>
+              >
+                Run Compare
+              </Button>
+            )}
+          </div>
         </div>
 
-        {mode === "compare" ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>Compare Results</CardTitle>
+        {/* Compare Results surfaced above the editors once run */}
+        {mode === "compare" && comparePressed && (
+          <Card className="border-primary/20">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">Compare Results</CardTitle>
               <CardDescription>
-                Run compare to inspect path-level mismatches.
+                {!leftValidation.ok || !rightValidation.ok
+                  ? "Fix malformed JSON in highlighted red lines before comparing."
+                  : differences.length === 0
+                    ? "No differences found. JSON documents match."
+                    : `${differences.length} difference${differences.length === 1 ? "" : "s"} found`}
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  onClick={() => {
-                    setComparePressed(true);
+            {differences.length > 0 && (
+              <CardContent className="grid gap-2 max-h-60 overflow-y-auto sm:grid-cols-2">
+                {differences.map((difference) => (
+                  <div
+                    key={`${difference.path}-${difference.left}-${difference.right}`}
+                    className="rounded-md border border-border/70 bg-secondary/20 p-3"
+                  >
+                    <p className="font-mono text-xs text-muted-foreground">
+                      {difference.path}
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-semibold">Left:</span>{" "}
+                      <code>{difference.left}</code>
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-semibold">Right:</span>{" "}
+                      <code>{difference.right}</code>
+                    </p>
+                  </div>
+                ))}
+              </CardContent>
+            )}
+          </Card>
+        )}
+
+        {/* Mode-specific side-by-side workspace */}
+        {mode === "toon" ? (
+          <div className="grid gap-4 lg:grid-cols-2 items-start">
+            <Card>
+              <CardHeader className="pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle className="text-base">
+                    {toonSource === "left" ? "Left JSON" : "Right JSON"} (Source)
+                  </CardTitle>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      variant={toonSource === "left" ? "default" : "outline"}
+                      onClick={() => setToonSource("left")}
+                    >
+                      Left
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={toonSource === "right" ? "default" : "outline"}
+                      onClick={() => setToonSource("right")}
+                    >
+                      Right
+                    </Button>
+                    {renderCopyButton(
+                      "toon-src",
+                      toonSource === "left" ? leftInput : rightInput,
+                    )}
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <JsonEditorWithLineNumbers
+                  label={toonSource === "left" ? "Left JSON" : "Right JSON"}
+                  ariaLabel="TOON source JSON"
+                  value={toonSource === "left" ? leftInput : rightInput}
+                  onChange={(next) => {
+                    if (toonSource === "left") setLeftInput(next);
+                    else setRightInput(next);
                     setToolMessage(null);
                   }}
-                >
-                  Compare
-                </Button>
-              </div>
+                  issue={toonSource === "left" ? leftIssue : rightIssue}
+                  minHeightClassName="min-h-[340px]"
+                />
+              </CardContent>
+            </Card>
 
-              {comparePressed && (!leftValidation.ok || !rightValidation.ok) ? (
-                <p className="text-sm text-rose-700">
-                  Fix malformed JSON in highlighted red lines before compare.
-                </p>
-              ) : null}
-
-              {comparePressed &&
-              leftValidation.ok &&
-              rightValidation.ok &&
-              differences.length === 0 ? (
-                <p className="text-sm text-emerald-700">
-                  No differences found. JSON documents match.
-                </p>
-              ) : null}
-
-              {differences.map((difference) => (
-                <div
-                  key={`${difference.path}-${difference.left}-${difference.right}`}
-                  className="rounded-md border border-border/70 bg-secondary/20 p-3"
-                >
-                  <p className="font-mono text-xs text-muted-foreground">
-                    {difference.path}
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-semibold">Left:</span>{" "}
-                    <code>{difference.left}</code>
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-semibold">Right:</span>{" "}
-                    <code>{difference.right}</code>
-                  </p>
+            <Card>
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="text-base">TOON Output</CardTitle>
+                  {renderCopyButton("toon-out", toonResult)}
                 </div>
-              ))}
-
-              {!comparePressed ? (
-                <p className="text-sm text-muted-foreground">
-                  Run compare to see differences.
-                </p>
-              ) : null}
-            </CardContent>
-          </Card>
-        ) : null}
-
-        {mode === "beautify" ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>Beautify and Minify</CardTitle>
-              <CardDescription>
-                Format either side without leaving the shared compare workspace.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <div className="flex flex-wrap gap-2">
-                <Button onClick={() => formatSide("left", "beautify")}>
-                  Beautify Left
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() => formatSide("left", "minify")}
-                >
-                  Minify Left
-                </Button>
-                <Button onClick={() => formatSide("right", "beautify")}>
-                  Beautify Right
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() => formatSide("right", "minify")}
-                >
-                  Minify Right
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ) : null}
-
-        {mode === "toon" ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>JSON to TOON</CardTitle>
-              <CardDescription>
-                Convert left or right JSON into TOON tree format.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant={toonSource === "left" ? "default" : "outline"}
-                  onClick={() => setToonSource("left")}
-                >
-                  Source: Left
-                </Button>
-                <Button
-                  variant={toonSource === "right" ? "default" : "outline"}
-                  onClick={() => setToonSource("right")}
-                >
-                  Source: Right
-                </Button>
-              </div>
-
-              <Textarea
-                value={toonResult}
-                readOnly
-                className={cn(
-                  "min-h-[320px] font-mono text-sm",
-                  !toonResult ? "opacity-70" : null,
-                )}
-                aria-label="TOON output"
-                placeholder="Select a valid source JSON to generate TOON output."
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Textarea
+                  value={toonResult}
+                  readOnly
+                  className={cn(
+                    "min-h-[388px] font-mono text-sm",
+                    !toonResult ? "opacity-70" : null,
+                  )}
+                  aria-label="TOON output"
+                  placeholder="Provide valid JSON on the left to generate TOON output."
+                />
+                {(toonSource === "left" ? leftIssue : rightIssue) ? (
+                  <p className="text-sm text-rose-700">
+                    Fix malformed JSON in the selected source to generate TOON output.
+                  </p>
+                ) : null}
+              </CardContent>
+            </Card>
+          </div>
+        ) : mode === "scaffold" ? (
+          <div className="grid gap-4 lg:grid-cols-12 items-start">
+            <div className="lg:col-span-5">
+              <JsonScaffoldBuilder
+                onInsertLeft={(json) => insertScaffold("left", json)}
+                onInsertRight={(json) => insertScaffold("right", json)}
               />
-
-              {(toonSource === "left" ? leftIssue : rightIssue) ? (
-                <p className="text-sm text-rose-700">
-                  Fix malformed JSON in the selected source to generate TOON
-                  output.
-                </p>
-              ) : null}
-            </CardContent>
-          </Card>
-        ) : null}
-
-        {mode === "scaffold" ? (
-          <JsonScaffoldBuilder
-            onInsertLeft={(json) => insertScaffold("left", json)}
-            onInsertRight={(json) => insertScaffold("right", json)}
-          />
-        ) : null}
+            </div>
+            <div className="space-y-4 lg:col-span-7">
+              {renderEditorCard("left")}
+              {renderEditorCard("right")}
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-4 lg:grid-cols-2">
+            {renderEditorCard("left")}
+            {renderEditorCard("right")}
+          </div>
+        )}
       </section>
     </ToolPageLayout>
   );

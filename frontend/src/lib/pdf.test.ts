@@ -115,12 +115,21 @@ describe("pickSmaller", () => {
   });
 });
 
-import { PDFDocument } from "@cantoo/pdf-lib";
+import { PDFDocument, PDFName } from "@cantoo/pdf-lib";
 import {
   compressLossless,
   decryptPdf,
+  encryptPdf,
+  fillPdfForm,
   inspectPdf,
+  inspectPdfFormFields,
   mergePdfs,
+  parseHexColor,
+  parsePageRange,
+  readPdfMetadata,
+  signPdf,
+  updatePdfMetadata,
+  watermarkPdf,
 } from "@/lib/pdf";
 
 /**
@@ -237,5 +246,211 @@ describe("pxToPoints", () => {
 
   it("handles zero", () => {
     expect(pxToPoints(0)).toBe(0);
+  });
+});
+
+describe("encryptPdf", () => {
+  it("protects a PDF with a user password and round-trips through decryptPdf", async () => {
+    const plain = await makePdf([[400, 600]]);
+    const locked = await encryptPdf(plain, {
+      userPassword: "secret-user",
+      ownerPassword: "secret-owner",
+      permissions: {
+        printing: "lowResolution",
+        copying: false,
+        modifying: false,
+        annotating: false,
+        fillingForms: false,
+        contentAccessibility: true,
+        documentAssembly: false,
+      },
+    });
+    expect((await inspectPdf(locked)).isEncrypted).toBe(true);
+    await expect(PDFDocument.load(locked)).rejects.toThrow();
+    const unlocked = await decryptPdf(locked, "secret-user");
+    expect(await widthsOf(unlocked.bytes)).toEqual([400]);
+  });
+
+  it("rejects encrypting when both passwords are empty", async () => {
+    const plain = await makePdf([[100, 100]]);
+    await expect(
+      encryptPdf(plain, {
+        permissions: {
+          printing: "none",
+          copying: false,
+          modifying: false,
+          annotating: false,
+          fillingForms: false,
+          contentAccessibility: false,
+          documentAssembly: false,
+        },
+      }),
+    ).rejects.toThrow();
+  });
+});
+
+describe("metadata read & update", () => {
+  it("reads, edits, clears fields, and strips XMP catalog stream", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([200, 200]);
+    doc.setTitle("Original Title");
+    doc.setAuthor("Alice");
+    const xmpStream = doc.context.flateStream("<x:xmpmeta/>");
+    doc.catalog.set(PDFName.of("Metadata"), doc.context.register(xmpStream));
+    const input = await doc.save();
+
+    const initial = await readPdfMetadata(input);
+    expect(initial.title).toBe("Original Title");
+    expect(initial.author).toBe("Alice");
+    expect(initial.hasXmpMetadata).toBe(true);
+
+    const updated = await updatePdfMetadata(
+      input,
+      {
+        title: "Updated Title",
+        author: "",
+        subject: "Quarterly Report",
+        keywords: "q4, finance",
+        creator: "Pocket DevTools",
+        producer: "Custom Producer",
+        creationDate: "2026-01-15T10:30",
+        modificationDate: "",
+      },
+      { stripXmp: true },
+    );
+
+    const after = await readPdfMetadata(updated);
+    expect(after.title).toBe("Updated Title");
+    expect(after.author).toBe("");
+    expect(after.subject).toBe("Quarterly Report");
+    expect(after.keywords).toContain("q4");
+    expect(after.hasXmpMetadata).toBe(false);
+  });
+});
+
+describe("watermarkPdf and helpers", () => {
+  it("parses hex colors and page ranges accurately", () => {
+    expect(parseHexColor("#ff0000")).toEqual({ r: 1, g: 0, b: 0 });
+    expect(parseHexColor("#0f0")).toEqual({ r: 0, g: 1, b: 0 });
+    expect(parsePageRange("1-3, 5, 3", 6)).toEqual([1, 2, 3, 5]);
+    expect(parsePageRange("", 3)).toEqual([1, 2, 3]);
+  });
+
+  it("watermarks selected pages without altering page count", async () => {
+    const plain = await makePdf([[595, 842], [595, 842]]);
+    const out = await watermarkPdf(plain, {
+      text: "CONFIDENTIAL",
+      pattern: "tiled",
+      colorHex: "#dc2626",
+      fontSize: 36,
+      opacity: 0.3,
+      rotationDeg: -45,
+      fontFamily: "sans",
+      bold: true,
+      pageNumbers: [1],
+    });
+    expect(await widthsOf(out)).toEqual([595, 595]);
+    expect(out.length).toBeGreaterThan(plain.length);
+  });
+
+  it("rejects empty watermark text", async () => {
+    const plain = await makePdf([[200, 200]]);
+    await expect(
+      watermarkPdf(plain, {
+        text: "   ",
+        pattern: "center",
+        colorHex: "#000000",
+        fontSize: 24,
+        opacity: 0.5,
+        rotationDeg: 0,
+        fontFamily: "sans",
+        bold: false,
+      }),
+    ).rejects.toThrow();
+  });
+});
+
+describe("signPdf", () => {
+  const PNG_1X1_BASE64 =
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  const samplePng = Uint8Array.from(atob(PNG_1X1_BASE64), (c) => c.charCodeAt(0));
+
+  it("embeds a PNG signature onto a PDF page", async () => {
+    const plain = await makePdf([[595, 842]]);
+    const signed = await signPdf(plain, [
+      {
+        pageNumber: 1,
+        xPct: 0.5,
+        yPct: 0.7,
+        widthPct: 0.25,
+        heightPct: 0.08,
+        pngBytes: samplePng,
+      },
+    ]);
+    expect(await widthsOf(signed)).toEqual([595]);
+    expect(signed.length).toBeGreaterThan(plain.length);
+  });
+
+  it("throws if no placements are given", async () => {
+    const plain = await makePdf([[595, 842]]);
+    await expect(signPdf(plain, [])).rejects.toThrow();
+  });
+});
+
+describe("inspectPdfFormFields and fillPdfForm", () => {
+  const makeFillablePdf = async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([500, 700]);
+    const form = doc.getForm();
+
+    const nameField = form.createTextField("fullName");
+    nameField.setText("");
+    nameField.addToPage(page, { x: 50, y: 600, width: 200, height: 24 });
+
+    const agreeBox = form.createCheckBox("agreeTerms");
+    agreeBox.addToPage(page, { x: 50, y: 550, width: 18, height: 18 });
+
+    const roleDropdown = form.createDropdown("role");
+    roleDropdown.addOptions(["Developer", "Designer", "PM"]);
+    roleDropdown.addToPage(page, { x: 50, y: 500, width: 160, height: 24 });
+
+    return doc.save();
+  };
+
+  it("inspects form fields and widget bounding boxes", async () => {
+    const pdf = await makeFillablePdf();
+    const fields = await inspectPdfFormFields(pdf);
+    expect(fields.map((f) => [f.name, f.type])).toEqual([
+      ["fullName", "text"],
+      ["agreeTerms", "checkbox"],
+      ["role", "dropdown"],
+    ]);
+    expect(fields[0].widgets[0].pageNumber).toBe(1);
+    expect(fields[0].widgets[0].widthPct).toBeCloseTo(200 / 500, 2);
+  });
+
+  it("fills and keeps editable when flatten is false", async () => {
+    const pdf = await makeFillablePdf();
+    const filled = await fillPdfForm(
+      pdf,
+      { fullName: "Ada Lovelace", agreeTerms: true, role: "Developer" },
+      { flatten: false },
+    );
+    const fields = await inspectPdfFormFields(filled);
+    expect(fields.find((f) => f.name === "fullName")?.value).toBe("Ada Lovelace");
+    expect(fields.find((f) => f.name === "agreeTerms")?.value).toBe(true);
+    expect(fields.find((f) => f.name === "role")?.value).toBe("Developer");
+  });
+
+  it("fills and locks (flattens) answers into static content when flatten is true", async () => {
+    const pdf = await makeFillablePdf();
+    const locked = await fillPdfForm(
+      pdf,
+      { fullName: "Grace Hopper", agreeTerms: true, role: "PM" },
+      { flatten: true },
+    );
+    const reloaded = await PDFDocument.load(locked);
+    expect(reloaded.getForm().getFields()).toHaveLength(0);
+    expect(locked.length).toBeGreaterThan(pdf.length * 0.5);
   });
 });

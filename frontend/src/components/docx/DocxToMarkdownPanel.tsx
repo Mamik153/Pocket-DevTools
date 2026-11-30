@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { Download, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Copy, Download, Loader2, X } from "lucide-react";
+import { MarkdownPreview } from "@/components/MarkdownPreview";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { Button } from "@/components/ui/button";
 import { docxToMarkdown, type MarkdownResult } from "@/lib/docx";
@@ -8,11 +9,17 @@ import { downloadBlob, formatBytes, zipFiles } from "@/lib/pdf";
 /** "report.docx" -> "report" */
 const stemOf = (filename: string): string => filename.replace(/\.docx$/i, "");
 
-export function DocxToMarkdownPanel() {
+export function DocxToMarkdownPanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [file, setFile] = useState<AcceptedFile | null>(null);
+  useEffect(() => {
+    onActiveChange?.(file !== null);
+  }, [file, onActiveChange]);
+
   const [result, setResult] = useState<MarkdownResult | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [isConverting, setIsConverting] = useState(false);
+  const [viewMode, setViewMode] = useState<"raw" | "preview">("raw");
+  const [copied, setCopied] = useState(false);
   // Generation counter: guards against a superseded conversion resolving after
   // a newer one. Same pattern as ImageToPdfPanel and ConvertPanel.
   const requestIdRef = useRef(0);
@@ -23,6 +30,7 @@ export function DocxToMarkdownPanel() {
     setFile(next);
     setResult(null);
     setFailure(null);
+    setCopied(false);
     setIsConverting(true);
     try {
       const converted = await docxToMarkdown(next.bytes);
@@ -60,18 +68,77 @@ export function DocxToMarkdownPanel() {
     downloadBlob(new Blob([zip as BlobPart], { type: "application/zip" }), `${stem}.zip`);
   };
 
+  const onCopy = async () => {
+    if (!result) return;
+    await navigator.clipboard.writeText(result.markdown);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  if (!file) {
+    return (
+      <div className="space-y-4">
+        <FileDropzone
+          kind="docx"
+          label="Drop a .docx here, or click to choose"
+          onAccept={(files) => void onAccept(files)}
+        />
+        <p className="text-sm text-muted-foreground">
+          Headings, bold, italic, lists, tables and links are preserved. Images come back in a ZIP
+          alongside the Markdown. Everything runs in this tab — nothing is uploaded.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <FileDropzone
-        kind="docx"
-        label={file ? "Choose a different document" : "Drop a .docx here, or click to choose"}
-        onAccept={(files) => void onAccept(files)}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+        <div className="min-w-0">
+          <p className="truncate font-medium">{file.name}</p>
+          <p className="text-xs text-muted-foreground tabular-nums">
+            {formatBytes(file.size)}
+            {result ? ` · ${result.markdown.length.toLocaleString()} characters` : ""}
+            {result && result.images.length > 0 ? ` · ${result.images.length} image(s)` : ""}
+          </p>
+        </div>
 
-      <p className="text-sm text-muted-foreground">
-        Headings, bold, italic, lists, tables and links are preserved. Images come back in a ZIP
-        alongside the Markdown. Everything runs in this tab — nothing is uploaded.
-      </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <FileDropzone
+            compact
+            kind="docx"
+            label="Change DOCX"
+            onAccept={(files) => void onAccept(files)}
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              requestIdRef.current += 1;
+              setFile(null);
+              setResult(null);
+              setFailure(null);
+              setIsConverting(false);
+              setCopied(false);
+            }}
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            Clear
+          </Button>
+          {result && (
+            <>
+              <Button variant="outline" size="sm" onClick={() => void onCopy()}>
+                {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                {copied ? "Copied" : "Copy Markdown"}
+              </Button>
+              <Button size="sm" onClick={() => void onDownload()}>
+                <Download className="h-4 w-4" aria-hidden="true" />
+                {result.images.length > 0 ? "Download ZIP" : "Download .md"}
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
 
       {failure && (
         <p role="alert" className="text-sm text-destructive">
@@ -86,16 +153,8 @@ export function DocxToMarkdownPanel() {
         </p>
       )}
 
-      {result && file && (
+      {result && (
         <>
-          <div className="rounded-xl border border-border bg-card px-4 py-3 text-sm">
-            <p className="font-medium">{file.name}</p>
-            <p className="text-xs text-muted-foreground tabular-nums">
-              {formatBytes(file.size)} · {result.markdown.length.toLocaleString()} characters
-              {result.images.length > 0 ? ` · ${result.images.length} image(s)` : ""}
-            </p>
-          </div>
-
           {result.warnings.length > 0 && (
             <details className="rounded-xl border border-border bg-card px-4 py-3 text-sm">
               <summary className="cursor-pointer text-muted-foreground">
@@ -109,18 +168,50 @@ export function DocxToMarkdownPanel() {
             </details>
           )}
 
-          <pre className="max-h-96 overflow-auto rounded-xl border border-border bg-card p-4 text-xs">
-            {result.markdown}
-          </pre>
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
+            <div className="flex items-center justify-between border-b border-border px-4 py-2">
+              <div className="inline-flex rounded-lg border border-border bg-secondary/40 p-0.5 text-xs">
+                <button
+                  type="button"
+                  aria-pressed={viewMode === "raw"}
+                  onClick={() => setViewMode("raw")}
+                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                    viewMode === "raw"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Raw Markdown
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={viewMode === "preview"}
+                  onClick={() => setViewMode("preview")}
+                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                    viewMode === "preview"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Rendered Preview
+                </button>
+              </div>
+              {result.images.length > 0 && (
+                <span className="text-xs text-muted-foreground">
+                  Includes {result.images.length} image{result.images.length === 1 ? "" : "s"} in ZIP
+                </span>
+              )}
+            </div>
 
-          <div className="sticky bottom-0 flex items-center justify-between gap-3 rounded-xl border border-border bg-card/70 px-4 py-3 backdrop-blur-md reduced-transparency:bg-card reduced-transparency:backdrop-blur-none">
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              {result.images.length > 0 ? "Downloads as a ZIP with an images folder" : "Ready"}
-            </p>
-            <Button onClick={() => void onDownload()}>
-              <Download className="h-4 w-4" aria-hidden="true" />
-              {result.images.length > 0 ? "Download ZIP" : "Download .md"}
-            </Button>
+            {viewMode === "raw" ? (
+              <pre className="max-h-[65vh] overflow-auto p-4 text-xs leading-relaxed">
+                {result.markdown}
+              </pre>
+            ) : (
+              <div className="prose prose-sm max-h-[65vh] max-w-none overflow-auto p-4 dark:prose-invert">
+                <MarkdownPreview markdown={result.markdown} />
+              </div>
+            )}
           </div>
         </>
       )}

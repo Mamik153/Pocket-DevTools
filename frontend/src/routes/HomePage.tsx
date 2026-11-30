@@ -6,20 +6,31 @@ import {
   Braces,
   Clock3,
   Download,
+  EyeOff,
+  FileCheck2,
   FileDown,
+  FilePenLine,
   FileStack,
   Fingerprint,
   KeyRound,
   Link2,
   Link2Off,
+  Lock,
   Image as ImageIcon,
   FileImage,
+  PenLine,
   Star,
   FileType,
   FileCode,
   ScanSearch,
+  ScanText,
   Search,
+  Shrink,
   Sparkles,
+  Stamp,
+  Tags,
+  Unlock,
+  Music2,
   Layers,
   Cpu,
   SquareTerminal,
@@ -32,6 +43,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { HeroDeveloperIllustration, EmptyStateIllustration } from "@/components/ui/illustrations";
 import { resourceSections, type ResourceSection } from "@/config/resources";
 import { tools } from "@/config/tools";
@@ -57,6 +75,19 @@ const toolIcons: Record<ToolId, LucideIcon> = {
   "regex-tester": ScanSearch,
   "timestamp-converter": Clock3,
   "pdf-toolkit": FileStack,
+  "pdf-merge": FileStack,
+  "pdf-redact": EyeOff,
+  "pdf-sign": PenLine,
+  "pdf-fill": FileCheck2,
+  "pdf-encrypt": Lock,
+  "pdf-unlock": Unlock,
+  "pdf-watermark": Stamp,
+  "pdf-metadata": Tags,
+  "pdf-compress": Shrink,
+  "pdf-to-image": ImageIcon,
+  "image-to-pdf": FileImage,
+  "text-to-handwriting": FilePenLine,
+  "handwriting-to-pdf": ScanText,
   downloader: Download,
   "image-converter": ImageIcon,
   // The four converter sub-routes are showOnHome: false, so these never render
@@ -69,6 +100,7 @@ const toolIcons: Record<ToolId, LucideIcon> = {
   // Hidden sub-routes, but the map is keyed by every ToolId.
   "docx-to-pdf": FileType,
   "docx-to-markdown": FileCode,
+  "audio-converter": Music2,
 };
 
 type CategoryFilter = "all" | "pdf" | "json" | "ai" | "security" | "utils";
@@ -135,7 +167,8 @@ export function HomePage() {
       if (!matchesSearch) return false;
       if (activeCategory === "all") return true;
 
-      if (activeCategory === "pdf") return tool.id.includes("pdf") || tool.id.includes("markdown");
+      if (activeCategory === "pdf")
+        return tool.id.includes("pdf") || tool.id.includes("markdown") || tool.id.includes("docx");
       if (activeCategory === "json") return tool.id.includes("json");
       if (activeCategory === "ai") return tool.id.includes("prompt");
       if (activeCategory === "security")
@@ -163,7 +196,7 @@ export function HomePage() {
         className="fixed left-1/2 top-3 z-30 w-full -translate-x-1/2 rounded-full border border-white/60 bg-card/80 shadow-glass backdrop-blur-xl overflow-hidden px-4 py-2.5"
       >
         <div className="flex items-center justify-between">
-          <Link
+          <Link data-cuelume-navigate=""
             to="/"
             className={`inline-flex items-center rounded-xl px-1 py-1 transition-[gap] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               isMinimized ? "gap-2" : "gap-3"
@@ -222,14 +255,19 @@ export function HomePage() {
         onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
       >
         {/* Hero Section with Illustration */}
-        <div className="grid gap-6 lg:grid-cols-12 items-center max-w-7xl w-full mx-auto bg-gradient-to-br from-card/90 via-card/70 to-secondary/30 border border-border/80 rounded-3xl p-6 md:p-10 shadow-glass backdrop-blur-md relative overflow-hidden">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
-          <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full bg-accent/10 blur-3xl" />
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.99 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: "spring", stiffness: 260, damping: 24 }}
+          className="grid gap-6 lg:grid-cols-12 items-center max-w-7xl w-full mx-auto bg-gradient-to-br from-card/90 via-card/70 to-secondary/30 border border-border/80 rounded-3xl p-6 md:p-10 shadow-glass backdrop-blur-md relative overflow-hidden"
+        >
+          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-primary/10 blur-3xl animate-drift" />
+          <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full bg-accent/10 blur-3xl animate-drift" />
 
           <div className="space-y-4 lg:col-span-7 z-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3.5 py-1 text-xs font-semibold text-accent">
+            <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3.5 py-1 text-xs font-semibold text-accent animate-pop-in">
               <Sparkles className="h-3.5 w-3.5" />
-              Fast • Private • Fun & Functional
+              Fast • Private • Fun &amp; Functional
             </div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl lg:text-5xl leading-tight">
               Slick everyday <span className="gradient-heading">devtools</span> for creators
@@ -242,15 +280,17 @@ export function HomePage() {
           <div className="lg:col-span-5 flex justify-center z-10">
             <HeroDeveloperIllustration className="w-full max-w-xs md:max-w-sm h-auto drop-shadow-md" />
           </div>
-        </div>
+        </motion.div>
 
         {/* Search & Category Filter Bar */}
         <div className="space-y-4 max-w-7xl w-full mx-auto">
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600 dark:text-slate-500" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-900" />
               <input
                 type="text"
+                data-cuelume-type=""
+                data-cuelume-theme="bubble"
                 placeholder="Search tools (e.g. PDF, JSON, Password)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -258,28 +298,27 @@ export function HomePage() {
               />
             </div>
 
-            {/* Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-1 md:pb-0">
-              {[
-                { id: "all", label: "All Tools" },
-                { id: "pdf", label: "PDF & Docs" },
-                { id: "json", label: "JSON Suite" },
-                { id: "ai", label: "AI & Prompts" },
-                { id: "security", label: "Security & Keys" },
-                { id: "utils", label: "Utilities" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveCategory(tab.id as CategoryFilter)}
-                  className={`rounded-xl px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-150 active:scale-95 ${
-                    activeCategory === tab.id
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "bg-secondary/60 text-secondary-foreground hover:bg-secondary hover:text-foreground"
-                  }`}
+            {/* Category Select */}
+            <div className="w-full md:w-48 shrink-0">
+              <Select
+                value={activeCategory}
+                onValueChange={(value) => setActiveCategory(value as CategoryFilter)}
+              >
+                <SelectTrigger
+                  aria-label="Filter tools by category"
+                  className="h-10 rounded-2xl border-border/80 bg-card/80 backdrop-blur-sm shadow-xs"
                 >
-                  {tab.label}
-                </button>
-              ))}
+                  <SelectValue placeholder="All Tools" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Tools</SelectItem>
+                  <SelectItem value="pdf">PDF &amp; Docs</SelectItem>
+                  <SelectItem value="json">JSON Suite</SelectItem>
+                  <SelectItem value="ai">AI &amp; Prompts</SelectItem>
+                  <SelectItem value="security">Security &amp; Keys</SelectItem>
+                  <SelectItem value="utils">Utilities</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </div>
@@ -298,7 +337,7 @@ export function HomePage() {
             <p className="text-sm text-muted-foreground">
               No devtool matches "{searchQuery}". Try searching for another keyword or clear filters.
             </p>
-            <button
+            <button data-cuelume-tap=""
               onClick={() => {
                 setSearchQuery("");
                 setActiveCategory("all");
@@ -319,7 +358,7 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2 stagger-list">
             {resourceSections.map((resource) => {
               const Icon = resourceIcons[resource.title];
               return (
