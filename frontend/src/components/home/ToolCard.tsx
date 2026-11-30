@@ -30,7 +30,6 @@ export function ToolCard({ tool, icon: Icon, index = 0 }: ToolCardProps) {
       <motion.div
         initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        //whileHover={prefersReducedMotion ? undefined : { y: -4 }}
         whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
         transition={{
           type: "spring",
@@ -40,7 +39,7 @@ export function ToolCard({ tool, icon: Icon, index = 0 }: ToolCardProps) {
         }}
         className="h-full cursor-pointer"
       >
-        <Card className="group relative flex h-full flex-col overflow-hidden border-border/70 bg-card/85 hover:border-primary/40 hover:shadow-card-hover">
+        <Card className="group relative flex h-full flex-col overflow-hidden border-border/70 bg-card/85 transition-colors duration-150 hover:border-primary/40">
           {/* Subtle accent glow on card top */}
           <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-primary/10 blur-2xl transition-opacity duration-300 group-hover:opacity-100 opacity-40" />
 

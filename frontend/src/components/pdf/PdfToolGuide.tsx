@@ -19,7 +19,7 @@ export function PdfToolGuide({ slug }: PdfToolGuideProps) {
         {guide.highlights.map((item) => (
           <div
             key={item.title}
-            className="interactive-lift space-y-1.5 rounded-xl border border-border bg-card p-4 shadow-xs hover:border-primary/35"
+            className="space-y-1.5 rounded-xl border border-border bg-card p-4 shadow-xs"
           >
             <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -68,7 +68,7 @@ export function PdfToolGuide({ slug }: PdfToolGuideProps) {
           {guide.useCases.map((useCase) => (
             <div
               key={useCase.title}
-              className="interactive-lift space-y-1 rounded-xl border border-border bg-card p-4 hover:border-primary/35"
+              className="space-y-1 rounded-xl border border-border bg-card p-4"
             >
               <h3 className="text-sm font-semibold text-foreground">{useCase.title}</h3>
               <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">

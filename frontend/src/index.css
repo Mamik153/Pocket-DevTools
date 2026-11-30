@@ -325,14 +325,6 @@ body {
   }
 }
 
-.interactive-lift {
-  transition:
-    transform 0.32s var(--spring-easing),
-    border-color 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.25s ease;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .animate-page-enter {
     animation: page-enter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -365,14 +357,6 @@ body {
     .stagger-list > *:nth-child(10) { animation-delay: 378ms; }
     .stagger-list > *:nth-child(11) { animation-delay: 420ms; }
     .stagger-list > *:nth-child(n+12) { animation-delay: 462ms; }
-  }
-
-  .interactive-lift:hover {
-    transform: translateY(-2px);
-  }
-
-  .interactive-lift:active {
-    transform: translateY(0px) scale(0.985);
   }
 
   .hero-float-1 {

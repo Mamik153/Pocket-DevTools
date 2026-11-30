@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Check, Copy, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -22,7 +22,6 @@ import {
   updateScaffoldNodeKey,
   updateScaffoldNodeType,
 } from "@/lib/jsonScaffold";
-import { cn } from "@/lib/utils";
 
 interface JsonScaffoldBuilderProps {
   onInsertLeft: (json: string) => void;
@@ -31,7 +30,6 @@ interface JsonScaffoldBuilderProps {
 
 interface ScaffoldNodeEditorProps {
   node: ScaffoldNode;
-  depth: number;
   parentType?: ScaffoldNodeType;
   isRoot?: boolean;
   onNodeTypeChange: (id: string, type: ScaffoldNodeType) => void;
@@ -51,7 +49,6 @@ const NODE_TYPE_OPTIONS: ScaffoldNodeType[] = [
 
 function ScaffoldNodeEditor({
   node,
-  depth,
   parentType,
   isRoot = false,
   onNodeTypeChange,
@@ -64,68 +61,77 @@ function ScaffoldNodeEditor({
 
   return (
     <div className="space-y-2">
-      <div
-        className={cn(
-          "rounded-md border border-border/70 bg-secondary/20 p-3",
-          depth > 0 ? "ml-4" : null,
-        )}
-      >
-        <div className="grid gap-2 lg:grid-cols-[1fr_160px_auto_auto] lg:items-center">
+      <div className="rounded-lg border border-border/70 bg-secondary/20 p-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {showKeyInput ? (
             <Input
               value={node.key ?? ""}
               onChange={(event) => onNodeKeyChange(node.id, event.target.value)}
               placeholder="field_name"
               aria-label="Scaffold field name"
+              className="h-8 min-w-[120px] flex-1 bg-background/80 text-sm"
             />
           ) : (
-            <p className="text-xs text-muted-foreground">
+            <span className="min-w-[84px] flex-1 px-1 text-xs font-medium text-muted-foreground">
               {isRoot ? "Root object" : "Array item"}
-            </p>
+            </span>
           )}
 
-          <Select
-            value={node.type}
-            onValueChange={(value) => onNodeTypeChange(node.id, value as ScaffoldNodeType)}
-          >
-            <SelectTrigger className="bg-background/60" aria-label="Scaffold node type">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {NODE_TYPE_OPTIONS.map((typeOption) => (
-                <SelectItem key={typeOption} value={typeOption}>
-                  {typeOption}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            <Select
+              value={node.type}
+              onValueChange={(value) => onNodeTypeChange(node.id, value as ScaffoldNodeType)}
+            >
+              <SelectTrigger
+                className="h-8 w-[112px] bg-background/80 text-xs"
+                aria-label="Scaffold node type"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {NODE_TYPE_OPTIONS.map((typeOption) => (
+                  <SelectItem key={typeOption} value={typeOption}>
+                    {typeOption}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
-          {canHaveChildren ? (
-            <Button size="sm" variant="secondary" onClick={() => onAddChild(node.id)}>
-              <Plus className="h-4 w-4" /> Add child
-            </Button>
-          ) : (
-            <div />
-          )}
+            {canHaveChildren ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                className="h-8 px-2.5 text-xs"
+                onClick={() => onAddChild(node.id)}
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Add child
+              </Button>
+            ) : null}
 
-          {!isRoot ? (
-            <Button size="sm" variant="ghost" onClick={() => onRemove(node.id)}>
-              <Trash2 className="h-4 w-4" /> Remove
-            </Button>
-          ) : (
-            <div />
-          )}
+            {!isRoot ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label="Remove"
+                className="h-8 px-2 text-xs text-muted-foreground hover:text-destructive"
+                onClick={() => onRemove(node.id)}
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Remove
+              </Button>
+            ) : null}
+          </div>
         </div>
       </div>
 
       {canHaveChildren ? (
         node.children.length ? (
-          <div className="space-y-2">
+          <div className="ml-3 space-y-2 border-l-2 border-border/70 pl-3">
             {node.children.map((child) => (
               <ScaffoldNodeEditor
                 key={child.id}
                 node={child}
-                depth={depth + 1}
                 parentType={node.type}
                 onNodeTypeChange={onNodeTypeChange}
                 onNodeKeyChange={onNodeKeyChange}
@@ -135,7 +141,9 @@ function ScaffoldNodeEditor({
             ))}
           </div>
         ) : (
-          <p className="ml-4 text-xs text-muted-foreground">No children yet. Add one to build nested JSON.</p>
+          <p className="ml-3 pl-3 text-xs text-muted-foreground">
+            No children yet. Add one to build nested JSON.
+          </p>
         )
       ) : null}
     </div>
@@ -144,6 +152,7 @@ function ScaffoldNodeEditor({
 
 export function JsonScaffoldBuilder({ onInsertLeft, onInsertRight }: JsonScaffoldBuilderProps) {
   const [rootNode, setRootNode] = useState<ScaffoldNode>(() => createInitialScaffold());
+  const [copied, setCopied] = useState(false);
 
   const previewJson = useMemo(() => scaffoldToPrettyJson(rootNode), [rootNode]);
 
@@ -151,47 +160,75 @@ export function JsonScaffoldBuilder({ onInsertLeft, onInsertRight }: JsonScaffol
     setRootNode(createInitialScaffold());
   };
 
+  const handleCopy = async () => {
+    if (!previewJson) return;
+    await navigator.clipboard.writeText(previewJson);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
   return (
-    <section className="grid gap-4 lg:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>Scaffold Builder</CardTitle>
-          <CardDescription>Build JSON structure with field names, types, and nested containers.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            <Button variant="ghost" onClick={handleReset}>
-              <RotateCcw className="h-4 w-4" /> Reset scaffold
+    <section className="grid gap-4 lg:grid-cols-12 items-start">
+      <Card className="lg:col-span-7">
+        <CardHeader className="pb-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <CardTitle className="text-base">Scaffold Builder</CardTitle>
+              <CardDescription>
+                Build JSON structure with field names, types, and nested containers.
+              </CardDescription>
+            </div>
+            <Button variant="ghost" size="sm" className="shrink-0" onClick={handleReset}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Reset scaffold
             </Button>
           </div>
-
+        </CardHeader>
+        <CardContent className="space-y-3">
           <ScaffoldNodeEditor
             node={rootNode}
-            depth={0}
             isRoot
-            onNodeTypeChange={(id, type) => setRootNode((previous) => updateScaffoldNodeType(previous, id, type))}
-            onNodeKeyChange={(id, key) => setRootNode((previous) => updateScaffoldNodeKey(previous, id, key))}
+            onNodeTypeChange={(id, type) =>
+              setRootNode((previous) => updateScaffoldNodeType(previous, id, type))
+            }
+            onNodeKeyChange={(id, key) =>
+              setRootNode((previous) => updateScaffoldNodeKey(previous, id, key))
+            }
             onAddChild={(id) => setRootNode((previous) => addScaffoldChild(previous, id))}
             onRemove={(id) => setRootNode((previous) => removeScaffoldNode(previous, id))}
           />
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Scaffold Output</CardTitle>
-          <CardDescription>Live preview generated from the scaffold model.</CardDescription>
+      <Card className="lg:col-span-5">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <CardTitle className="text-base">Scaffold Output</CardTitle>
+              <CardDescription>Live preview generated from the scaffold model.</CardDescription>
+            </div>
+            <Button type="button" variant="ghost" size="sm" onClick={() => void handleCopy()}>
+              {copied ? (
+                <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {copied ? "Copied" : "Copy"}
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="space-y-3">
           <Textarea
             value={previewJson}
             readOnly
-            className="min-h-[360px] font-mono text-sm"
+            className="min-h-[260px] lg:min-h-[300px] font-mono text-sm"
             aria-label="Scaffold JSON output"
           />
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => onInsertLeft(previewJson)}>Insert into Left</Button>
-            <Button variant="secondary" onClick={() => onInsertRight(previewJson)}>
+            <Button size="sm" onClick={() => onInsertLeft(previewJson)}>
+              Insert into Left
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => onInsertRight(previewJson)}>
               Insert into Right
             </Button>
           </div>

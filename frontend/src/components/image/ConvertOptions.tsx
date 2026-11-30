@@ -12,6 +12,8 @@ interface ConvertOptionsProps {
   settings: ConvertSettings;
   /** Whether the current batch holds an SVG; the render-size control is moot otherwise. */
   hasSvg: boolean;
+  /** Stack controls vertically when embedded in a narrow sidebar. */
+  sidebar?: boolean;
   onChange: (patch: Partial<ConvertSettings>) => void;
 }
 
@@ -20,7 +22,7 @@ const numberOrNull = (value: string): number | null => {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 };
 
-export function ConvertOptions({ target, settings, hasSvg, onChange }: ConvertOptionsProps) {
+export function ConvertOptions({ target, settings, hasSvg, sidebar = false, onChange }: ConvertOptionsProps) {
   const isLossy = target === "jpeg" || target === "webp";
   const isIcon = target === "ico";
   // JPEG has no alpha channel: transparent pixels would come out black, so the
@@ -28,7 +30,13 @@ export function ConvertOptions({ target, settings, hasSvg, onChange }: ConvertOp
   const supportsTransparency = target !== "jpeg";
 
   return (
-    <div className="grid gap-4 rounded-xl border border-border bg-card px-4 py-4 sm:grid-cols-2">
+    <div
+      className={
+        sidebar
+          ? "grid gap-4 rounded-xl border border-border bg-card px-4 py-4"
+          : "grid gap-4 rounded-xl border border-border bg-card px-4 py-4 sm:grid-cols-2"
+      }
+    >
       {isLossy && (
         <div className="space-y-1.5">
           <Label htmlFor="convert-quality">
@@ -52,7 +60,7 @@ export function ConvertOptions({ target, settings, hasSvg, onChange }: ConvertOp
       )}
 
       {isIcon && (
-        <fieldset className="space-y-1.5 sm:col-span-2">
+        <fieldset className={sidebar ? "space-y-1.5" : "space-y-1.5 sm:col-span-2"}>
           <legend className="text-sm font-medium">Sizes</legend>
           <div className="flex flex-wrap gap-3">
             {ICO_SIZES.map((size) => {
@@ -105,7 +113,7 @@ export function ConvertOptions({ target, settings, hasSvg, onChange }: ConvertOp
       </div>
 
       {!isIcon && (
-        <div className="space-y-1.5 col-span-2">
+        <div className={sidebar ? "space-y-1.5" : "space-y-1.5 sm:col-span-2"}>
           <Label htmlFor="convert-max-width">Max size (px)</Label>
           <div className="flex items-center gap-2">
             <input

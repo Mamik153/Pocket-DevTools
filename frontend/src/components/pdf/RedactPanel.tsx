@@ -721,7 +721,7 @@ export function RedactPanel({ onActiveChange }: { onActiveChange?: (active: bool
                     return (
                       <li
                         key={item.id}
-                        className="interactive-lift flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-xs"
+                        className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-xs"
                       >
                         <button data-cuelume-tap=""
                           type="button"

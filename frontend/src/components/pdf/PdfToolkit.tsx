@@ -135,7 +135,7 @@ function ToolLinkGrid({ items }: { items: readonly PdfToolCardItem[] }) {
           <Link
             data-cuelume-navigate=""
             to={to}
-            className="group interactive-lift flex h-full w-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 text-left hover:border-primary/40 hover:bg-secondary/30 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="group flex h-full w-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 text-left transition-colors duration-150 hover:border-primary/40 hover:bg-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0">
               <Icon className="h-5 w-5" aria-hidden="true" />
