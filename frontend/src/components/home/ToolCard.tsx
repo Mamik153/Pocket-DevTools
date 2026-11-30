@@ -55,6 +55,7 @@ export function ToolCard({ tool, icon: Icon, index = 0 }: ToolCardProps) {
         <CardFooter className="p-5 pt-0 flex justify-end">
           <Link
             to={tool.path}
+            data-cuelume-navigate=""
             className={cn(
               buttonVariants({ variant: "gradient", size: "default" }),
               "w-full sm:w-auto gap-1.5 shadow-sm group-hover:shadow-glow transition-all duration-200",

@@ -54,7 +54,7 @@ export function DocxConverterIndex() {
         <ul className="grid gap-4 sm:grid-cols-2">
           {MODES.map(({ slug, label, description, icon: Icon }) => (
             <li key={slug}>
-              <Link
+              <Link data-cuelume-navigate=""
                 to={`/docx-converter/${slug}` as "/docx-converter/to-pdf"}
                 className="flex w-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-4 text-left transition-colors hover:bg-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] motion-reduce:active:scale-100"
               >

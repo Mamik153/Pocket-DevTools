@@ -51,7 +51,7 @@ export function ReorderableRow<T>({
       }
       className="flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-2 shadow-sm"
     >
-      <button
+      <button data-cuelume-tap=""
         type="button"
         aria-label={`Reorder ${name}`}
         // Lift on pointer-down, so the grab registers before any movement.

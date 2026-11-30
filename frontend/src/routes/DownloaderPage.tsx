@@ -132,65 +132,70 @@ export function DownloaderPage() {
           <CardTitle>Link</CardTitle>
           <CardDescription>Nothing is stored. The file downloads straight to you.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <Input
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-            placeholder="https://..."
-            aria-label="Media URL"
-            onKeyDown={(event) => {
-              if (event.key === "Enter") void onSubmit();
+        <CardContent>
+          <form
+            className="space-y-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!isSubmitting && url.trim()) void onSubmit();
             }}
-          />
+          >
+            <Input
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
+              placeholder="https://..."
+              aria-label="Media URL"
+            />
 
-          <div className="flex flex-wrap gap-3">
-            <div className="min-w-[10rem] flex-1 space-y-1">
-              <label className="text-xs text-muted-foreground" htmlFor="download-mode">
-                Mode
-              </label>
-              <Select
-                value={downloadMode}
-                onValueChange={(value) => setDownloadMode(value as DownloadMode)}
-              >
-                <SelectTrigger id="download-mode">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {DOWNLOAD_MODES.map((mode) => (
-                    <SelectItem key={mode} value={mode}>
-                      {MODE_LABELS[mode]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="flex flex-wrap gap-3">
+              <div className="min-w-[10rem] flex-1 space-y-1">
+                <label className="text-xs text-muted-foreground" htmlFor="download-mode">
+                  Mode
+                </label>
+                <Select
+                  value={downloadMode}
+                  onValueChange={(value) => setDownloadMode(value as DownloadMode)}
+                >
+                  <SelectTrigger id="download-mode">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DOWNLOAD_MODES.map((mode) => (
+                      <SelectItem key={mode} value={mode}>
+                        {MODE_LABELS[mode]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="min-w-[10rem] flex-1 space-y-1">
+                <label className="text-xs text-muted-foreground" htmlFor="video-quality">
+                  Quality
+                </label>
+                <Select
+                  value={videoQuality}
+                  onValueChange={(value) => setVideoQuality(value as VideoQuality)}
+                  disabled={downloadMode === "audio"}
+                >
+                  <SelectTrigger id="video-quality">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {VIDEO_QUALITIES.map((quality) => (
+                      <SelectItem key={quality} value={quality}>
+                        {quality === "max" ? "Best available" : `${quality}p`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
-            <div className="min-w-[10rem] flex-1 space-y-1">
-              <label className="text-xs text-muted-foreground" htmlFor="video-quality">
-                Quality
-              </label>
-              <Select
-                value={videoQuality}
-                onValueChange={(value) => setVideoQuality(value as VideoQuality)}
-                disabled={downloadMode === "audio"}
-              >
-                <SelectTrigger id="video-quality">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {VIDEO_QUALITIES.map((quality) => (
-                    <SelectItem key={quality} value={quality}>
-                      {quality === "max" ? "Best available" : `${quality}p`}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <Button onClick={() => void onSubmit()} disabled={isSubmitting || !url.trim()}>
-            {isSubmitting ? "Resolving..." : "Get download"}
-          </Button>
+            <Button type="submit" disabled={isSubmitting || !url.trim()}>
+              {isSubmitting ? "Resolving..." : "Get download"}
+            </Button>
+          </form>
         </CardContent>
       </Card>
 

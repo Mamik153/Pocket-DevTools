@@ -14,6 +14,49 @@ const PdfToolkitPage = lazy(() =>
     default: module.PdfToolkitPage,
   })),
 );
+const MergePdfPage = lazy(() =>
+  import("@/routes/PdfToolkitPage").then((module) => ({ default: module.MergePdfPage })),
+);
+const RedactPdfPage = lazy(() =>
+  import("@/routes/PdfToolkitPage").then((module) => ({ default: module.RedactPdfPage })),
+);
+const SignPdfPage = lazy(() =>
+  import("@/routes/PdfToolkitPage").then((module) => ({ default: module.SignPdfPage })),
+);
+const FillPdfPage = lazy(() =>
+  import("@/routes/PdfToolkitPage").then((module) => ({ default: module.FillPdfPage })),
+);
+const EncryptPdfPage = lazy(() =>
+  import("@/routes/PdfToolkitPage").then((module) => ({ default: module.EncryptPdfPage })),
+);
+const UnlockPdfPage = lazy(() =>
+  import("@/routes/PdfToolkitPage").then((module) => ({ default: module.UnlockPdfPage })),
+);
+const WatermarkPdfPage = lazy(() =>
+  import("@/routes/PdfToolkitPage").then((module) => ({ default: module.WatermarkPdfPage })),
+);
+const EditMetadataPage = lazy(() =>
+  import("@/routes/PdfToolkitPage").then((module) => ({ default: module.EditMetadataPage })),
+);
+const CompressPdfPage = lazy(() =>
+  import("@/routes/PdfToolkitPage").then((module) => ({ default: module.CompressPdfPage })),
+);
+const PdfToImagePage = lazy(() =>
+  import("@/routes/PdfToolkitPage").then((module) => ({ default: module.PdfToImagePage })),
+);
+const ImageToPdfPage = lazy(() =>
+  import("@/routes/PdfToolkitPage").then((module) => ({ default: module.ImageToPdfPage })),
+);
+const TextToHandwritingPage = lazy(() =>
+  import("@/routes/TextToHandwritingPage").then((module) => ({
+    default: module.TextToHandwritingPage,
+  })),
+);
+const HandwritingToPdfPage = lazy(() =>
+  import("@/routes/HandwritingToPdfPage").then((module) => ({
+    default: module.HandwritingToPdfPage,
+  })),
+);
 const DownloaderPage = lazy(() =>
   import("@/routes/DownloaderPage").then((module) => ({
     default: module.DownloaderPage,
@@ -170,7 +213,91 @@ const legacyAudioscribeRoute = createRoute({
 const pdfToolkitRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/pdf-toolkit",
+  component: Outlet
+});
+
+const pdfToolkitIndexRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "/",
   component: withLazySuspense(PdfToolkitPage)
+});
+
+const mergePdfRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "merge-pdf",
+  component: withLazySuspense(MergePdfPage)
+});
+
+const redactPdfRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "redact-pdf",
+  component: withLazySuspense(RedactPdfPage)
+});
+
+const signPdfRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "sign-pdf",
+  component: withLazySuspense(SignPdfPage)
+});
+
+const fillPdfRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "fill-pdf",
+  component: withLazySuspense(FillPdfPage)
+});
+
+const encryptPdfRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "encrypt-pdf",
+  component: withLazySuspense(EncryptPdfPage)
+});
+
+const unlockPdfRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "unlock-pdf",
+  component: withLazySuspense(UnlockPdfPage)
+});
+
+const watermarkPdfRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "watermark-pdf",
+  component: withLazySuspense(WatermarkPdfPage)
+});
+
+const editMetadataRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "edit-metadata",
+  component: withLazySuspense(EditMetadataPage)
+});
+
+const compressPdfRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "compress-pdf",
+  component: withLazySuspense(CompressPdfPage)
+});
+
+const pdfToImageRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "pdf-to-image",
+  component: withLazySuspense(PdfToImagePage)
+});
+
+const imageToPdfRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "image-to-pdf",
+  component: withLazySuspense(ImageToPdfPage)
+});
+
+const textToHandwritingRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "text-to-handwriting",
+  component: withLazySuspense(TextToHandwritingPage)
+});
+
+const handwritingToPdfRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "handwriting-to-pdf",
+  component: withLazySuspense(HandwritingToPdfPage)
 });
 
 const downloaderRoute = createRoute({
@@ -325,7 +452,22 @@ const audioConverterRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   homeRoute,
   markdownToPdfRoute,
-  pdfToolkitRoute,
+  pdfToolkitRoute.addChildren([
+    pdfToolkitIndexRoute,
+    mergePdfRoute,
+    redactPdfRoute,
+    signPdfRoute,
+    fillPdfRoute,
+    encryptPdfRoute,
+    unlockPdfRoute,
+    watermarkPdfRoute,
+    editMetadataRoute,
+    compressPdfRoute,
+    pdfToImageRoute,
+    imageToPdfRoute,
+    textToHandwritingRoute,
+    handwritingToPdfRoute
+  ]),
   downloaderRoute,
   imageConverterRoute.addChildren([
     imageConverterIndexRoute,

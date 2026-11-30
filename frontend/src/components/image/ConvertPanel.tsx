@@ -193,7 +193,7 @@ export function ConvertPanel({ target }: { target: ConvertTarget }) {
                   {outputName(row.name, target).split(".").pop()?.toUpperCase()}
                 </Button>
               )}
-              <button
+              <button data-cuelume-tap=""
                 type="button"
                 aria-label={`Remove ${row.name}`}
                 onClick={() => setFiles((current) => current.filter((entry) => entry.id !== row.id))}

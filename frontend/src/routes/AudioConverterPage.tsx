@@ -298,7 +298,7 @@ export function AudioConverterPage() {
             </div>
           </div>
           {!source ? (
-            <button
+            <button data-cuelume-tap=""
               onClick={() => inputRef.current?.click()}
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => { event.preventDefault(); acceptFile(event.dataTransfer.files[0]); }}
@@ -425,7 +425,7 @@ export function AudioConverterPage() {
               style={{ borderRadius: 999 }}
             >
               {!expanded ? (
-                <button
+                <button data-cuelume-tap=""
                   className="grid h-full w-full place-items-center rounded-full p-0 text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label={playing ? "Expand audio player" : "Play audio and expand player"}
                   onClick={() => {

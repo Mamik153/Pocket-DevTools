@@ -26,6 +26,11 @@ export const LARGE_FILE_WARNING_BYTES = 50 * 1024 * 1024;
 const KINDS = {
   pdf: { noun: "PDF", accept: "application/pdf,.pdf", sniff: isPdfBytes },
   image: { noun: "image", accept: "image/*", sniff: isEmbeddableImage },
+  pdfOrImage: {
+    noun: "PDF or image",
+    accept: "application/pdf,.pdf,image/*",
+    sniff: (bytes: Uint8Array) => isPdfBytes(bytes) || isEmbeddableImage(bytes),
+  },
   convertible: { noun: "image", accept: "image/*,.svg", sniff: isConvertibleImage },
   // Async, unlike the others: confirming a zip is a Word document means opening
   // it, and fflate is behind a dynamic import.
@@ -101,7 +106,7 @@ export function FileDropzone({
   );
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 max-w-xl mx-auto bg-white">
       <motion.label
         htmlFor={inputId}
         // Highlight the instant the file is over the zone, not on drop.

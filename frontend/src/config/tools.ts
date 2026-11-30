@@ -13,6 +13,19 @@ export type ToolId =
   | "regex-tester"
   | "timestamp-converter"
   | "pdf-toolkit"
+  | "pdf-merge"
+  | "pdf-redact"
+  | "pdf-sign"
+  | "pdf-fill"
+  | "pdf-encrypt"
+  | "pdf-unlock"
+  | "pdf-watermark"
+  | "pdf-metadata"
+  | "pdf-compress"
+  | "pdf-to-image"
+  | "image-to-pdf"
+  | "text-to-handwriting"
+  | "handwriting-to-pdf"
   | "downloader"
   | "image-converter"
   | "image-to-jpeg"
@@ -39,6 +52,19 @@ export type ToolPath =
   | "/regex-tester"
   | "/timestamp-converter"
   | "/pdf-toolkit"
+  | "/pdf-toolkit/merge-pdf"
+  | "/pdf-toolkit/redact-pdf"
+  | "/pdf-toolkit/sign-pdf"
+  | "/pdf-toolkit/fill-pdf"
+  | "/pdf-toolkit/encrypt-pdf"
+  | "/pdf-toolkit/unlock-pdf"
+  | "/pdf-toolkit/watermark-pdf"
+  | "/pdf-toolkit/edit-metadata"
+  | "/pdf-toolkit/compress-pdf"
+  | "/pdf-toolkit/pdf-to-image"
+  | "/pdf-toolkit/image-to-pdf"
+  | "/pdf-toolkit/text-to-handwriting"
+  | "/pdf-toolkit/handwriting-to-pdf"
   | "/downloader"
   | "/image-converter"
   | "/image-converter/to-jpeg"
@@ -80,11 +106,173 @@ export const tools: ToolDefinition[] = [
     id: "pdf-toolkit",
     sitemapPriority: "0.9",
     name: "PDF Toolkit",
-    description: "Merge, unlock, compress, and convert PDFs to images without uploading a file.",
+    description:
+      "Redact PII, sign, fill, encrypt, watermark, edit metadata, merge, compress, and convert handwriting or PDFs in your browser.",
     path: "/pdf-toolkit",
     ctaLabel: "Open",
-    metaDescription: "Merge, unlock, compress PDFs and convert them to images in your browser. Nothing is uploaded.",
-    metaKeywords: ["merge pdf", "unlock pdf", "compress pdf", "pdf to image", "pdf tools", "remove pdf password"],
+    metaDescription:
+      "Redact PII, sign, fill forms, encrypt, watermark, edit metadata, merge, compress, and convert text/handwriting PDFs in your browser. Nothing is uploaded.",
+    metaKeywords: [
+      "merge pdf",
+      "redact pdf",
+      "encrypt pdf",
+      "sign pdf",
+      "fill pdf",
+      "watermark pdf",
+      "pdf metadata",
+      "text to handwriting",
+      "handwriting to pdf",
+      "unlock pdf",
+      "compress pdf",
+      "pdf to image",
+      "pdf tools",
+    ],
+  },
+  {
+    id: "pdf-merge",
+    name: "Merge PDFs",
+    description: "Combine several PDFs into one, in any order you like, right in your browser.",
+    path: "/pdf-toolkit/merge-pdf",
+    ctaLabel: "Open",
+    showOnHome: false,
+    metaDescription: "Merge PDF files online in your browser with drag-and-drop ordering. 100% private, no uploads.",
+    metaKeywords: ["merge pdf", "combine pdf", "pdf combiner"],
+  },
+  {
+    id: "pdf-redact",
+    name: "Auto-Redact PII",
+    description: "Detect Aadhaar, PAN, cards, emails, IFSC, hidden metadata & invisible text and export a redacted PDF.",
+    path: "/pdf-toolkit/redact-pdf",
+    ctaLabel: "Open",
+    showOnHome: false,
+    metaDescription: "Auto-redact Aadhaar, PAN, cards, emails, IFSC, invisible text, and metadata from PDFs in your browser.",
+    metaKeywords: ["redact pdf", "aadhaar redaction", "pan redaction", "pii redactor"],
+  },
+  {
+    id: "pdf-sign",
+    name: "Sign PDF",
+    description: "Draw, type or photograph your signature and place it anywhere on a PDF.",
+    path: "/pdf-toolkit/sign-pdf",
+    ctaLabel: "Open",
+    showOnHome: false,
+    metaDescription: "Sign PDFs in your browser by drawing, typing, or photographing your signature. No uploads.",
+    metaKeywords: ["sign pdf", "electronic signature", "pdf signature"],
+  },
+  {
+    id: "pdf-fill",
+    name: "Fill PDF",
+    description: "Fill interactive PDF forms and lock the answers so they always show.",
+    path: "/pdf-toolkit/fill-pdf",
+    ctaLabel: "Open",
+    showOnHome: false,
+    metaDescription: "Fill fillable PDF forms and flatten/lock answers in your browser. Nothing is uploaded.",
+    metaKeywords: ["fill pdf", "pdf form filler", "flatten pdf form"],
+  },
+  {
+    id: "pdf-encrypt",
+    name: "Encrypt PDF",
+    description: "Add open password protection and granular PDF permissions.",
+    path: "/pdf-toolkit/encrypt-pdf",
+    ctaLabel: "Open",
+    showOnHome: false,
+    metaDescription: "Password-protect and encrypt PDFs with custom permissions in your browser. No uploads.",
+    metaKeywords: ["encrypt pdf", "password protect pdf", "lock pdf"],
+  },
+  {
+    id: "pdf-unlock",
+    name: "Unlock PDF",
+    description: "Remove a known password or copy/print restrictions from a PDF.",
+    path: "/pdf-toolkit/unlock-pdf",
+    ctaLabel: "Open",
+    showOnHome: false,
+    metaDescription: "Unlock password-protected or restricted PDFs in your browser. Nothing is uploaded.",
+    metaKeywords: ["unlock pdf", "remove pdf password", "decrypt pdf"],
+  },
+  {
+    id: "pdf-watermark",
+    name: "Add Watermark to PDF",
+    description: "Stamp custom text watermarks with patterns, angles, opacity & colours.",
+    path: "/pdf-toolkit/watermark-pdf",
+    ctaLabel: "Open",
+    showOnHome: false,
+    metaDescription: "Add custom text watermarks to PDFs with tiled or single patterns and custom colours in your browser.",
+    metaKeywords: ["watermark pdf", "add watermark to pdf", "stamp pdf"],
+  },
+  {
+    id: "pdf-metadata",
+    name: "Edit PDF Metadata",
+    description: "View, edit, or scrub hidden PDF properties and XMP metadata.",
+    path: "/pdf-toolkit/edit-metadata",
+    ctaLabel: "Open",
+    showOnHome: false,
+    metaDescription: "Inspect, edit, or strip hidden PDF metadata and XMP streams in your browser. No uploads.",
+    metaKeywords: ["edit pdf metadata", "pdf properties", "strip pdf metadata"],
+  },
+  {
+    id: "pdf-compress",
+    name: "Compress PDF",
+    description: "Shrink PDF file sizes losslessly or by rasterising scanned pages.",
+    path: "/pdf-toolkit/compress-pdf",
+    ctaLabel: "Open",
+    showOnHome: false,
+    metaDescription: "Compress PDFs losslessly or aggressively in your browser. No uploads, zero watermarks.",
+    metaKeywords: ["compress pdf", "shrink pdf", "reduce pdf size"],
+  },
+  {
+    id: "pdf-to-image",
+    name: "PDF to Image",
+    description: "Convert PDF pages into PNG or JPEG images individually or as a ZIP.",
+    path: "/pdf-toolkit/pdf-to-image",
+    ctaLabel: "Open",
+    showOnHome: false,
+    metaDescription: "Convert PDF pages to PNG or JPEG images up to 300 DPI in your browser. No uploads.",
+    metaKeywords: ["pdf to image", "pdf to png", "pdf to jpg"],
+  },
+  {
+    id: "image-to-pdf",
+    name: "Image to PDF",
+    description: "Combine JPEG, PNG, GIF, BMP or WebP images into a single PDF.",
+    path: "/pdf-toolkit/image-to-pdf",
+    ctaLabel: "Open",
+    showOnHome: false,
+    metaDescription: "Convert JPEG, PNG, GIF, BMP, and WebP images to PDF in your browser. No uploads.",
+    metaKeywords: ["image to pdf", "jpg to pdf", "png to pdf"],
+  },
+  {
+    id: "text-to-handwriting",
+    sitemapPriority: "0.85",
+    name: "Text to Handwriting",
+    description:
+      "Type or paste anything, or upload a PDF, and convert it into handwritten pages for notes and assignments.",
+    path: "/pdf-toolkit/text-to-handwriting",
+    ctaLabel: "Open",
+    showOnHome: false,
+    metaDescription:
+      "Convert typed text or PDFs into realistic handwritten pages with ruled, legal, or grid paper in your browser. No uploads.",
+    metaKeywords: [
+      "text to handwriting",
+      "pdf to handwriting",
+      "handwritten assignment maker",
+      "handwriting converter",
+    ],
+  },
+  {
+    id: "handwriting-to-pdf",
+    sitemapPriority: "0.85",
+    name: "Handwriting to PDF",
+    description:
+      "Upload a handwritten PDF or photos to read and re-typeset into clean computer fonts, or clean up the scan.",
+    path: "/pdf-toolkit/handwriting-to-pdf",
+    ctaLabel: "Open",
+    showOnHome: false,
+    metaDescription:
+      "Convert handwritten notes and photos into clean typed PDFs via browser OCR, or clean up messy scans locally. No uploads.",
+    metaKeywords: [
+      "handwriting to pdf",
+      "handwriting ocr",
+      "clean up handwritten scan",
+      "handwritten notes to typed pdf",
+    ],
   },
   {
     id: "downloader",

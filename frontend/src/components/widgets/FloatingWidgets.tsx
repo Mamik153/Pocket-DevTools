@@ -26,7 +26,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const BASE_CURRENCY = "INR";
-const REFRESH_INTERVAL_MS = 15 * 60 * 1000;
+const REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 
 const TARGET_CURRENCIES = [
   { code: "USD", label: "US Dollar" },
@@ -162,7 +162,8 @@ export function FloatingWidgets() {
       });
     } catch (err) {
       console.error(err);
-      setError("Could not load live conversion rates.");
+      setSnapshot(null);
+      setError("Failed to fetch exchange rates.");
     } finally {
       if (initialLoad) {
         setIsLoading(false);
@@ -357,8 +358,9 @@ export function FloatingWidgets() {
             <p className="truncate text-xs">
               <span className="font-semibold">FX:</span>{" "}
               <span className="font-mono">
-                {selectedEntry.foreignAmount || "0"} {selectedCurrency.code} ={" "}
-                {selectedEntry.inrAmount || "--"} INR
+                {error
+                  ? "Rates unavailable"
+                  : `${selectedEntry.foreignAmount || "0"} ${selectedCurrency.code} = ${selectedEntry.inrAmount || "--"} INR`}
               </span>
             </p>
             <motion.button
@@ -387,7 +389,7 @@ export function FloatingWidgets() {
                   <div>
                     <CardTitle className="text-base">INR Conversion</CardTitle>
                     <p className="text-xs text-muted-foreground">
-                      Live rates as INR equivalent
+                      Latest available rates as INR equivalent
                     </p>
                   </div>
                   <motion.button
@@ -471,7 +473,7 @@ export function FloatingWidgets() {
                       <Input
                         id={`${selectedCurrency.code.toLowerCase()}-inr-input`}
                         inputMode="decimal"
-                        value={selectedEntry.inrAmount}
+                        value={snapshot ? selectedEntry.inrAmount : ""}
                         onChange={(event) =>
                           handleInrAmountChange(
                             selectedCurrency.code,
@@ -486,7 +488,7 @@ export function FloatingWidgets() {
                   </div>
 
                   <p className="mt-2 text-[11px] text-muted-foreground">
-                    Live Rate: 1 {selectedCurrency.code} ={" "}
+                    Latest Rate: 1 {selectedCurrency.code} ={" "}
                     {selectedInrEquivalent !== null
                       ? formatCurrencyRate(selectedInrEquivalent)
                       : "--"}{" "}
@@ -500,8 +502,18 @@ export function FloatingWidgets() {
                   </p>
                 ) : null}
 
-                {!isLoading && error && !snapshot ? (
-                  <p className="text-sm text-destructive">{error}</p>
+                {!isLoading && error ? (
+                  <div className="flex items-center justify-between gap-2 text-sm text-destructive">
+                    <p>{error}</p>
+                    <button data-cuelume-tap=""
+                      type="button"
+                      className="shrink-0 rounded-md border border-border/70 px-2 py-1 text-[11px] font-medium text-foreground hover:bg-secondary/60 disabled:opacity-70"
+                      onClick={() => void fetchRates(false)}
+                      disabled={isRefreshing}
+                    >
+                      Retry
+                    </button>
+                  </div>
                 ) : null}
 
                 <div className="flex items-center justify-between pt-1">
@@ -525,9 +537,14 @@ export function FloatingWidgets() {
                   </motion.button>
                 </div>
 
-                {error && snapshot ? (
-                  <p className="text-[11px] text-destructive">{error}</p>
-                ) : null}
+                <a
+                  href="https://www.exchangerate-api.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block text-right text-[10px] text-muted-foreground underline-offset-2 hover:underline"
+                >
+                  Rates by ExchangeRate-API
+                </a>
               </CardContent>
             </Card>
           </motion.div>
