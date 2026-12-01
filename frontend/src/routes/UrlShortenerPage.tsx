@@ -127,7 +127,7 @@ export function UrlShortenerPage() {
       title="URL Shortener"
       description="Create server-backed short links that redirect through the API and track clicks."
     >
-      <section className="grid gap-4 lg:grid-cols-12 items-start">
+      <section className="grid min-w-0 gap-4 lg:grid-cols-12 items-start">
         <Card className="lg:col-span-5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -178,7 +178,7 @@ export function UrlShortenerPage() {
           </CardContent>
         </Card>
 
-        <div className="space-y-4 lg:col-span-7">
+        <div className="min-w-0 space-y-4 lg:col-span-7">
           <Card>
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -241,11 +241,11 @@ export function UrlShortenerPage() {
                       href={link.short_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="block truncate font-mono text-xs text-primary hover:underline"
+                      className="block break-all font-mono text-xs text-primary hover:underline"
                     >
                       {link.short_url}
                     </a>
-                    <p className="truncate text-sm">{link.long_url}</p>
+                    <p className="break-words [overflow-wrap:anywhere] text-sm">{link.long_url}</p>
                     <p className="text-xs text-muted-foreground">
                       Created {new Date(link.created_at).toLocaleString()} • Clicks {link.click_count}
                     </p>

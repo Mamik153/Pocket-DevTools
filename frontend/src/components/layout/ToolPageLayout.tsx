@@ -37,11 +37,11 @@ export function ToolPageLayout({
     <section
       key={pathname}
       className={cn(
-        "space-y-4 sm:space-y-6 overflow-x-clip max-w-full! px-3.5 sm:px-6 md:px-10 pt-3 sm:pt-6 pb-8 md:pb-12 animate-page-enter",
+        "space-y-4 sm:space-y-6 min-w-0 overflow-x-hidden max-w-full! px-3.5 sm:px-6 md:px-10 pt-3 sm:pt-6 pb-8 md:pb-12 animate-page-enter",
         className,
       )}
     >
-      <div className="max-w-5xl w-full mx-auto">
+      <div className="max-w-5xl w-full min-w-0 mx-auto">
         {/* Mobile App Store-style Header */}
         <div className={cn("md:hidden space-y-3 border-b border-border/50 pb-4 mb-4", shouldScroll && "max-w-7xl mx-auto")}>
           <div className="flex items-center justify-between pr-20">

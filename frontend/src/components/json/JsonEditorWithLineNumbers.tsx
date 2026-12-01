@@ -53,7 +53,7 @@ export function JsonEditorWithLineNumbers({
         )}
       </div>
 
-      <div className="json-editor-shell  h-[400px] flex overflow-hidden">
+      <div className="json-editor-shell h-[340px] md:h-[400px] overflow-hidden">
         <div className="json-editor-gutter" aria-hidden="true">
           <div
             className="json-editor-gutter-content"
@@ -91,7 +91,7 @@ export function JsonEditorWithLineNumbers({
             onChange={(event) => onChange(event.target.value)}
             onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
             className={cn(
-              "json-editor-textarea flex-1 resize-none h-[400px]",
+              "json-editor-textarea flex-1 resize-none h-[340px] md:h-[400px]",
               minHeightClassName ?? "min-h-[320px]",
               readOnly ? "cursor-default" : null,
             )}

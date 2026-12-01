@@ -100,7 +100,7 @@ export function JwtDecodePage() {
       title="JWT Decode"
       description="Decode and inspect JWT header/payload claims. Signature validation is not performed here."
     >
-      <section className="space-y-4">
+      <section className="min-w-0 space-y-4">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -112,7 +112,7 @@ export function JwtDecodePage() {
             <Textarea
               value={token}
               onChange={(event) => setToken(event.target.value)}
-              className="min-h-[160px] font-mono text-sm"
+              className="min-h-[160px] w-full max-w-full break-all [overflow-wrap:anywhere] font-mono text-base md:text-sm"
               aria-label="JWT input"
             />
             <div className="flex flex-wrap gap-2">
@@ -127,7 +127,7 @@ export function JwtDecodePage() {
                 Load Sample
               </Button>
             </div>
-            {error ? <p className="text-sm text-rose-700">{error}</p> : null}
+            {error ? <p className="text-sm text-rose-700 [overflow-wrap:anywhere]">{error}</p> : null}
           </CardContent>
         </Card>
 
@@ -136,7 +136,7 @@ export function JwtDecodePage() {
           type="button"
           data-cuelume-tap=""
           onClick={() => setIsResultDrawerOpen(true)}
-          className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
+          className="md:hidden flex min-w-0 max-w-full w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
         >
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-primary">

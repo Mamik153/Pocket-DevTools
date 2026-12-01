@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Loader2, LockOpen, ShieldCheck, X } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
+import { PanelToolbar } from "@/components/common/PanelToolbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -110,28 +111,33 @@ export function UnlockPanel({ onActiveChange }: { onActiveChange?: (active: bool
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
-        <div className="min-w-0">
-          <p className="truncate font-medium">{file.name}</p>
-          <p className="text-xs text-muted-foreground tabular-nums">{formatBytes(file.size)}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <FileDropzone compact label="Change PDF" onAccept={(files) => void onAccept(files)} />
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              requestIdRef.current += 1;
-              setFile(null);
-              setPassword("");
-              setStatus({ kind: "idle" });
-            }}
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-            Clear
-          </Button>
-        </div>
-      </div>
+      <PanelToolbar
+        summary={
+          <div className="min-w-0 text-sm">
+            <p className="truncate font-medium">{file.name}</p>
+            <p className="text-xs text-muted-foreground tabular-nums">{formatBytes(file.size)}</p>
+          </div>
+        }
+        secondaryActions={
+          <>
+            <FileDropzone compact label="Change PDF" onAccept={(files) => void onAccept(files)} />
+            <Button
+              variant="outline"
+              size="sm"
+              className="sm:border-transparent sm:bg-transparent sm:shadow-none sm:hover:bg-secondary/50"
+              onClick={() => {
+                requestIdRef.current += 1;
+                setFile(null);
+                setPassword("");
+                setStatus({ kind: "idle" });
+              }}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              Clear
+            </Button>
+          </>
+        }
+      />
 
       {status.kind === "working" && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">

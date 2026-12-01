@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, Download, Loader2, RefreshCw, X } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { FileSizePreview } from "@/components/common/FileSizePreview";
+import { PanelToolbar } from "@/components/common/PanelToolbar";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -198,43 +199,52 @@ export function CompressPanel({ onActiveChange }: { onActiveChange?: (active: bo
 
   return (
     <div className="space-y-5">
-      {/* Compact file header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{file.name}</p>
-          <p className="text-xs text-muted-foreground tabular-nums">
-            Original: {formatBytes(file.size)}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <FileDropzone
-            compact
-            label="Change PDF"
-            onAccept={([accepted]) => setFile(accepted)}
-          />
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              requestIdRef.current += 1;
-              setFile(null);
-              setResult(null);
-              setProgress(null);
-              setFailure(null);
-            }}
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-            Clear
-          </Button>
-          {result && result.saved > 0 && (
-            <Button size="sm" onClick={() => downloadBytes(result.bytes, `compressed-${file.name}`)}>
+      <PanelToolbar
+        summary={
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{file.name}</p>
+            <p className="text-xs text-muted-foreground tabular-nums">
+              Original: {formatBytes(file.size)}
+            </p>
+          </div>
+        }
+        secondaryActions={
+          <>
+            <FileDropzone
+              compact
+              label="Change PDF"
+              onAccept={([accepted]) => setFile(accepted)}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              className="sm:border-transparent sm:bg-transparent sm:shadow-none sm:hover:bg-secondary/50"
+              onClick={() => {
+                requestIdRef.current += 1;
+                setFile(null);
+                setResult(null);
+                setProgress(null);
+                setFailure(null);
+              }}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              Clear
+            </Button>
+          </>
+        }
+        primaryAction={
+          result && result.saved > 0 ? (
+            <Button
+              size="sm"
+              className="h-10 sm:h-9"
+              onClick={() => downloadBytes(result.bytes, `compressed-${file.name}`)}
+            >
               <Download className="h-4 w-4" aria-hidden="true" />
               Download compressed PDF
             </Button>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       {/* Results-first split layout */}
       <div className="grid gap-6 lg:grid-cols-12 items-start">

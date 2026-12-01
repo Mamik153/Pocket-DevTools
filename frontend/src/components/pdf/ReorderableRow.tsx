@@ -53,7 +53,7 @@ export function ReorderableRow<T>({
           ? undefined
           : { scale: 1.02, zIndex: 1, transition: { duration: 0.15 } }
       }
-      className="flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-2 shadow-sm"
+      className="flex min-w-0 items-center gap-1.5 sm:gap-3 rounded-xl border border-border bg-card px-2.5 sm:px-3 py-2 shadow-sm"
     >
       <button data-cuelume-tap=""
         type="button"
@@ -85,27 +85,37 @@ export function ReorderableRow<T>({
       </div>
 
       {/* Reorder is pointer-only, so keyboard users get explicit controls. */}
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`Move ${name} up`}
-        disabled={index === 0}
-        onClick={() => onMove(index, index - 1)}
-      >
-        <ArrowUp className="h-4 w-4" aria-hidden="true" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`Move ${name} down`}
-        disabled={index === total - 1}
-        onClick={() => onMove(index, index + 1)}
-      >
-        <ArrowDown className="h-4 w-4" aria-hidden="true" />
-      </Button>
-      <Button variant="ghost" size="icon" aria-label={`Remove ${name}`} onClick={onRemove}>
-        <X className="h-4 w-4" aria-hidden="true" />
-      </Button>
+      <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 sm:h-10 sm:w-10"
+          aria-label={`Move ${name} up`}
+          disabled={index === 0}
+          onClick={() => onMove(index, index - 1)}
+        >
+          <ArrowUp className="h-4 w-4" aria-hidden="true" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 sm:h-10 sm:w-10"
+          aria-label={`Move ${name} down`}
+          disabled={index === total - 1}
+          onClick={() => onMove(index, index + 1)}
+        >
+          <ArrowDown className="h-4 w-4" aria-hidden="true" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 sm:h-10 sm:w-10"
+          aria-label={`Remove ${name}`}
+          onClick={onRemove}
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </Button>
+      </div>
     </Reorder.Item>
   );
 }

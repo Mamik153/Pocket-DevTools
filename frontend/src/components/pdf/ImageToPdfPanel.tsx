@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Reorder } from "framer-motion";
 import { Download, Loader2, X } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
+import { PanelToolbar } from "@/components/common/PanelToolbar";
 import { ImagePreviewDialog, type PreviewableImage } from "@/components/image/ImagePreviewDialog";
 import { ReorderableRow } from "@/components/pdf/ReorderableRow";
 import { Button } from "@/components/ui/button";
@@ -120,19 +121,36 @@ export function ImageToPdfPanel({ onActiveChange }: { onActiveChange?: (active: 
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
-        <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-          {progress
-            ? `Adding image ${progress.done} of ${progress.total}`
-            : `${rows.length} image${rows.length === 1 ? "" : "s"} · Drag or click thumbnail to preview`}
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <FileDropzone compact kind="image" multiple label="Add images" onAccept={addFiles} />
-          <Button variant="ghost" size="sm" onClick={clearAll} disabled={progress !== null}>
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-            Clear
-          </Button>
-          <Button size="sm" onClick={() => void onExport()} disabled={progress !== null}>
+      <PanelToolbar
+        summary={
+          <p className="text-sm font-medium text-muted-foreground tabular-nums" aria-live="polite">
+            {progress
+              ? `Adding image ${progress.done} of ${progress.total}`
+              : `${rows.length} image${rows.length === 1 ? "" : "s"} · Drag or tap thumbnail`}
+          </p>
+        }
+        secondaryActions={
+          <>
+            <FileDropzone compact kind="image" multiple label="Add images" onAccept={addFiles} />
+            <Button
+              variant="outline"
+              size="sm"
+              className="sm:border-transparent sm:bg-transparent sm:shadow-none sm:hover:bg-secondary/50"
+              onClick={clearAll}
+              disabled={progress !== null}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              Clear
+            </Button>
+          </>
+        }
+        primaryAction={
+          <Button
+            size="sm"
+            className="h-10 sm:h-9"
+            onClick={() => void onExport()}
+            disabled={progress !== null}
+          >
             {progress ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
@@ -140,8 +158,8 @@ export function ImageToPdfPanel({ onActiveChange }: { onActiveChange?: (active: 
             )}
             Export PDF
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {failure && (
         <p role="alert" className="text-sm text-destructive">

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Download, Loader2, Plus, Trash2, X, ZoomIn } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { FileSizePreview } from "@/components/common/FileSizePreview";
+import { PanelToolbar } from "@/components/common/PanelToolbar";
 import { ConvertOptions } from "@/components/image/ConvertOptions";
 import {
   ImagePreviewDialog,
@@ -224,66 +225,73 @@ export function ConvertPanel({
       />
 
       {/* Top Action & Summary Bar — keeps results front and center */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-xs">
-        <div className="space-y-0.5">
-          <p className="text-sm font-medium tabular-nums" aria-live="polite">
-            {progress
-              ? `Converting ${progress.done} of ${progress.total}…`
-              : `${converted.length} of ${rows.length} converted`}
-          </p>
-          <p className="text-xs text-muted-foreground" aria-live="polite" aria-atomic="true">
-            <FileSizePreview
-              originalSize={rows.reduce((total, row) => total + row.size, 0)}
-              outputSize={
-                converted.length === rows.length
-                  ? converted.reduce((total, row) => total + (row.output?.size ?? 0), 0)
-                  : undefined
-              }
-              pending={progress !== null}
-            />
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => addInputRef.current?.click()}
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Add more
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setFiles([]);
-              setPreviewId(null);
-              setAddError(null);
-            }}
-          >
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
-            Clear
-          </Button>
-          {canDownload ? (
-            <Button size="sm" onClick={() => void onDownloadAll()}>
+      <PanelToolbar
+        summary={
+          <div className="space-y-0.5">
+            <p className="text-sm font-medium tabular-nums" aria-live="polite">
+              {progress
+                ? `Converting ${progress.done} of ${progress.total}…`
+                : `${converted.length} of ${rows.length} converted`}
+            </p>
+            <p className="text-xs text-muted-foreground" aria-live="polite" aria-atomic="true">
+              <FileSizePreview
+                originalSize={rows.reduce((total, row) => total + row.size, 0)}
+                outputSize={
+                  converted.length === rows.length
+                    ? converted.reduce((total, row) => total + (row.output?.size ?? 0), 0)
+                    : undefined
+                }
+                pending={progress !== null}
+              />
+            </p>
+          </div>
+        }
+        secondaryActions={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => addInputRef.current?.click()}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add more
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="sm:border-transparent sm:bg-transparent sm:shadow-none sm:hover:bg-secondary/50"
+              onClick={() => {
+                setFiles([]);
+                setPreviewId(null);
+                setAddError(null);
+              }}
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              Clear
+            </Button>
+          </>
+        }
+        primaryAction={
+          canDownload ? (
+            <Button size="sm" className="h-10 sm:h-9" onClick={() => void onDownloadAll()}>
               <Download className="h-4 w-4" aria-hidden="true" />
               {converted.length > 1 ? `Download ZIP (${converted.length})` : "Download"}
             </Button>
           ) : (
             <Button
               size="sm"
+              className="h-10 sm:h-9"
               onClick={() => void run(rows, settings)}
               disabled={progress !== null}
             >
               {progress ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
               Convert
             </Button>
-          )}
-        </div>
-      </div>
+          )
+        }
+      />
 
       {addError && (
         <p role="alert" className="text-sm text-destructive">

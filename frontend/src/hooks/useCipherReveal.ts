@@ -22,6 +22,8 @@ export interface UseCipherRevealOptions {
   preservePattern?: RegExp;
   durationMs?: number;
   glyphs?: string;
+  /** When false (e.g., while a mobile drawer is sliding in), hold on scrambled glyphs until true. */
+  ready?: boolean;
 }
 
 /** Pure helper computing one frame of left-to-right cipher decryption. */
@@ -65,6 +67,7 @@ export const useCipherReveal = (
     preservePattern = DEFAULT_PRESERVE_PATTERN,
     durationMs = DEFAULT_DURATION_MS,
     glyphs = DEFAULT_GLYPHS,
+    ready = true,
   }: UseCipherRevealOptions,
 ): { frames: CipherFrame[]; isScrambling: boolean } => {
   const prefersReducedMotion = useReducedMotion();
@@ -91,6 +94,16 @@ export const useCipherReveal = (
     if (prefersReducedMotion || !hasAnyContent || triggerKey === 0) {
       setFrames(activeTargets.map((text) => ({ resolved: text, cipher: "" })));
       setIsScrambling(false);
+      return;
+    }
+
+    if (!ready) {
+      setFrames(
+        activeTargets.map((text) =>
+          text ? buildCipherFrame(text, 0, preservePatternRef.current, glyphs) : { resolved: "", cipher: "" },
+        ),
+      );
+      setIsScrambling(true);
       return;
     }
 
@@ -144,7 +157,7 @@ export const useCipherReveal = (
         rafRef.current = null;
       }
     };
-  }, [triggerKey, durationMs, glyphs, prefersReducedMotion]);
+  }, [triggerKey, durationMs, glyphs, prefersReducedMotion, ready]);
 
   return { frames, isScrambling };
 };

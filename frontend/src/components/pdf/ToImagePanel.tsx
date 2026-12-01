@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Download, Expand, FileArchive, Loader2, RefreshCw, X } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { FileSizePreview } from "@/components/common/FileSizePreview";
+import { PanelToolbar } from "@/components/common/PanelToolbar";
 import { ImagePreviewDialog, type PreviewableImage } from "@/components/image/ImagePreviewDialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -278,63 +279,73 @@ export function ToImagePanel({ onActiveChange }: { onActiveChange?: (active: boo
 
   return (
     <div className="space-y-5">
-      {/* Compact top summary & action bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
-        <div className="min-w-0 space-y-0.5">
-          <p className="truncate text-sm font-medium">{file.name}</p>
-          <div className="text-xs text-muted-foreground tabular-nums" aria-live="polite" aria-atomic="true">
-            {progress ? (
-              <span className="inline-flex items-center gap-1.5">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden="true" />
-                {progress.total === 0
-                  ? "Opening document…"
-                  : `Rendering page ${progress.done} of ${progress.total}`}
-              </span>
-            ) : (
-              <>
-                {pages.length} page image{pages.length === 1 ? "" : "s"} ·{" "}
-                <FileSizePreview
-                  originalSize={file.size}
-                  outputSize={pages.length > 0 ? pages.reduce((t, p) => t + p.blob.size, 0) : undefined}
-                />
-              </>
-            )}
+      <PanelToolbar
+        summary={
+          <div className="min-w-0 space-y-0.5">
+            <p className="truncate text-sm font-medium">{file.name}</p>
+            <div className="text-xs text-muted-foreground tabular-nums" aria-live="polite" aria-atomic="true">
+              {progress ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden="true" />
+                  {progress.total === 0
+                    ? "Opening document…"
+                    : `Rendering page ${progress.done} of ${progress.total}`}
+                </span>
+              ) : (
+                <>
+                  {pages.length} page image{pages.length === 1 ? "" : "s"} ·{" "}
+                  <FileSizePreview
+                    originalSize={file.size}
+                    outputSize={pages.length > 0 ? pages.reduce((t, p) => t + p.blob.size, 0) : undefined}
+                  />
+                </>
+              )}
+            </div>
           </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <FileDropzone
-            compact
-            label="Change PDF"
-            onAccept={([accepted]) => {
-              setPages([]);
-              setPreviewPageNumber(null);
-              setFile(accepted);
-            }}
-          />
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              requestIdRef.current += 1;
-              setFile(null);
-              setPages([]);
-              setFailure(null);
-              setProgress(null);
-              setPreviewPageNumber(null);
-            }}
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-            Clear
-          </Button>
-          {pages.length > 0 && (
-            <Button size="sm" onClick={() => void handleDownloadZip()} disabled={progress !== null}>
+        }
+        secondaryActions={
+          <>
+            <FileDropzone
+              compact
+              label="Change PDF"
+              onAccept={([accepted]) => {
+                setPages([]);
+                setPreviewPageNumber(null);
+                setFile(accepted);
+              }}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              className="sm:border-transparent sm:bg-transparent sm:shadow-none sm:hover:bg-secondary/50"
+              onClick={() => {
+                requestIdRef.current += 1;
+                setFile(null);
+                setPages([]);
+                setFailure(null);
+                setProgress(null);
+                setPreviewPageNumber(null);
+              }}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              Clear
+            </Button>
+          </>
+        }
+        primaryAction={
+          pages.length > 0 ? (
+            <Button
+              size="sm"
+              className="h-10 sm:h-9"
+              onClick={() => void handleDownloadZip()}
+              disabled={progress !== null}
+            >
               <FileArchive className="h-4 w-4" aria-hidden="true" />
               Download ZIP ({pages.length})
             </Button>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       {failure && (
         <p role="alert" className="text-sm text-destructive">

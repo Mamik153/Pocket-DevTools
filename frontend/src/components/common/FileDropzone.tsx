@@ -132,8 +132,8 @@ export function FileDropzone({
         transition={{ type: "spring", bounce: 0, duration: 0.25 }}
         className={cn(
           compact
-            ? "group inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-1.5 text-xs font-medium transition-colors"
-            : "group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-white px-6 py-22 text-center transition-colors",
+            ? "group flex h-9 w-full sm:w-auto cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-dashed px-3 py-1.5 text-xs font-medium transition-colors"
+            : "group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-white px-6 py-16 sm:py-22 text-center transition-colors",
           isOver ? "border-primary bg-primary/5" : "border-border hover:border-primary/40 hover:bg-secondary/20",
         )}
       >
