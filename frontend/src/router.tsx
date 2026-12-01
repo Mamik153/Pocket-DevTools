@@ -152,6 +152,21 @@ const TimestampConverterPage = lazy(() =>
 const AudioConverterPage = lazy(() =>
   import("@/routes/AudioConverterPage").then((module) => ({ default: module.AudioConverterPage })),
 );
+const MediaTrimmerPage = lazy(() =>
+  import("@/routes/MediaTrimmerPage").then((module) => ({ default: module.MediaTrimmerPage })),
+);
+const BillSplitterPage = lazy(() =>
+  import("@/routes/BillSplitterPage").then((module) => ({ default: module.BillSplitterPage })),
+);
+const LoanCalculatorPage = lazy(() =>
+  import("@/routes/LoanCalculatorPage").then((module) => ({ default: module.LoanCalculatorPage })),
+);
+const QrBarcodePage = lazy(() =>
+  import("@/routes/QrBarcodePage").then((module) => ({ default: module.QrBarcodePage })),
+);
+const DocumentBuilderPage = lazy(() =>
+  import("@/routes/DocumentBuilderPage").then((module) => ({ default: module.DocumentBuilderPage })),
+);
 
 function RouteLoadingFallback() {
   return <RouteSkeleton />;
@@ -446,6 +461,36 @@ const audioConverterRoute = createRoute({
   component: withLazySuspense(AudioConverterPage),
 });
 
+const mediaTrimmerRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/media-trimmer",
+  component: withLazySuspense(MediaTrimmerPage),
+});
+
+const billSplitterRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/bill-splitter",
+  component: withLazySuspense(BillSplitterPage),
+});
+
+const loanCalculatorRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/loan-emi-calculator",
+  component: withLazySuspense(LoanCalculatorPage),
+});
+
+const qrBarcodeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/qr-barcode-generator",
+  component: withLazySuspense(QrBarcodePage),
+});
+
+const documentBuilderRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/document-builder",
+  component: withLazySuspense(DocumentBuilderPage),
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   markdownToPdfRoute,
@@ -491,7 +536,12 @@ const routeTree = rootRoute.addChildren([
   base64Route,
   regexTesterRoute,
   timestampConverterRoute,
-  audioConverterRoute
+  audioConverterRoute,
+  mediaTrimmerRoute,
+  billSplitterRoute,
+  loanCalculatorRoute,
+  qrBarcodeRoute,
+  documentBuilderRoute
 ]);
 
 export const router = createRouter({

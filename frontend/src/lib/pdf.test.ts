@@ -123,6 +123,7 @@ import {
   fillPdfForm,
   inspectPdf,
   inspectPdfFormFields,
+  mergePdfPages,
   mergePdfs,
   parseHexColor,
   parsePageRange,
@@ -184,6 +185,20 @@ describe("mergePdfs", () => {
     const calls: Array<[number, number]> = [];
     await mergePdfs([a, b], (done, total) => calls.push([done, total]));
     expect(calls).toEqual([[1, 2], [2, 2]]);
+  });
+});
+
+describe("mergePdfPages", () => {
+  it("assembles interleaved and reordered pages across multiple PDFs", async () => {
+    const first = await makePdf([[100, 100], [150, 150]]);
+    const second = await makePdf([[200, 200], [300, 300]]);
+    const merged = await mergePdfPages([
+      { bytes: second, pageIndex: 1 },
+      { bytes: first, pageIndex: 0 },
+      { bytes: second, pageIndex: 0 },
+      { bytes: first, pageIndex: 1 },
+    ]);
+    expect(await widthsOf(merged)).toEqual([300, 100, 200, 150]);
   });
 });
 

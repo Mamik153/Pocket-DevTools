@@ -1,4 +1,5 @@
 import { Label } from "@/components/ui/label";
+import { NumberInput } from "@/components/ui/number-input";
 import { Switch } from "@/components/ui/switch";
 import {
   ICO_SIZES,
@@ -151,22 +152,14 @@ export function ConvertOptions({ target, settings, hasSvg, sidebar = false, onCh
       {hasSvg && !isIcon && (
         <div className="space-y-1.5">
           <Label htmlFor="convert-svg-size">SVG render size (px)</Label>
-          <input
+          <NumberInput
             id="convert-svg-size"
-            type="number"
-            data-cuelume-type=""
-            data-cuelume-theme="bubble"
             min={16}
             max={MAX_SVG_RENDER_PX}
+            allowDecimal={false}
+            emptyValue={16}
             value={settings.svgRenderSize}
-            onChange={(event) =>
-              onChange({
-                svgRenderSize: Math.min(
-                  MAX_SVG_RENDER_PX,
-                  Math.max(16, Number(event.target.value) || 16),
-                ),
-              })
-            }
+            onValueChange={(val) => onChange({ svgRenderSize: val })}
             className="h-9 w-full rounded-md border border-border bg-transparent px-2 text-sm"
           />
           <p className="text-xs text-muted-foreground">Longest edge of the rasterised vector.</p>

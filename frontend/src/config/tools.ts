@@ -35,7 +35,12 @@ export type ToolId =
   | "docx-converter"
   | "docx-to-pdf"
   | "docx-to-markdown"
-  | "audio-converter";
+  | "audio-converter"
+  | "media-trimmer"
+  | "bill-splitter"
+  | "loan-emi-calculator"
+  | "qr-barcode-generator"
+  | "document-builder";
 
 export type ToolPath =
   | "/markdown-to-pdf"
@@ -74,7 +79,12 @@ export type ToolPath =
   | "/docx-converter"
   | "/docx-converter/to-pdf"
   | "/docx-converter/to-markdown"
-  | "/audio-converter";
+  | "/audio-converter"
+  | "/media-trimmer"
+  | "/bill-splitter"
+  | "/loan-emi-calculator"
+  | "/qr-barcode-generator"
+  | "/document-builder";
 
 export interface ToolDefinition {
   id: ToolId;
@@ -504,5 +514,55 @@ export const tools: ToolDefinition[] = [
     sitemapPriority: "0.8",
     metaDescription: "Convert audio between MP3, M4A, WAV, OGG, and FLAC in your browser. Your files stay on your device.",
     metaKeywords: ["audio converter", "mp3 converter", "m4a to mp3", "wav converter", "audio format"],
+  },
+  {
+    id: "media-trimmer",
+    name: "Audio & Video Trimmer",
+    description: "Cut audio or video clips, mute audio tracks, and adjust playback speed right in your browser.",
+    path: "/media-trimmer",
+    ctaLabel: "Open",
+    sitemapPriority: "0.9",
+    metaDescription: "Trim audio and video clips, mute sound, and change playback speed (0.25x-4x) locally in your browser. No uploads.",
+    metaKeywords: ["video trimmer", "audio trimmer", "change video speed", "mute video", "cut mp3", "cut mp4"],
+  },
+  {
+    id: "bill-splitter",
+    name: "Split-Bill & Tip Calculator",
+    description: "Divide group expenses, taxes, and tips cleanly—either equally or item by item.",
+    path: "/bill-splitter",
+    ctaLabel: "Open",
+    sitemapPriority: "0.85",
+    metaDescription: "Split restaurant bills, group expenses, tax, and tip evenly or by receipt item. Fast, mobile-friendly, and private.",
+    metaKeywords: ["bill splitter", "tip calculator", "split bill", "group expense calculator", "receipt split"],
+  },
+  {
+    id: "loan-emi-calculator",
+    name: "Loan, EMI & Compound Interest",
+    description: "Estimate monthly loan payments, prepayment savings, and compound investment growth over time.",
+    path: "/loan-emi-calculator",
+    ctaLabel: "Open",
+    sitemapPriority: "0.85",
+    metaDescription: "Calculate monthly loan EMI, amortization schedules, prepayment savings, and compound interest growth with charts.",
+    metaKeywords: ["emi calculator", "loan calculator", "compound interest calculator", "amortization schedule", "sip calculator"],
+  },
+  {
+    id: "qr-barcode-generator",
+    name: "QR & Barcode Generator",
+    description: "Create custom-colored QR codes for links, Wi-Fi cards, vCards, UPI, and retail barcodes.",
+    path: "/qr-barcode-generator",
+    ctaLabel: "Open",
+    sitemapPriority: "0.9",
+    metaDescription: "Generate custom QR codes (URL, Wi-Fi, vCard, UPI) and barcodes (Code 128, EAN-13, UPC-A, Code 39) in SVG & PNG.",
+    metaKeywords: ["qr code generator", "wifi qr code", "barcode generator", "ean13 generator", "code 128"],
+  },
+  {
+    id: "document-builder",
+    name: "Invoice, Receipt & Resume",
+    description: "Fill out clean invoice, receipt, and resume templates and export to print or vector PDF.",
+    path: "/document-builder",
+    ctaLabel: "Open",
+    sitemapPriority: "0.9",
+    metaDescription: "Build professional invoices, POS receipts, and ATS-friendly resumes in your browser and export to print or PDF.",
+    metaKeywords: ["invoice generator", "receipt maker", "resume builder", "pdf invoice", "print resume"],
   },
 ];

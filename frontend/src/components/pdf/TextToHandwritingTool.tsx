@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { play } from "cuelume";
 import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
   Download,
   Expand,
+  FilePenLine,
   FileText,
   Loader2,
   RefreshCw,
@@ -18,6 +20,8 @@ import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzon
 import { ImagePreviewDialog, type PreviewableImage } from "@/components/image/ImagePreviewDialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { isMobileViewport, MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
+import { MobileOptionList, type MobileOptionItem } from "@/components/ui/mobile-option-list";
 import { Textarea } from "@/components/ui/textarea";
 import {
   DEFAULT_HANDWRITING_OPTIONS,
@@ -72,10 +76,30 @@ const PAGE_SIZES: Array<{ id: PageSizeId; label: string }> = [
   { id: "legal", label: "Legal" },
 ];
 
+const MOBILE_HANDWRITING_OPTIONS: MobileOptionItem<InputMode>[] = [
+  {
+    id: "text",
+    title: "Type or paste",
+    description: "Enter notes, essays, or maths formulas and preview handwritten pages",
+    badge: "Instant",
+    icon: FilePenLine,
+    tone: "violet",
+  },
+  {
+    id: "pdf",
+    title: "PDF file",
+    description: "Upload a typed PDF or scanned notes and convert pages to handwriting",
+    badge: "PDF / OCR",
+    icon: FileText,
+    tone: "blue",
+  },
+];
+
 export function TextToHandwritingTool({
   onActiveChange,
 }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [inputMode, setInputMode] = useState<InputMode>("text");
+  const [mobileOpenMode, setMobileOpenMode] = useState<InputMode | null>(null);
   const [text, setText] = useState("");
   const [options, setOptions] = useState<HandwritingOptions>(DEFAULT_HANDWRITING_OPTIONS);
   const [moreOpen, setMoreOpen] = useState(true);
@@ -342,114 +366,34 @@ export function TextToHandwritingTool({
       : previewItems.findIndex((item) => item.id === String(previewPageNumber));
   const activePreview = activePreviewIdx >= 0 ? previewItems[activePreviewIdx] : null;
 
-  return (
-    <div className="space-y-4">
-      {/* Privacy banner + helper links hidden once actively editing/converting */}
-      {!showWorkspace && (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
-            <p className="flex items-start gap-2">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>
-                Everything runs in your browser. Your notes and PDFs are never uploaded.
-              </span>
-            </p>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-              {inputMode === "text" && (
-                <button data-cuelume-tap=""
-                  type="button"
-                  onClick={() => setInputMode("pdf")}
-                  className="underline underline-offset-4 hover:text-primary"
-                >
-                  Have a PDF? Convert the whole PDF to handwriting
-                </button>
-              )}
-              <button data-cuelume-tap=""
-                type="button"
-                onClick={() => setShowTip((prev) => !prev)}
-                className="underline underline-offset-4 hover:text-primary"
-              >
-                How to make a handwritten assignment
-              </button>
-            </div>
-          </div>
+  const selectInputMode = useCallback((nextMode: InputMode) => {
+    setInputMode(nextMode);
+    if (nextMode === "text") {
+      setOptions((prev) =>
+        prev.ink === "as-printed" ? { ...prev, ink: "blue" } : prev,
+      );
+    }
+  }, []);
 
-          {showTip && (
-            <div className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs sm:text-sm text-foreground space-y-1">
-              <p className="font-medium">Tips for realistic assignments & notes:</p>
-              <p className="text-muted-foreground">
-                1. Pick <strong>Ruled</strong> or <strong>Legal</strong> paper and set Ink to{" "}
-                <strong>Blue</strong> or <strong>Black</strong>. 2. Lower <strong>Neatness</strong>{" "}
-                slightly (65–80%) and click <strong>Vary the writing</strong> so repeated letters look
-                naturally handwritten. 3. Maths symbols like <code>∫ x² dx = x³/3 + c</code> work out
-                of the box!
-              </p>
-            </div>
-          )}
-        </>
-      )}
+  const openMobileMode = useCallback(
+    (nextMode: InputMode) => {
+      selectInputMode(nextMode);
+      setMobileOpenMode(nextMode);
+    },
+    [selectInputMode],
+  );
 
-      {/* Two-Option Tab Switcher: PDF file | Type or paste */}
-      <div className="mx-auto max-w-2xl">
-        <div
-          role="tablist"
-          aria-label="Input source"
-          className="grid grid-cols-2 rounded-2xl border border-border bg-card p-1 shadow-xs"
-        >
-          <button data-cuelume-tap=""
-            type="button"
-            role="tab"
-            aria-selected={inputMode === "pdf"}
-            onClick={() => setInputMode("pdf")}
-            className={`rounded-xl px-4 py-2 text-sm font-medium transition-all ${
-              inputMode === "pdf"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            PDF file
-          </button>
-          <button data-cuelume-tap=""
-            type="button"
-            role="tab"
-            aria-selected={inputMode === "text"}
-            onClick={() => {
-              setInputMode("text");
-              if (options.ink === "as-printed") {
-                setOptions((prev) => ({ ...prev, ink: "blue" }));
-              }
-            }}
-            className={`rounded-xl px-4 py-2 text-sm font-medium transition-all ${
-              inputMode === "text"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Type or paste
-          </button>
-        </div>
-      </div>
+  const closeMobileDrawer = useCallback(() => {
+    setMobileOpenMode(null);
+    play("navigate", { direction: "back", emphasis: "subtle" });
+  }, []);
 
-      {failure && (
-        <p role="alert" className="text-sm text-destructive text-center">
-          {failure}
-        </p>
-      )}
-
-      {ocrStatus && (
-        <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          {ocrStatus}
-        </p>
-      )}
-
-      {/* Keep one persistent container + Textarea tree so typing the first character
-          opens the preview without unmounting the Textarea or dropping focus. */}
-      <div
-        className={
-          showWorkspace ? "grid min-w-0 gap-6 lg:grid-cols-12 items-start" : "mx-auto max-w-2xl"
-        }
-      >
+  const renderWorkspace = () => (
+    <div
+      className={
+        showWorkspace ? "grid min-w-0 gap-6 lg:grid-cols-12 items-start" : "mx-auto max-w-2xl"
+      }
+    >
         {/* Left Column: Input + Live Page Previews */}
         <div className={showWorkspace ? "min-w-0 space-y-3 lg:col-span-7" : "min-w-0 space-y-3"}>
           {inputMode === "text" ? (
@@ -970,6 +914,171 @@ export function TextToHandwritingTool({
           </div>
         )}
       </div>
+  );
+
+  return (
+    <div className="space-y-4">
+      {/* Privacy banner + helper links hidden once actively editing/converting on desktop */}
+      {!showWorkspace && (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+            <p className="flex items-start gap-2">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <span>
+                Everything runs in your browser. Your notes and PDFs are never uploaded.
+              </span>
+            </p>
+            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+              {inputMode === "text" && (
+                <button
+                  data-cuelume-tap=""
+                  type="button"
+                  onClick={() => {
+                    if (isMobileViewport()) {
+                      openMobileMode("pdf");
+                    } else {
+                      selectInputMode("pdf");
+                    }
+                  }}
+                  className="underline underline-offset-4 hover:text-primary"
+                >
+                  Have a PDF? Convert the whole PDF to handwriting
+                </button>
+              )}
+              <button
+                data-cuelume-tap=""
+                type="button"
+                onClick={() => setShowTip((prev) => !prev)}
+                className="underline underline-offset-4 hover:text-primary"
+              >
+                How to make a handwritten assignment
+              </button>
+            </div>
+          </div>
+
+          {showTip && (
+            <div className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs sm:text-sm text-foreground space-y-1">
+              <p className="font-medium">Tips for realistic assignments & notes:</p>
+              <p className="text-muted-foreground">
+                1. Pick <strong>Ruled</strong> or <strong>Legal</strong> paper and set Ink to{" "}
+                <strong>Blue</strong> or <strong>Black</strong>. 2. Lower <strong>Neatness</strong>{" "}
+                slightly (65–80%) and click <strong>Vary the writing</strong> so repeated letters look
+                naturally handwritten. 3. Maths symbols like <code>∫ x² dx = x³/3 + c</code> work out
+                of the box!
+              </p>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Mobile: Options-first selection -> opens full-screen drawer */}
+      <MobileOptionList
+        heading="Choose Input Source"
+        options={MOBILE_HANDWRITING_OPTIONS}
+        onSelect={openMobileMode}
+      />
+
+      {/* Desktop: Two-Option Tab Switcher + Persistent Workspace */}
+      <div className="hidden md:block space-y-4">
+        <div className="mx-auto max-w-2xl">
+          <div
+            role="tablist"
+            aria-label="Input source"
+            className="grid grid-cols-2 rounded-2xl border border-border bg-card p-1 shadow-xs"
+          >
+            <button
+              data-cuelume-tap=""
+              type="button"
+              role="tab"
+              aria-selected={inputMode === "pdf"}
+              onClick={() => selectInputMode("pdf")}
+              className={`rounded-xl px-4 py-2 text-sm font-medium transition-all ${
+                inputMode === "pdf"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              PDF file
+            </button>
+            <button
+              data-cuelume-tap=""
+              type="button"
+              role="tab"
+              aria-selected={inputMode === "text"}
+              onClick={() => selectInputMode("text")}
+              className={`rounded-xl px-4 py-2 text-sm font-medium transition-all ${
+                inputMode === "text"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Type or paste
+            </button>
+          </div>
+        </div>
+
+        {failure && (
+          <p role="alert" className="text-sm text-destructive text-center">
+            {failure}
+          </p>
+        )}
+
+        {ocrStatus && (
+          <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            {ocrStatus}
+          </p>
+        )}
+
+        {/* Keep one persistent container + Textarea tree so typing the first character
+            opens the preview without unmounting the Textarea or dropping focus. */}
+        {renderWorkspace()}
+      </div>
+
+      {/* Mobile Full-Screen Converter Drawer */}
+      <MobileFullScreenDrawer
+        open={mobileOpenMode !== null}
+        onClose={closeMobileDrawer}
+        title={mobileOpenMode === "pdf" ? "PDF to Handwriting" : "Type or paste"}
+        backLabel="Input Source"
+        rightAction={
+          showWorkspace ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void onDownloadPdf()}
+              disabled={exporting || rendering || (!hasActiveText && !hasActivePdf)}
+              className="h-8 rounded-full px-3 text-xs"
+            >
+              {exporting ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              PDF
+            </Button>
+          ) : null
+        }
+      >
+        {mobileOpenMode !== null ? (
+          <div className="space-y-4">
+            {failure && (
+              <p role="alert" className="text-sm text-destructive text-center">
+                {failure}
+              </p>
+            )}
+
+            {ocrStatus && (
+              <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                {ocrStatus}
+              </p>
+            )}
+
+            {renderWorkspace()}
+          </div>
+        ) : null}
+      </MobileFullScreenDrawer>
 
       <ImagePreviewDialog
         item={activePreview}

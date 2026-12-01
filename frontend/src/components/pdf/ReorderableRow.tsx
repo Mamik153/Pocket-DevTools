@@ -1,5 +1,5 @@
 import { Reorder, useDragControls, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUp, Expand, GripVertical, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Expand, Eye, GripVertical, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface ReorderableRowProps<T> {
@@ -86,6 +86,18 @@ export function ReorderableRow<T>({
 
       {/* Reorder is pointer-only, so keyboard users get explicit controls. */}
       <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+        {onPreview && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 sm:h-10 sm:w-10 text-primary hover:text-primary"
+            aria-label={`Preview ${name}`}
+            title={`Preview ${name}`}
+            onClick={onPreview}
+          >
+            <Eye className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="icon"

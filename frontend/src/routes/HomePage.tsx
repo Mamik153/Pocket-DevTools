@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   BookOpen,
   Braces,
+  Calculator,
   ChevronRight,
   Clock3,
   Cpu,
@@ -41,7 +42,7 @@ import {
 } from "@/components/ui/select";
 import { HeroDeveloperIllustration, EmptyStateIllustration } from "@/components/ui/illustrations";
 import { resourceSections, type ResourceSection } from "@/config/resources";
-import { toolIcons } from "@/config/toolVisuals";
+import { SQUIRCLE_GRADIENTS, toolIcons } from "@/config/toolVisuals";
 import { tools } from "@/config/tools";
 import type { ToolId, ToolDefinition } from "@/config/tools";
 import { cn } from "@/lib/utils";
@@ -52,7 +53,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const SCROLL_THRESHOLD = 40;
 
-type CategoryFilter = "all" | "pdf" | "media" | "code" | "security" | "utils";
+type CategoryFilter = "all" | "pdf" | "media" | "finance" | "code" | "security" | "utils";
 
 interface ToolSectionConfig {
   id: Exclude<CategoryFilter, "all">;
@@ -75,17 +76,32 @@ const TOOL_SECTIONS: ToolSectionConfig[] = [
     pillIconBg: "bg-blue-500 text-white",
     browseGradient: "from-sky-400/25 via-blue-500/20 to-indigo-500/25 border-blue-400/30",
     matches: (tool) =>
-      tool.id.includes("pdf") || tool.id.includes("markdown") || tool.id.includes("docx"),
+      tool.id.includes("pdf") ||
+      tool.id.includes("markdown") ||
+      tool.id.includes("docx") ||
+      tool.id === "document-builder",
   },
   {
     id: "media",
-    title: "Image & Audio",
+    title: "Audio, Video & Image",
     shortLabel: "Media",
     icon: ImageIcon,
     tone: "orange",
     pillIconBg: "bg-orange-500 text-white",
     browseGradient: "from-amber-400/25 via-orange-400/20 to-rose-400/25 border-orange-400/30",
-    matches: (tool) => tool.id.includes("image") || tool.id.includes("audio"),
+    matches: (tool) =>
+      tool.id.includes("image") || tool.id.includes("audio") || tool.id === "media-trimmer",
+  },
+  {
+    id: "finance",
+    title: "Finance & Calc",
+    shortLabel: "Finance",
+    icon: Calculator,
+    tone: "emerald",
+    pillIconBg: "bg-teal-500 text-white",
+    browseGradient: "from-emerald-400/25 via-teal-400/20 to-sky-400/25 border-teal-400/30",
+    matches: (tool) =>
+      tool.id === "bill-splitter" || tool.id === "loan-emi-calculator",
   },
   {
     id: "code",
@@ -111,7 +127,7 @@ const TOOL_SECTIONS: ToolSectionConfig[] = [
   },
   {
     id: "utils",
-    title: "Web & Time",
+    title: "Web, QR & Time",
     shortLabel: "Utilities",
     icon: Wrench,
     tone: "sky",
@@ -121,7 +137,8 @@ const TOOL_SECTIONS: ToolSectionConfig[] = [
       tool.id.includes("url") ||
       tool.id.includes("base64") ||
       tool.id.includes("timestamp") ||
-      tool.id.includes("downloader"),
+      tool.id.includes("downloader") ||
+      tool.id === "qr-barcode-generator",
   },
 ];
 
@@ -208,6 +225,67 @@ const resourceIcons: Record<ResourceSection["title"], LucideIcon> = {
   "Online Compilers": SquareTerminal,
   "Reading Material": BookOpen,
 };
+
+const resourceTones: Record<ResourceSection["title"], ToolAccentTone> = {
+  "UI Components": "blue",
+  "AI Frameworks": "violet",
+  "Online Compilers": "orange",
+  "Reading Material": "emerald",
+};
+
+function ResourceIconBox({
+  name,
+  href,
+  tone,
+}: {
+  name: string;
+  href: string;
+  tone: ToolAccentTone;
+}) {
+  const [failed, setFailed] = useState(false);
+  const host = useMemo(() => {
+    try {
+      return new URL(href).hostname.replace(/^www\./, "");
+    } catch {
+      return "";
+    }
+  }, [href]);
+
+  const faviconUrl = host
+    ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`
+    : "";
+
+  if (!faviconUrl || failed) {
+    return (
+      <span
+        className={cn(
+          "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-[11px] font-bold shadow-2xs",
+          SQUIRCLE_GRADIENTS[tone],
+        )}
+      >
+        {name.slice(0, 2).toUpperCase()}
+      </span>
+    );
+  }
+
+  return (
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/70 bg-white overflow-hidden shadow-2xs">
+      <img
+        src={faviconUrl}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        width={28}
+        height={28}
+        onError={() => setFailed(true)}
+        onLoad={(e) => {
+          if (e.currentTarget.naturalWidth <= 1) setFailed(true);
+        }}
+        className="h-full w-full rounded-xs object-contain"
+      />
+    </span>
+  );
+}
 
 export function HomePage() {
   const prefersReducedMotion = useReducedMotion();
@@ -323,7 +401,8 @@ export function HomePage() {
       const matchesSearch =
         query === "" ||
         tool.name.toLowerCase().includes(query) ||
-        tool.description.toLowerCase().includes(query);
+        tool.description.toLowerCase().includes(query) ||
+        Boolean(tool.metaKeywords?.some((kw) => kw.toLowerCase().includes(query)));
 
       if (!matchesSearch) return false;
       if (activeCategory === "all") return true;
@@ -338,7 +417,8 @@ export function HomePage() {
     return homeTools.filter(
       (tool) =>
         tool.name.toLowerCase().includes(query) ||
-        tool.description.toLowerCase().includes(query),
+        tool.description.toLowerCase().includes(query) ||
+        Boolean(tool.metaKeywords?.some((kw) => kw.toLowerCase().includes(query))),
     );
   }, [homeTools, searchQuery]);
 
@@ -775,13 +855,80 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory hide-scrollbar px-4 scroll-px-4 pb-2 scroll-fade-x scroll-fade-x-mobile-only md:px-0 md:pb-0 md:grid md:gap-5 md:grid-cols-2 md:overflow-visible stagger-list">
+          {/* Mobile: Scrollable 2-row grid per resource category */}
+          <div className="space-y-5 md:hidden">
+            {resourceSections.map((resource) => {
+              const Icon = resourceIcons[resource.title];
+              const tone = resourceTones[resource.title];
+              return (
+                <div key={resource.title} className="space-y-2.5">
+                  <div className="flex items-center justify-between px-4">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={cn(
+                          "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br shadow-2xs",
+                          SQUIRCLE_GRADIENTS[tone],
+                        )}
+                      >
+                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-[15px] font-bold tracking-tight text-foreground">
+                          {resource.title}
+                        </h3>
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-secondary/80 px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+                      {resource.links.length}
+                    </span>
+                  </div>
+
+                  <ul className="grid grid-flow-col grid-rows-2 auto-cols-[minmax(164px,46vw)] gap-2.5 overflow-x-auto snap-x snap-mandatory hide-scrollbar px-4 scroll-px-4 pb-1 scroll-fade-x">
+                    {resource.links.map((link) => {
+                      const host = new URL(link.href).hostname.replace(/^www\./, "");
+                      return (
+                        <li key={link.href} className="snap-start min-w-0">
+                          <a
+                            href={link.href}
+                            target="_blank"
+                            rel="noreferrer"
+                            data-cuelume-tap=""
+                            className="group flex h-full min-h-[82px] flex-col justify-between rounded-2xl border border-border/75 bg-card/90 p-3 shadow-xs transition-all active:scale-[0.97] hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <ResourceIconBox name={link.name} href={link.href} tone={tone} />
+                              <ArrowUpRight
+                                className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-primary"
+                                aria-hidden="true"
+                              />
+                            </div>
+                            <div className="min-w-0 pt-2">
+                              <span className="block truncate text-xs font-semibold text-foreground group-hover:text-primary">
+                                {link.name}
+                              </span>
+                              <span className="block truncate text-[10px] text-muted-foreground">
+                                {host}
+                              </span>
+                            </div>
+                            <span className="sr-only">(opens in a new tab)</span>
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop: 2x2 Card Grid */}
+          <div className="hidden md:grid md:gap-5 md:grid-cols-2 stagger-list">
             {resourceSections.map((resource) => {
               const Icon = resourceIcons[resource.title];
               return (
                 <Card
                   key={resource.title}
-                  className="w-[82vw] max-w-[316px] shrink-0 snap-start md:w-auto md:max-w-none h-full rounded-2xl border-border bg-card shadow-none backdrop-blur-none transition-colors hover:shadow-none"
+                  className="h-full rounded-2xl border-border bg-card shadow-none backdrop-blur-none transition-colors hover:shadow-none"
                 >
                   <CardHeader className="p-4 pb-3 md:p-5 md:pb-4">
                     <div className="flex items-center gap-3">
@@ -805,9 +952,16 @@ export function HomePage() {
                             rel="noreferrer"
                             className="group flex min-h-12 md:min-h-16 items-center justify-between gap-3 rounded-xl px-2.5 py-2 md:px-3 md:py-2.5 text-foreground transition-colors hover:bg-secondary/50 focus-visible:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                           >
-                            <span className="min-w-0">
-                              <span className="block break-words text-xs md:text-sm font-medium group-hover:text-primary group-focus-visible:text-primary">{link.name}</span>
-                              <span className="mt-0.5 block truncate text-[11px] md:text-xs text-muted-foreground">{new URL(link.href).hostname.replace(/^www\./, "")}</span>
+                            <span className="flex min-w-0 items-center gap-2.5">
+                              <ResourceIconBox
+                                name={link.name}
+                                href={link.href}
+                                tone={resourceTones[resource.title]}
+                              />
+                              <span className="min-w-0">
+                                <span className="block break-words text-xs md:text-sm font-medium group-hover:text-primary group-focus-visible:text-primary">{link.name}</span>
+                                <span className="mt-0.5 block truncate text-[11px] md:text-xs text-muted-foreground">{new URL(link.href).hostname.replace(/^www\./, "")}</span>
+                              </span>
                             </span>
                             <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary group-focus-visible:text-primary" aria-hidden="true" />
                             <span className="sr-only">(opens in a new tab)</span>
