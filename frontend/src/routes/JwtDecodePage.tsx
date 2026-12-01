@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
-import { KeyRound } from "lucide-react";
+import { ChevronRight, KeyRound } from "lucide-react";
 import { CipherOutputBox } from "@/components/common/CipherOutput";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { isMobileViewport, MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
 import { Textarea } from "@/components/ui/textarea";
 
 const SAMPLE_JWT =
@@ -59,17 +60,22 @@ export function JwtDecodePage() {
   const [payload, setPayload] = useState<Record<string, unknown> | null>(initialDecoded.payload);
   const [error, setError] = useState<string | null>(initialDecoded.error);
   const [revealKey, setRevealKey] = useState(0);
+  const [isResultDrawerOpen, setIsResultDrawerOpen] = useState(false);
+  const [mobileTab, setMobileTab] = useState<"payload" | "header">("payload");
 
-  const decodeValue = (rawToken: string) => {
+  const decodeValue = (rawToken: string, openDrawerOnMobile = false) => {
     const parsed = parseJwtParts(rawToken);
     setHeader(parsed.header);
     setPayload(parsed.payload);
     setError(parsed.error);
     setRevealKey((k) => k + 1);
+    if (openDrawerOnMobile && !parsed.error && isMobileViewport()) {
+      setIsResultDrawerOpen(true);
+    }
   };
 
   const onDecode = () => {
-    decodeValue(token);
+    decodeValue(token, true);
   };
 
   const claimNotes = useMemo(() => {
@@ -125,7 +131,29 @@ export function JwtDecodePage() {
           </CardContent>
         </Card>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        {/* Mobile: Quick card trigger to inspect Header & Payload in full-screen drawer */}
+        <button
+          type="button"
+          data-cuelume-tap=""
+          onClick={() => setIsResultDrawerOpen(true)}
+          className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+              Decoded Claims
+            </p>
+            <p className="mt-0.5 truncate text-sm font-medium text-foreground">
+              {payload
+                ? `${Object.keys(payload).length} payload claims · Inspect header & payload`
+                : "Tap Decode to inspect token claims"}
+            </p>
+          </div>
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary/80 text-foreground">
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </button>
+
+        <div className="hidden md:grid gap-4 lg:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle>Header</CardTitle>
@@ -164,6 +192,67 @@ export function JwtDecodePage() {
           </Card>
         </div>
       </section>
+
+      <MobileFullScreenDrawer
+        open={isResultDrawerOpen}
+        onClose={() => setIsResultDrawerOpen(false)}
+        title="Token Inspector"
+        backLabel="Token"
+      >
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-1.5 rounded-full border border-border/60 bg-secondary/60 p-1">
+            <button
+              type="button"
+              onClick={() => setMobileTab("payload")}
+              className={`rounded-full py-1.5 text-xs font-semibold transition-colors ${
+                mobileTab === "payload"
+                  ? "bg-card text-foreground shadow-xs"
+                  : "text-muted-foreground"
+              }`}
+            >
+              Payload
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileTab("header")}
+              className={`rounded-full py-1.5 text-xs font-semibold transition-colors ${
+                mobileTab === "header"
+                  ? "bg-card text-foreground shadow-xs"
+                  : "text-muted-foreground"
+              }`}
+            >
+              Header
+            </button>
+          </div>
+
+          {mobileTab === "payload" ? (
+            <div className="space-y-3">
+              <CipherOutputBox
+                value={payload ? JSON.stringify(payload, null, 2) : ""}
+                triggerKey={revealKey}
+                ariaLabel="JWT payload drawer"
+                placeholder="Click Decode to inspect payload claims…"
+                className="min-h-[260px]"
+              />
+              {claimNotes.length > 0 ? (
+                <div className="rounded-xl border border-border/70 bg-secondary/30 p-3 text-xs text-muted-foreground space-y-1">
+                  {claimNotes.map((note) => (
+                    <p key={note} className="font-mono">{note}</p>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <CipherOutputBox
+              value={header ? JSON.stringify(header, null, 2) : ""}
+              triggerKey={revealKey}
+              ariaLabel="JWT header drawer"
+              placeholder="Click Decode to inspect header JSON…"
+              className="min-h-[260px]"
+            />
+          )}
+        </div>
+      </MobileFullScreenDrawer>
     </ToolPageLayout>
   );
 }

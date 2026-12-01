@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import {
   downloadBytes,
@@ -445,10 +446,21 @@ export function RedactPanel({ onActiveChange }: { onActiveChange?: (active: bool
       )}
 
       {loadingPages && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Rendering PDF pages…
-        </p>
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label="Rendering PDF pages"
+          className="grid gap-6 lg:grid-cols-12 items-start"
+        >
+          <span className="sr-only">Rendering PDF pages</span>
+          <Skeleton className="h-[440px] w-full rounded-2xl lg:col-span-7" />
+          <div className="space-y-3 rounded-2xl border border-border bg-card p-4 lg:col-span-5">
+            <Skeleton className="h-5 w-40 rounded-lg" />
+            <Skeleton className="h-12 w-full rounded-xl" />
+            <Skeleton className="h-12 w-full rounded-xl" />
+            <Skeleton className="h-12 w-full rounded-xl" />
+          </div>
+        </div>
       )}
 
       {failure && (

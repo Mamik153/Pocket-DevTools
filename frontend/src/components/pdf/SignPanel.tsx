@@ -16,6 +16,7 @@ import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzon
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ensureHandwritingFontsLoaded,
   HANDWRITING_STYLES,
@@ -569,10 +570,20 @@ export function SignPanel({ onActiveChange }: { onActiveChange?: (active: boolea
       </div>
 
       {loading && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Rendering PDF pages…
-        </p>
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label="Rendering PDF pages"
+          className="grid gap-6 lg:grid-cols-12 items-start"
+        >
+          <span className="sr-only">Rendering PDF pages</span>
+          <Skeleton className="h-[440px] w-full rounded-2xl lg:col-span-7" />
+          <div className="space-y-3 rounded-2xl border border-border bg-card p-4 lg:col-span-5">
+            <Skeleton className="h-5 w-36 rounded-lg" />
+            <Skeleton className="h-36 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+          </div>
+        </div>
       )}
 
       {failure && (

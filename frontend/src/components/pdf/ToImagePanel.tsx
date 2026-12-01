@@ -5,6 +5,7 @@ import { FileSizePreview } from "@/components/common/FileSizePreview";
 import { ImagePreviewDialog, type PreviewableImage } from "@/components/image/ImagePreviewDialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -345,13 +346,45 @@ export function ToImagePanel({ onActiveChange }: { onActiveChange?: (active: boo
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         <div className="lg:col-span-8">
           {pages.length === 0 && progress ? (
-            <div className="flex min-h-56 flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />
-              <p className="tabular-nums">
+            <div
+              role="status"
+              aria-busy="true"
+              aria-label={
+                progress.total === 0
+                  ? "Opening PDF pages"
+                  : `Rendering page ${progress.done} of ${progress.total}`
+              }
+              className="space-y-3"
+            >
+              <span className="sr-only">
                 {progress.total === 0
-                  ? "Opening PDF pages…"
+                  ? "Opening PDF pages"
                   : `Rendering page ${progress.done} of ${progress.total}`}
-              </p>
+              </span>
+              {progress.total > 0 && (
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                  <div
+                    className="h-full bg-primary transition-all duration-300"
+                    style={{
+                      width: `${Math.round((progress.done / progress.total) * 100)}%`,
+                    }}
+                  />
+                </div>
+              )}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {Array.from({ length: Math.min(Math.max(progress.total, 3), 6) }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="overflow-hidden rounded-xl border border-border bg-card p-2 space-y-2"
+                  >
+                    <Skeleton className="aspect-[3/4] w-full rounded-lg" />
+                    <div className="flex items-center justify-between gap-2 px-1">
+                      <Skeleton className="h-3.5 w-14 rounded-md" />
+                      <Skeleton className="h-7 w-7 rounded-lg" />
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           ) : (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">

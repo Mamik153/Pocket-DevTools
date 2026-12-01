@@ -3,6 +3,7 @@ import { Check, Copy, Download, Loader2, X } from "lucide-react";
 import { MarkdownPreview } from "@/components/MarkdownPreview";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { docxToMarkdown, type MarkdownResult } from "@/lib/docx";
 import { downloadBlob, formatBytes, zipFiles } from "@/lib/pdf";
 
@@ -147,10 +148,20 @@ export function DocxToMarkdownPanel({ onActiveChange }: { onActiveChange?: (acti
       )}
 
       {isConverting && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Converting…
-        </p>
+        <div
+          role="status"
+          aria-busy="true"
+          aria-live="polite"
+          aria-label="Converting document"
+          className="space-y-3 rounded-2xl border border-border bg-card p-5"
+        >
+          <span className="sr-only">Converting document</span>
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton className="h-8 w-40 rounded-lg" />
+            <Skeleton className="h-8 w-28 rounded-lg" />
+          </div>
+          <Skeleton className="h-56 w-full rounded-xl" />
+        </div>
       )}
 
       {result && (

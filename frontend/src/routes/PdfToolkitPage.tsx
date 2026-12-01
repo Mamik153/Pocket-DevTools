@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, type ComponentType } from "react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { PdfToolGuide } from "@/components/pdf/PdfToolGuide";
 import { PdfToolkit } from "@/components/pdf/PdfToolkit";
+import { PanelSkeleton } from "@/components/ui/skeleton";
 import type { PdfToolSlug } from "@/config/pdfToolGuides";
 
 export function PdfToolkitPage() {
@@ -41,9 +42,7 @@ function PdfSubRoutePage({ slug, title, description, Panel }: PdfSubRouteProps) 
       className="max-w-7xl mx-auto w-full"
     >
       <div className="space-y-10">
-        <Suspense
-          fallback={<p className="py-4 text-sm text-muted-foreground">Loading tool…</p>}
-        >
+        <Suspense fallback={<PanelSkeleton className="py-2" />}>
           <Panel onActiveChange={setIsActive} />
         </Suspense>
         {!isActive && <PdfToolGuide slug={slug} />}

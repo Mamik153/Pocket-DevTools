@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Copy, ScanSearch } from "lucide-react";
+import { ChevronRight, Copy, ScanSearch } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { isMobileViewport, MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
 import {
   Select,
   SelectContent,
@@ -197,6 +198,7 @@ export function PromptImproverPage() {
   const [examples, setExamples] = useState(SAMPLE_EXAMPLES);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isOutputDrawerOpen, setIsOutputDrawerOpen] = useState(false);
 
   const [output, setOutput] = useState(
     buildImprovedPrompt({
@@ -233,6 +235,7 @@ export function PromptImproverPage() {
       }),
     );
     setError(null);
+    if (isMobileViewport()) setIsOutputDrawerOpen(true);
   };
 
   const onCopyPrompt = async () => {
@@ -467,8 +470,28 @@ export function PromptImproverPage() {
           </CardContent>
         </Card>
 
-        {/* ── Right: Sticky Improved output ───────────────────────── */}
-        <Card className="lg:sticky lg:top-4">
+        {/* Mobile: Quick card trigger to open Improved Prompt in full-screen drawer */}
+        <button
+          type="button"
+          data-cuelume-tap=""
+          onClick={() => setIsOutputDrawerOpen(true)}
+          className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+              Improved Prompt
+            </p>
+            <p className="mt-0.5 truncate font-mono text-sm text-foreground">
+              {output ? output.slice(0, 72) : "Tap Improve Prompt to generate"}
+            </p>
+          </div>
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary/80 text-foreground">
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </button>
+
+        {/* ── Right: Sticky Improved output (desktop) ─────────────────────── */}
+        <Card className="hidden md:block lg:sticky lg:top-4">
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle>Improved Prompt</CardTitle>
@@ -511,6 +534,34 @@ export function PromptImproverPage() {
           </CardContent>
         </Card>
       </section>
+
+      <MobileFullScreenDrawer
+        open={isOutputDrawerOpen}
+        onClose={() => setIsOutputDrawerOpen(false)}
+        title="Improved Prompt"
+        backLabel="Draft"
+        rightAction={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void onCopyPrompt()}
+            disabled={!output}
+            className="h-8 rounded-full px-3 text-xs"
+          >
+            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            {copied ? "Copied" : "Copy"}
+          </Button>
+        }
+      >
+        <div className="space-y-3">
+          <Textarea
+            value={output}
+            readOnly
+            className="min-h-[64dvh] font-mono text-base"
+            aria-label="Improved prompt drawer output"
+          />
+        </div>
+      </MobileFullScreenDrawer>
     </ToolPageLayout>
   );
 }

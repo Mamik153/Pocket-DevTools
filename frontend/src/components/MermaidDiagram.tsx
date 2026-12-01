@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Maximize2, Minimize2, ZoomIn, ZoomOut } from "lucide-react";
 import mermaid from "mermaid";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 let mermaidInitialized = false;
 let mermaidInstanceCounter = 0;
@@ -106,9 +107,21 @@ export function MermaidDiagram({ source, id: idProp }: MermaidDiagramProps) {
       className="mermaid-diagram-container relative my-4 max-w-full overflow-auto rounded-3xl border border-border bg-muted/30 p-4 h-[500px]"
     >
       {isLoading && (
-        <div className="flex items-center gap-2 text-muted-foreground text-sm">
-          <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
-          Rendering…
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label="Rendering diagram"
+          className="flex h-full min-h-[280px] flex-col items-center justify-center gap-4 p-6"
+        >
+          <span className="sr-only">Rendering diagram</span>
+          <Skeleton className="h-10 w-40 rounded-xl" />
+          <Skeleton className="h-6 w-0.5 rounded-full" />
+          <div className="flex items-center gap-6">
+            <Skeleton className="h-12 w-32 rounded-xl" />
+            <Skeleton className="h-12 w-32 rounded-xl" />
+          </div>
+          <Skeleton className="h-6 w-0.5 rounded-full" />
+          <Skeleton className="h-10 w-44 rounded-xl" />
         </div>
       )}
       {!isLoading && diagramSize && (

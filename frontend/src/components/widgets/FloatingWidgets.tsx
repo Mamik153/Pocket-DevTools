@@ -9,6 +9,8 @@ import {
 import { AnimatePresence, motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { MobileBottomDrawer } from "@/components/ui/mobile-drawer";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -116,6 +118,7 @@ export function FloatingWidgets() {
   const [error, setError] = useState<string | null>(null);
   const [isCurrencyMinimized, setIsCurrencyMinimized] = useState(true);
   const [isClockMinimized, setIsClockMinimized] = useState(true);
+  const [mobilePanel, setMobilePanel] = useState<"currency" | "clock" | null>(null);
   const [selectedCurrencyCode, setSelectedCurrencyCode] =
     useState<TargetCurrencyCode>("USD");
   const [currencyAmounts, setCurrencyAmounts] = useState<BilateralAmounts>(() =>
@@ -339,315 +342,417 @@ export function FloatingWidgets() {
     return formatTimeInZone(now, "Asia/Kolkata");
   }, [now]);
 
-  return (
-    <motion.aside
-      layout
-      data-cuelume-theme="bubble"
-      className="pointer-events-none fixed right-6 top-6 z-30 flex w-[min(22rem,calc(100vw-2rem))] flex-col items-end gap-3"
+  const renderCurrencyContent = (idSuffix = "") => (
+    <div className="space-y-3">
+      {isLoading && !snapshot ? (
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label="Fetching exchange rates"
+          className="space-y-2.5 rounded-2xl border border-blue-700/15 bg-background/70 p-3"
+        >
+          <span className="sr-only">Fetching exchange rates</span>
+          <Skeleton className="h-3 w-16 rounded-md" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-1">
+            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-3.5 w-3.5 rounded-full" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+          </div>
+          <Skeleton className="h-3 w-40 rounded-md" />
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-blue-700/15 bg-background/70 p-3">
+          <div className="space-y-1">
+            <label
+              htmlFor={`currency-select${idSuffix}`}
+              className="text-[11px] font-medium text-muted-foreground"
+            >
+              Currency
+            </label>
+            <Select
+              value={selectedCurrency.code}
+              onValueChange={(value) =>
+                setSelectedCurrencyCode(value as TargetCurrencyCode)
+              }
+            >
+              <SelectTrigger
+                id={`currency-select${idSuffix}`}
+                className="h-10 w-full rounded-xl bg-background/80 px-3"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {TARGET_CURRENCIES.map((currency) => (
+                  <SelectItem key={currency.code} value={currency.code}>
+                    {currency.label} ({currency.code})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+            <div className="space-y-1">
+              <label
+                htmlFor={`${selectedCurrency.code.toLowerCase()}-input${idSuffix}`}
+                className="text-[11px] font-medium text-muted-foreground"
+              >
+                {selectedCurrency.code}
+              </label>
+              <Input
+                id={`${selectedCurrency.code.toLowerCase()}-input${idSuffix}`}
+                inputMode="decimal"
+                value={selectedEntry.foreignAmount}
+                onChange={(event) =>
+                  handleForeignAmountChange(
+                    selectedCurrency.code,
+                    event.target.value,
+                  )
+                }
+                placeholder="1"
+                className="h-10 rounded-xl bg-background/80 font-mono text-base md:text-sm"
+                disabled={selectedInrEquivalent === null}
+              />
+            </div>
+            <div className="flex h-10 items-center justify-center">
+              <ArrowRightLeft
+                className="h-3.5 w-3.5 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </div>
+            <div className="space-y-1">
+              <label
+                htmlFor={`${selectedCurrency.code.toLowerCase()}-inr-input${idSuffix}`}
+                className="text-[11px] font-medium text-muted-foreground"
+              >
+                INR
+              </label>
+              <Input
+                id={`${selectedCurrency.code.toLowerCase()}-inr-input${idSuffix}`}
+                inputMode="decimal"
+                value={snapshot ? selectedEntry.inrAmount : ""}
+                onChange={(event) =>
+                  handleInrAmountChange(
+                    selectedCurrency.code,
+                    event.target.value,
+                  )
+                }
+                placeholder="0"
+                className="h-10 rounded-xl bg-background/80 font-mono text-base md:text-sm"
+                disabled={selectedInrEquivalent === null}
+              />
+            </div>
+          </div>
+
+          <p className="mt-2.5 text-xs text-muted-foreground">
+            Latest Rate: 1 {selectedCurrency.code} ={" "}
+            {selectedInrEquivalent !== null
+              ? formatCurrencyRate(selectedInrEquivalent)
+              : "--"}{" "}
+            INR
+          </p>
+        </div>
+      )}
+
+      {!isLoading && error ? (
+        <div className="flex items-center justify-between gap-2 text-sm text-destructive">
+          <p>{error}</p>
+          <button
+            data-cuelume-tap=""
+            type="button"
+            className="shrink-0 rounded-lg border border-border/70 px-2.5 py-1 text-xs font-medium text-foreground hover:bg-secondary/60 disabled:opacity-70"
+            onClick={() => void fetchRates(false)}
+            disabled={isRefreshing}
+          >
+            Retry
+          </button>
+        </div>
+      ) : null}
+
+      <div className="flex items-center justify-between pt-0.5">
+        {isLoading && !snapshot ? (
+          <Skeleton className="h-3 w-28 rounded-md" />
+        ) : (
+          <p className="text-[11px] text-muted-foreground">
+            Updated: {updatedAtLabel}
+          </p>
+        )}
+        <motion.button
+          whileTap={{ scale: 0.95 }}
+          type="button"
+          className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/70 px-3 py-1.5 text-xs font-medium hover:bg-secondary/60 disabled:cursor-not-allowed disabled:opacity-70"
+          onClick={() => void fetchRates(false)}
+          disabled={isRefreshing || isLoading}
+        >
+          <RefreshCw
+            className={cn(
+              "h-3 w-3",
+              isRefreshing ? "animate-spin" : "",
+            )}
+          />
+          Refresh
+        </motion.button>
+      </div>
+
+      <a
+        href="https://www.exchangerate-api.com"
+        target="_blank"
+        rel="noreferrer"
+        className="block text-right text-[10px] text-muted-foreground underline-offset-2 hover:underline"
+      >
+        Rates by ExchangeRate-API
+      </a>
+    </div>
+  );
+
+  const renderClockContent = () => (
+    <RelativeTime
+      time={now}
+      className="space-y-2"
+      dateFormatOptions={{ month: "short", day: "2-digit" }}
+      timeFormatOptions={{
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      }}
     >
-      <AnimatePresence initial={false} mode="wait">
-        {isCurrencyMinimized ? (
-          <motion.div
-            key="currency-pill"
-            layout
-            initial={{ opacity: 0, scale: 0.92, y: -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: -8 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="pointer-events-auto inline-flex max-w-full items-center gap-3 rounded-full border border-blue-600/25 bg-gradient-to-r from-card via-card to-blue-100/60 px-3 py-2 shadow-lg shadow-blue-900/10 backdrop-blur-sm"
-          >
-            <p className="truncate text-xs">
-              <span className="font-semibold">FX:</span>{" "}
-              <span className="font-mono">
-                {error
-                  ? "Rates unavailable"
-                  : `${selectedEntry.foreignAmount || "0"} ${selectedCurrency.code} = ${selectedEntry.inrAmount || "--"} INR`}
-              </span>
+      {TIME_ZONES.map((zone) => (
+        <RelativeTimeZone
+          key={zone.timeZone}
+          zone={zone.timeZone}
+          className="rounded-xl border border-border/60 bg-background/70 px-3 py-2"
+        >
+          <div className="flex items-center gap-2">
+            <p className="text-sm font-medium">{zone.label}</p>
+            <RelativeTimeZoneLabel className="h-5 rounded-sm border border-violet-600/20 bg-violet-100/70 px-1.5 text-[10px] text-violet-900">
+              {zone.code}
+            </RelativeTimeZoneLabel>
+          </div>
+          <div className="text-right">
+            <RelativeTimeZoneDisplay className="pl-0 font-mono text-sm text-foreground" />
+            <RelativeTimeZoneDate className="text-[11px] text-muted-foreground" />
+          </div>
+        </RelativeTimeZone>
+      ))}
+    </RelativeTime>
+  );
+
+  const renderCurrencyCard = (onClose: () => void) => (
+    <Card className="pointer-events-auto w-full border-blue-700/20 bg-gradient-to-br from-card via-card to-blue-100/50 shadow-lg shadow-blue-900/10">
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <CardTitle className="text-base">INR Conversion</CardTitle>
+            <p className="text-xs text-muted-foreground">
+              Latest available rates as INR equivalent
             </p>
-            <motion.button
-              whileTap={{ scale: 0.92 }}
-              type="button"
-              data-cuelume-toggle=""
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-border/70 bg-background/70 hover:bg-secondary/60"
-              onClick={() => setIsCurrencyMinimized(false)}
-              aria-label="Expand currency widget"
-            >
-              <ChevronDown className="h-3.5 w-3.5" />
-            </motion.button>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="currency-card"
-            layout
-            initial={{ opacity: 0, scale: 0.96, y: -10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -10 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="w-full"
+          </div>
+          <motion.button
+            whileTap={{ scale: 0.92 }}
+            type="button"
+            data-cuelume-toggle=""
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border/70 bg-background/60 hover:bg-secondary/60"
+            onClick={onClose}
+            aria-label="Minimize currency widget"
           >
-            <Card className="pointer-events-auto w-full border-blue-700/20 bg-gradient-to-br from-card via-card to-blue-100/50 shadow-lg shadow-blue-900/10">
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <CardTitle className="text-base">INR Conversion</CardTitle>
-                    <p className="text-xs text-muted-foreground">
-                      Latest available rates as INR equivalent
-                    </p>
-                  </div>
-                  <motion.button
-                    whileTap={{ scale: 0.92 }}
-                    type="button"
-                    data-cuelume-toggle=""
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border/70 bg-background/60 hover:bg-secondary/60"
-                    onClick={() => setIsCurrencyMinimized(true)}
-                    aria-label="Minimize currency widget"
-                  >
-                    <ChevronUp className="h-3.5 w-3.5" />
-                  </motion.button>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <div className="rounded-lg border border-blue-700/20 bg-background/60 p-2.5">
-                  <div className="space-y-1">
-                    <label
-                      htmlFor="currency-select"
-                      className="text-[11px] font-medium text-muted-foreground"
-                    >
-                      Currency
-                    </label>
-                    <Select
-                      value={selectedCurrency.code}
-                      onValueChange={(value) =>
-                        setSelectedCurrencyCode(value as TargetCurrencyCode)
-                      }
-                    >
-                      <SelectTrigger
-                        id="currency-select"
-                        className="h-9 w-full bg-background/70 px-2"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {TARGET_CURRENCIES.map((currency) => (
-                          <SelectItem key={currency.code} value={currency.code}>
-                            {currency.label} ({currency.code})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+            <ChevronUp className="h-3.5 w-3.5" />
+          </motion.button>
+        </div>
+      </CardHeader>
+      <CardContent>{renderCurrencyContent()}</CardContent>
+    </Card>
+  );
 
-                  <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-end gap-2">
-                    <div className="space-y-1">
-                      <label
-                        htmlFor={`${selectedCurrency.code.toLowerCase()}-input`}
-                        className="text-[11px] font-medium text-muted-foreground"
-                      >
-                        {selectedCurrency.code}
-                      </label>
-                      <Input
-                        id={`${selectedCurrency.code.toLowerCase()}-input`}
-                        inputMode="decimal"
-                        value={selectedEntry.foreignAmount}
-                        onChange={(event) =>
-                          handleForeignAmountChange(
-                            selectedCurrency.code,
-                            event.target.value,
-                          )
-                        }
-                        placeholder="1"
-                        className="h-9 bg-background/70 font-mono"
-                        disabled={selectedInrEquivalent === null}
-                      />
-                    </div>
-                    <div className="flex h-9 items-center justify-center">
-                      <ArrowRightLeft
-                        className="h-3.5 w-3.5 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label
-                        htmlFor={`${selectedCurrency.code.toLowerCase()}-inr-input`}
-                        className="text-[11px] font-medium text-muted-foreground"
-                      >
-                        INR
-                      </label>
-                      <Input
-                        id={`${selectedCurrency.code.toLowerCase()}-inr-input`}
-                        inputMode="decimal"
-                        value={snapshot ? selectedEntry.inrAmount : ""}
-                        onChange={(event) =>
-                          handleInrAmountChange(
-                            selectedCurrency.code,
-                            event.target.value,
-                          )
-                        }
-                        placeholder="0"
-                        className="h-9 bg-background/70 font-mono"
-                        disabled={selectedInrEquivalent === null}
-                      />
-                    </div>
-                  </div>
+  const renderClockCard = (onClose: () => void) => (
+    <Card className="pointer-events-auto w-full border-violet-700/20 bg-gradient-to-br from-card via-card to-violet-100/55 shadow-lg shadow-violet-900/10">
+      <CardHeader className="space-y-0 pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <CardTitle className="text-base">World Clock</CardTitle>
+            <Clock3
+              className="h-4 w-4 text-accent"
+              aria-hidden="true"
+            />
+          </div>
+          <motion.button
+            whileTap={{ scale: 0.92 }}
+            type="button"
+            data-cuelume-toggle=""
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border/70 bg-background/60 hover:bg-secondary/60"
+            onClick={onClose}
+            aria-label="Minimize world clock widget"
+          >
+            <ChevronUp className="h-3.5 w-3.5" />
+          </motion.button>
+        </div>
+      </CardHeader>
+      <CardContent>{renderClockContent()}</CardContent>
+    </Card>
+  );
 
-                  <p className="mt-2 text-[11px] text-muted-foreground">
-                    Latest Rate: 1 {selectedCurrency.code} ={" "}
-                    {selectedInrEquivalent !== null
-                      ? formatCurrencyRate(selectedInrEquivalent)
-                      : "--"}{" "}
-                    INR
-                  </p>
-                </div>
-
+  return (
+    <>
+      {/* Desktop: top-right stacked floating pills/cards */}
+      <motion.aside
+        layout
+        data-cuelume-theme="bubble"
+        className="pointer-events-none fixed right-6 top-6 z-30 hidden md:flex w-[min(22rem,calc(100vw-2rem))] flex-col items-end gap-3"
+      >
+        <AnimatePresence initial={false} mode="wait">
+          {isCurrencyMinimized ? (
+            <motion.div
+              key="currency-pill"
+              layout
+              initial={{ opacity: 0, scale: 0.92, y: -8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: -8 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              className="pointer-events-auto inline-flex max-w-full items-center gap-3 rounded-full border border-blue-600/25 bg-gradient-to-r from-card via-card to-blue-100/60 px-3 py-2 shadow-lg shadow-blue-900/10 backdrop-blur-sm"
+            >
+              <div className="flex items-center gap-1.5 truncate text-xs">
+                <span className="font-semibold">FX:</span>
                 {isLoading && !snapshot ? (
-                  <p className="text-sm text-muted-foreground">
-                    Loading exchange rates...
-                  </p>
-                ) : null}
-
-                {!isLoading && error ? (
-                  <div className="flex items-center justify-between gap-2 text-sm text-destructive">
-                    <p>{error}</p>
-                    <button data-cuelume-tap=""
-                      type="button"
-                      className="shrink-0 rounded-md border border-border/70 px-2 py-1 text-[11px] font-medium text-foreground hover:bg-secondary/60 disabled:opacity-70"
-                      onClick={() => void fetchRates(false)}
-                      disabled={isRefreshing}
-                    >
-                      Retry
-                    </button>
-                  </div>
-                ) : null}
-
-                <div className="flex items-center justify-between pt-1">
-                  <p className="text-[11px] text-muted-foreground">
-                    Updated: {updatedAtLabel}
-                  </p>
-                  <motion.button
-                    whileTap={{ scale: 0.95 }}
-                    type="button"
-                    className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/60 px-2 py-1 text-[11px] font-medium hover:bg-secondary/60 disabled:cursor-not-allowed disabled:opacity-70"
-                    onClick={() => void fetchRates(false)}
-                    disabled={isRefreshing}
-                  >
-                    <RefreshCw
-                      className={cn(
-                        "h-3 w-3",
-                        isRefreshing ? "animate-spin" : "",
-                      )}
-                    />
-                    Refresh
-                  </motion.button>
-                </div>
-
-                <a
-                  href="https://www.exchangerate-api.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block text-right text-[10px] text-muted-foreground underline-offset-2 hover:underline"
-                >
-                  Rates by ExchangeRate-API
-                </a>
-              </CardContent>
-            </Card>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence initial={false} mode="wait">
-        {isClockMinimized ? (
-          <motion.div
-            key="clock-pill"
-            layout
-            initial={{ opacity: 0, scale: 0.92, y: -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: -8 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="pointer-events-auto inline-flex max-w-full items-center gap-3 rounded-full border border-violet-600/25 bg-gradient-to-r from-card via-card to-violet-100/65 px-3 py-2 shadow-lg shadow-violet-900/10 backdrop-blur-sm"
-          >
-            <p className="truncate text-xs">
-              <span className="font-semibold">Clock:</span>{" "}
-              <span className="font-mono">IST {istTimeLabel}</span>
-            </p>
-            <motion.button
-              whileTap={{ scale: 0.92 }}
-              type="button"
-              data-cuelume-toggle=""
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-border/70 bg-background/70 hover:bg-secondary/60"
-              onClick={() => setIsClockMinimized(false)}
-              aria-label="Expand world clock widget"
+                  <Skeleton className="h-3.5 w-28 rounded-full" />
+                ) : (
+                  <span className="font-mono">
+                    {error
+                      ? "Rates unavailable"
+                      : `${selectedEntry.foreignAmount || "0"} ${selectedCurrency.code} = ${selectedEntry.inrAmount || "--"} INR`}
+                  </span>
+                )}
+              </div>
+              <motion.button
+                whileTap={{ scale: 0.92 }}
+                type="button"
+                data-cuelume-toggle=""
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-border/70 bg-background/70 hover:bg-secondary/60"
+                onClick={() => setIsCurrencyMinimized(false)}
+                aria-label="Expand currency widget"
+              >
+                <ChevronDown className="h-3.5 w-3.5" />
+              </motion.button>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="currency-card"
+              layout
+              initial={{ opacity: 0, scale: 0.96, y: -10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: -10 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              className="w-full"
             >
-              <ChevronDown className="h-3.5 w-3.5" />
-            </motion.button>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="clock-card"
-            layout
-            initial={{ opacity: 0, scale: 0.96, y: -10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -10 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="w-full"
-          >
-            <Card className="pointer-events-auto w-full border-violet-700/20 bg-gradient-to-br from-card via-card to-violet-100/55 shadow-lg shadow-violet-900/10">
-              <CardHeader className="space-y-0 pb-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <CardTitle className="text-base">World Clock</CardTitle>
-                    <Clock3
-                      className="h-4 w-4 text-accent"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <motion.button
-                    whileTap={{ scale: 0.92 }}
-                    type="button"
-                    data-cuelume-toggle=""
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border/70 bg-background/60 hover:bg-secondary/60"
-                    onClick={() => setIsClockMinimized(true)}
-                    aria-label="Minimize world clock widget"
-                  >
-                    <ChevronUp className="h-3.5 w-3.5" />
-                  </motion.button>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-1.5">
-                <RelativeTime
-                  time={now}
-                  className="space-y-1.5"
-                  dateFormatOptions={{ month: "short", day: "2-digit" }}
-                  timeFormatOptions={{
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    second: "2-digit",
-                    hour12: true,
-                  }}
-                >
-                  {TIME_ZONES.map((zone) => (
-                    <RelativeTimeZone
-                      key={zone.timeZone}
-                      zone={zone.timeZone}
-                      className="rounded-md border border-border/50 bg-background/60 px-2.5 py-1.5"
-                    >
-                      <div className="flex items-center gap-2">
-                        <p className="text-sm font-medium">{zone.label}</p>
-                        <RelativeTimeZoneLabel className="h-5 rounded-sm border border-violet-600/20 bg-violet-100/70 px-1.5 text-[10px] text-violet-900">
-                          {zone.code}
-                        </RelativeTimeZoneLabel>
-                      </div>
-                      <div className="text-right">
-                        <RelativeTimeZoneDisplay className="pl-0 font-mono text-sm text-foreground" />
-                        <RelativeTimeZoneDate className="text-[11px] text-muted-foreground" />
-                      </div>
-                    </RelativeTimeZone>
-                  ))}
-                </RelativeTime>
-              </CardContent>
-            </Card>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.aside>
+              {renderCurrencyCard(() => setIsCurrencyMinimized(true))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence initial={false} mode="wait">
+          {isClockMinimized ? (
+            <motion.div
+              key="clock-pill"
+              layout
+              initial={{ opacity: 0, scale: 0.92, y: -8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: -8 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              className="pointer-events-auto inline-flex max-w-full items-center gap-3 rounded-full border border-violet-600/25 bg-gradient-to-r from-card via-card to-violet-100/65 px-3 py-2 shadow-lg shadow-violet-900/10 backdrop-blur-sm"
+            >
+              <p className="truncate text-xs">
+                <span className="font-semibold">Clock:</span>{" "}
+                <span className="font-mono">IST {istTimeLabel}</span>
+              </p>
+              <motion.button
+                whileTap={{ scale: 0.92 }}
+                type="button"
+                data-cuelume-toggle=""
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-border/70 bg-background/70 hover:bg-secondary/60"
+                onClick={() => setIsClockMinimized(false)}
+                aria-label="Expand world clock widget"
+              >
+                <ChevronDown className="h-3.5 w-3.5" />
+              </motion.button>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="clock-card"
+              layout
+              initial={{ opacity: 0, scale: 0.96, y: -10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: -10 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              className="w-full"
+            >
+              {renderClockCard(() => setIsClockMinimized(true))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.aside>
+
+      {/* Mobile: compact non-overlapping top-right quick utility triggers */}
+      <div
+        data-cuelume-theme="bubble"
+        className="fixed right-3 top-3 z-30 flex md:hidden items-center gap-1 rounded-full border border-white/60 bg-card/85 p-1 shadow-glass backdrop-blur-xl"
+      >
+        <button
+          type="button"
+          data-cuelume-toggle=""
+          onClick={() =>
+            setMobilePanel((curr) => (curr === "currency" ? null : "currency"))
+          }
+          aria-label="Toggle INR conversion widget"
+          aria-expanded={mobilePanel === "currency"}
+          className={cn(
+            "inline-flex h-7 items-center gap-1 rounded-full px-2 text-[11px] font-semibold transition-colors",
+            mobilePanel === "currency"
+              ? "bg-primary text-primary-foreground"
+              : "text-foreground hover:bg-secondary/60",
+          )}
+        >
+          <ArrowRightLeft className="h-3 w-3" aria-hidden="true" />
+          <span>FX</span>
+        </button>
+        <button
+          type="button"
+          data-cuelume-toggle=""
+          onClick={() =>
+            setMobilePanel((curr) => (curr === "clock" ? null : "clock"))
+          }
+          aria-label="Toggle world clock widget"
+          aria-expanded={mobilePanel === "clock"}
+          className={cn(
+            "inline-flex h-7 items-center gap-1 rounded-full px-2 text-[11px] font-semibold transition-colors",
+            mobilePanel === "clock"
+              ? "bg-accent text-accent-foreground"
+              : "text-foreground hover:bg-secondary/60",
+          )}
+        >
+          <Clock3 className="h-3 w-3" aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Mobile iOS AirPods-style Bottom Drawers for FX & Clock */}
+      <MobileBottomDrawer
+        open={mobilePanel === "currency"}
+        onClose={() => setMobilePanel(null)}
+        title="INR Conversion"
+        subtitle="Latest available exchange rates"
+        className="bg-gradient-to-b from-card/98 via-card/95 to-blue-50/90"
+      >
+        {renderCurrencyContent("-mobile")}
+      </MobileBottomDrawer>
+
+      <MobileBottomDrawer
+        open={mobilePanel === "clock"}
+        onClose={() => setMobilePanel(null)}
+        title="World Clock"
+        subtitle="Live time across key regions"
+        className="bg-gradient-to-b from-card/98 via-card/95 to-violet-50/90"
+      >
+        {renderClockContent()}
+      </MobileBottomDrawer>
+    </>
   );
 }

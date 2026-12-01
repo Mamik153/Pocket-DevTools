@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { ScanSearch } from "lucide-react";
+import { ChevronRight, ScanSearch } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
 import { Textarea } from "@/components/ui/textarea";
 
 const SAMPLE_TEXT = `Fix bugs fast.
@@ -12,6 +13,7 @@ export function RegexTesterPage() {
   const [pattern, setPattern] = useState("\\b[A-Z][a-z]+\\b");
   const [flags, setFlags] = useState("g");
   const [text, setText] = useState(SAMPLE_TEXT);
+  const [isMatchesDrawerOpen, setIsMatchesDrawerOpen] = useState(false);
 
   const result = useMemo(() => {
     try {
@@ -70,7 +72,7 @@ export function RegexTesterPage() {
                   data-cuelume-theme="bubble"
                   value={pattern}
                   onChange={(event) => setPattern(event.target.value)}
-                  className="h-10 w-full rounded-md border border-input bg-background/50 px-3 font-mono text-sm"
+                  className="h-10 w-full rounded-md border border-input bg-background/50 px-3 font-mono text-base md:text-sm"
                   aria-label="Regex pattern"
                 />
               </label>
@@ -81,7 +83,7 @@ export function RegexTesterPage() {
                   data-cuelume-theme="bubble"
                   value={flags}
                   onChange={(event) => setFlags(event.target.value)}
-                  className="h-10 w-full rounded-md border border-input bg-background/50 px-3 font-mono text-sm"
+                  className="h-10 w-full rounded-md border border-input bg-background/50 px-3 font-mono text-base md:text-sm"
                   aria-label="Regex flags"
                 />
               </label>
@@ -90,13 +92,37 @@ export function RegexTesterPage() {
             <Textarea
               value={text}
               onChange={(event) => setText(event.target.value)}
-              className="min-h-[260px] font-mono text-sm"
+              className="min-h-[200px] md:min-h-[260px] font-mono text-base md:text-sm"
               aria-label="Regex test text"
             />
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-5">
+        {/* Mobile: Quick card trigger to inspect matches in full-screen drawer */}
+        <button
+          type="button"
+          data-cuelume-tap=""
+          onClick={() => setIsMatchesDrawerOpen(true)}
+          className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+              {result.error ? "Regex Error" : `${result.matches.length} Match${result.matches.length === 1 ? "" : "es"}`}
+            </p>
+            <p className="mt-0.5 truncate font-mono text-sm text-foreground">
+              {result.error
+                ? result.error
+                : result.matches.length > 0
+                  ? result.matches.slice(0, 3).map((m) => m.value).join(", ")
+                  : "No matches found"}
+            </p>
+          </div>
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary/80 text-foreground">
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </button>
+
+        <Card className="hidden md:block lg:col-span-5">
           <CardHeader>
             <CardTitle>Matches</CardTitle>
             <CardDescription>
@@ -117,6 +143,39 @@ export function RegexTesterPage() {
           </CardContent>
         </Card>
       </section>
+
+      <MobileFullScreenDrawer
+        open={isMatchesDrawerOpen}
+        onClose={() => setIsMatchesDrawerOpen(false)}
+        title={result.error ? "Regex Error" : `${result.matches.length} Matches`}
+        backLabel="Pattern"
+      >
+        <div className="space-y-2.5">
+          {result.error ? (
+            <p className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+              {result.error}
+            </p>
+          ) : result.matches.length === 0 ? (
+            <p className="rounded-2xl border border-border/70 bg-card/90 p-4 text-sm text-muted-foreground">
+              No matches found for this pattern.
+            </p>
+          ) : (
+            result.matches.map((match, index) => (
+              <div
+                key={`${match.value}-${match.index}-${index}`}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 px-4 py-3 shadow-2xs"
+              >
+                <p className="min-w-0 flex-1 truncate font-mono text-sm text-foreground">
+                  {match.value || "(empty match)"}
+                </p>
+                <span className="shrink-0 rounded-full bg-secondary px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                  @{match.index}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      </MobileFullScreenDrawer>
     </ToolPageLayout>
   );
 }

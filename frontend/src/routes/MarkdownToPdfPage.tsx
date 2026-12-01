@@ -22,6 +22,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { isMobileViewport, MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
 import { Textarea } from "@/components/ui/textarea";
 
 const DEFAULT_MARKDOWN = `# Markdown to PDF
@@ -203,6 +204,7 @@ export function MarkdownToPdfPage() {
   const [isCreatingShareLink, setIsCreatingShareLink] = useState(false);
   const [hasCopiedShareLink, setHasCopiedShareLink] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
+  const mobilePreviewRef = useRef<HTMLDivElement>(null);
   const hasTrackedShareOpenRef = useRef(false);
   const copyStateTimeoutRef = useRef<number | null>(null);
 
@@ -334,7 +336,10 @@ export function MarkdownToPdfPage() {
   };
 
   const onDownloadPdf = async () => {
-    const previewNode = previewRef.current;
+    const previewNode =
+      isMobileViewport() && mobilePreviewRef.current
+        ? mobilePreviewRef.current
+        : previewRef.current;
     if (!previewNode || typeof window === "undefined") return;
 
     setExportError(null);
@@ -425,17 +430,17 @@ export function MarkdownToPdfPage() {
       description="Write markdown, preview it live, and export a print-ready PDF with the same fonts, visible table borders, and wrapped code."
       shouldScroll
     >
-      <section className="grid min-h-0 gap-4 lg:grid-cols-12 h-[75dvh]">
+      <section className="grid min-h-0 gap-4 lg:grid-cols-12 h-auto lg:h-[75dvh]">
         <motion.div
           initial={{ opacity: 0, x: -16 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.3 }}
-          className={isPreviewOnly ? "hidden" : "lg:col-span-5"}
+          className={isPreviewOnly ? "lg:hidden" : "lg:col-span-5"}
         >
           {/* h-[80dvh] is not redundant with the section: it is the definite height
               the inner overflow-y-auto scrolls against. Drop it and the row grows
               to fit content instead. */}
-          <Card className="flex flex-col overflow-hidden h-[72dvh]">
+          <Card className="flex flex-col overflow-hidden h-auto lg:h-[72dvh]">
             <CardHeader className="gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <CardTitle className="flex items-center gap-2">
@@ -464,7 +469,7 @@ export function MarkdownToPdfPage() {
                   setShareNotice(null);
                 }}
                 placeholder="Paste markdown..."
-                className="mt-1 min-h-90 flex-1 resize-y font-mono text-sm"
+                className="mt-1 min-h-56 lg:min-h-90 flex-1 resize-y font-mono text-base md:text-sm"
                 aria-label="Markdown input"
               />
 
@@ -550,7 +555,7 @@ export function MarkdownToPdfPage() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.3, delay: 0.03 }}
           className={
-            isPreviewOnly ? "lg:col-span-12" : "hidden lg:block lg:col-span-7"
+            isPreviewOnly ? "hidden lg:block lg:col-span-12" : "hidden lg:block lg:col-span-7"
           }
         >
           <Card className="flex flex-col overflow-hidden h-[72dvh]">
@@ -614,6 +619,42 @@ export function MarkdownToPdfPage() {
           </Card>
         </motion.div>
       </section>
+
+      <MobileFullScreenDrawer
+        open={isPreviewOnly}
+        onClose={() => setIsPreviewOnly(false)}
+        title="PDF Preview"
+        backLabel="Editor"
+        rightAction={
+          <Button
+            size="sm"
+            onClick={() => void onDownloadPdf()}
+            disabled={!markdown.trim() || isExportingPdf}
+            className="h-8 rounded-full px-3 text-xs"
+          >
+            {isExportingPdf ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Download className="h-3.5 w-3.5" />
+            )}
+            Export PDF
+          </Button>
+        }
+      >
+        {exportError ? (
+          <p className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            {exportError}
+          </p>
+        ) : null}
+        <div
+          ref={mobilePreviewRef}
+          className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs"
+        >
+          <MarkdownPreview
+            markdown={markdown || "_Nothing to render yet._"}
+          />
+        </div>
+      </MobileFullScreenDrawer>
     </ToolPageLayout>
   );
 }
