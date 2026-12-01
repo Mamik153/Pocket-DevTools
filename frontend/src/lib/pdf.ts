@@ -89,6 +89,39 @@ export const mergePdfs = async (
   return out.save({ useObjectStreams: true, objectsPerTick: 200 });
 };
 
+export interface PdfPageReference {
+  bytes: Uint8Array;
+  pageIndex: number;
+}
+
+/**
+ * Assemble a PDF from an arbitrary ordered list of `(bytes, pageIndex)` entries,
+ * caching each parsed source document so interleaved pages from the same file
+ * are only loaded once.
+ */
+export const mergePdfPages = async (
+  pages: readonly PdfPageReference[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<Uint8Array> => {
+  const { PDFDocument } = await loadPdfLib();
+  const out = await PDFDocument.create();
+  const cache = new Map<Uint8Array, Awaited<ReturnType<typeof PDFDocument.load>>>();
+
+  for (let index = 0; index < pages.length; index += 1) {
+    const entry = pages[index];
+    let source = cache.get(entry.bytes);
+    if (!source) {
+      source = await PDFDocument.load(entry.bytes);
+      cache.set(entry.bytes, source);
+    }
+    const [copied] = await out.copyPages(source, [entry.pageIndex]);
+    out.addPage(copied);
+    onProgress?.(index + 1, pages.length);
+  }
+
+  return out.save({ useObjectStreams: true, objectsPerTick: 200 });
+};
+
 /** True if the bytes still refuse a plain, optionless load. */
 const isStillEncrypted = async (bytes: Uint8Array): Promise<boolean> => {
   const { PDFDocument } = await loadPdfLib();

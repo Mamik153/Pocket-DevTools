@@ -15,13 +15,18 @@ import {
   Fingerprint,
   Image as ImageIcon,
   KeyRound,
+  Landmark,
   Link2,
   Link2Off,
   Lock,
   Music2,
   PenLine,
+  QrCode,
+  Receipt,
   ScanSearch,
   ScanText,
+  Scissors,
+  ScrollText,
   Shrink,
   Stamp,
   Star,
@@ -78,19 +83,36 @@ export const toolIcons: Record<ToolId, LucideIcon> = {
   "docx-to-pdf": FileType,
   "docx-to-markdown": FileCode,
   "audio-converter": Music2,
+  "media-trimmer": Scissors,
+  "bill-splitter": Receipt,
+  "loan-emi-calculator": Landmark,
+  "qr-barcode-generator": QrCode,
+  "document-builder": ScrollText,
 };
 
 export function getToolAccentTone(id: ToolId): ToolAccentTone {
-  if (id.includes("pdf") || id.includes("markdown") || id.includes("docx") || id.includes("handwriting")) {
+  if (
+    id.includes("pdf") ||
+    id.includes("markdown") ||
+    id.includes("docx") ||
+    id.includes("handwriting") ||
+    id === "document-builder"
+  ) {
     return "blue";
   }
-  if (id.includes("image") || id.includes("audio")) {
+  if (id.includes("image") || id.includes("audio") || id === "media-trimmer") {
     return "orange";
   }
   if (id.includes("json") || id.includes("prompt") || id.includes("regex")) {
     return "violet";
   }
-  if (id.includes("jwt") || id.includes("password") || id.includes("uuid")) {
+  if (
+    id.includes("jwt") ||
+    id.includes("password") ||
+    id.includes("uuid") ||
+    id === "bill-splitter" ||
+    id === "loan-emi-calculator"
+  ) {
     return "emerald";
   }
   return "sky";

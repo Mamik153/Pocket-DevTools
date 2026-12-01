@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { play } from "cuelume";
 import {
   Check,
   ChevronLeft,
@@ -20,6 +21,8 @@ import { ImagePreviewDialog, type PreviewableImage } from "@/components/image/Im
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
+import { MobileOptionList, type MobileOptionItem } from "@/components/ui/mobile-option-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
@@ -50,10 +53,30 @@ import { downloadBytes, inspectPdf, isPdfBytes } from "@/lib/pdf";
 
 type OutputMode = "retypeset" | "clean-scan";
 
+const MOBILE_OCR_OPTIONS: MobileOptionItem<OutputMode>[] = [
+  {
+    id: "retypeset",
+    title: "Read & re-typeset",
+    description: "Recognize handwritten notes into editable text and export crisp typed PDF pages",
+    badge: "OCR",
+    icon: FileText,
+    tone: "sky",
+  },
+  {
+    id: "clean-scan",
+    title: "Clean up scan",
+    description: "Whiten lined paper, boost pen ink contrast, and save cleaned PDF scans",
+    badge: "Enhance",
+    icon: Sparkles,
+    tone: "emerald",
+  },
+];
+
 export function HandwritingToPdfTool({
   onActiveChange,
 }: { onActiveChange?: (active: boolean) => void } = {}) {
   const [mode, setMode] = useState<OutputMode>("retypeset");
+  const [mobileOpenMode, setMobileOpenMode] = useState<OutputMode | null>(null);
   const [pages, setPages] = useState<SourcePageInput[]>([]);
   useEffect(() => {
     onActiveChange?.(pages.length > 0);
@@ -325,19 +348,23 @@ export function HandwritingToPdfTool({
     </div>
   );
 
-  return (
-    <div className="space-y-4">
+  const openMobileMode = (nextMode: OutputMode) => {
+    setMode(nextMode);
+    setMobileOpenMode(nextMode);
+  };
+
+  const closeMobileDrawer = () => {
+    setMobileOpenMode(null);
+    play("navigate", { direction: "back", emphasis: "subtle" });
+  };
+
+  const renderWorkspace = (showModeSwitcher: boolean) => (
+    <>
       {pages.length === 0 && (
         <>
-          <div className="flex items-start gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            <span>
-              Everything runs in your browser. Handwriting recognition and scan cleanup happen locally
-              on your device — your notes and photos are never uploaded.
-            </span>
-          </div>
-
-          <div className="mx-auto max-w-2xl">{modeSwitcher}</div>
+          {showModeSwitcher && (
+            <div className="mx-auto max-w-2xl">{modeSwitcher}</div>
+          )}
 
           <FileDropzone
             kind="pdfOrImage"
@@ -350,7 +377,9 @@ export function HandwritingToPdfTool({
 
       {pages.length > 0 && (
         <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:rounded-xl sm:px-4 sm:py-2.5">
-          <div className="w-full sm:w-auto sm:min-w-72">{modeSwitcher}</div>
+          {showModeSwitcher && (
+            <div className="w-full sm:w-auto sm:min-w-72">{modeSwitcher}</div>
+          )}
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             <span className="text-xs text-muted-foreground tabular-nums">
               {pages.length} page{pages.length === 1 ? "" : "s"} loaded
@@ -879,6 +908,44 @@ export function HandwritingToPdfTool({
           </div>
         </div>
       )}
+    </>
+  );
+
+  return (
+    <div className="space-y-4">
+      {pages.length === 0 && (
+        <div className="flex items-start gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <span>
+            Everything runs in your browser. Handwriting recognition and scan cleanup happen locally
+            on your device — your notes and photos are never uploaded.
+          </span>
+        </div>
+      )}
+
+      {/* Mobile: Options-first selection -> opens full-screen drawer */}
+      <MobileOptionList
+        heading="Choose Workflow"
+        options={MOBILE_OCR_OPTIONS}
+        onSelect={openMobileMode}
+      />
+
+      {/* Desktop: Tab Switcher + Workspace */}
+      <div className="hidden md:block space-y-4">
+        {renderWorkspace(true)}
+      </div>
+
+      {/* Mobile Full-Screen Converter Drawer */}
+      <MobileFullScreenDrawer
+        open={mobileOpenMode !== null}
+        onClose={closeMobileDrawer}
+        title={mobileOpenMode === "clean-scan" ? "Clean up scan" : "Read & re-typeset"}
+        backLabel="Workflows"
+      >
+        {mobileOpenMode !== null ? (
+          <div className="space-y-4">{renderWorkspace(false)}</div>
+        ) : null}
+      </MobileFullScreenDrawer>
 
       <ImagePreviewDialog
         item={activePreviewItem}

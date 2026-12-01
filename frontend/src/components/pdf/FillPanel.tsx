@@ -285,22 +285,32 @@ export function FillPanel({ onActiveChange }: { onActiveChange?: (active: boolea
                       }
 
                       if (field.type === "dropdown") {
+                        const emptySentinel = "__empty__";
+                        const currentVal = typeof val === "string" && val !== "" ? val : emptySentinel;
                         return (
-                          <select
+                          <Select
                             key={`${field.name}-${wIdx}`}
-                            aria-label={field.name}
-                            value={typeof val === "string" ? val : ""}
-                            onChange={(e) => setFieldValue(field.name, e.target.value)}
-                            style={style}
-                            className="absolute rounded-[2px] border border-primary/50 bg-sky-50/90 px-1 text-[11px] text-slate-900 focus:border-primary focus:outline-none"
+                            value={currentVal}
+                            onValueChange={(next) =>
+                              setFieldValue(field.name, next === emptySentinel ? "" : next)
+                            }
                           >
-                            <option value="">—</option>
-                            {field.options.map((opt) => (
-                              <option key={opt} value={opt}>
-                                {opt}
-                              </option>
-                            ))}
-                          </select>
+                            <SelectTrigger
+                              aria-label={field.name}
+                              style={style}
+                              className="absolute h-auto min-h-0 rounded-[2px] border-primary/50 bg-sky-50/90 px-1 py-0 text-[11px] text-slate-900 focus:ring-1"
+                            >
+                              <SelectValue placeholder="—" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value={emptySentinel}>—</SelectItem>
+                              {field.options.map((opt) => (
+                                <SelectItem key={opt} value={opt}>
+                                  {opt}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         );
                       }
 

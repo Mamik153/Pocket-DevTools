@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Braces, Check, ChevronRight, Copy, Split } from "lucide-react";
+import { play } from "cuelume";
+import { Blocks, Braces, Check, ChevronRight, Copy, FileCode2, Split } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { JsonEditorWithLineNumbers } from "@/components/json/JsonEditorWithLineNumbers";
 import { JsonScaffoldBuilder } from "@/components/json/JsonScaffoldBuilder";
@@ -12,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { isMobileViewport, MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
+import { MobileOptionList, type MobileOptionItem } from "@/components/ui/mobile-option-list";
 import { Textarea } from "@/components/ui/textarea";
 import { diffJsonValues } from "@/lib/jsonDiff";
 import { convertJsonValueToToon } from "@/lib/jsonToToon";
@@ -50,6 +52,41 @@ const MODE_CONFIG: Array<{ id: JsonToolkitMode; label: string }> = [
   { id: "scaffold", label: "Scaffold" },
 ];
 
+const MOBILE_JSON_OPTIONS: MobileOptionItem<JsonToolkitMode>[] = [
+  {
+    id: "compare",
+    title: "Compare JSON",
+    description: "Diff two JSON payloads side by side and inspect every change",
+    badge: "Diff",
+    icon: Split,
+    tone: "blue",
+  },
+  {
+    id: "beautify",
+    title: "Beautify & Minify",
+    description: "Pretty-print, validate syntax line by line, or compact JSON",
+    badge: "Format",
+    icon: Braces,
+    tone: "emerald",
+  },
+  {
+    id: "toon",
+    title: "JSON to TOON",
+    description: "Convert JSON into token-efficient TOON notation for AI prompts",
+    badge: "AI",
+    icon: FileCode2,
+    tone: "violet",
+  },
+  {
+    id: "scaffold",
+    title: "Scaffold Builder",
+    description: "Insert starter JSON templates and objects into either editor",
+    badge: "Builder",
+    icon: Blocks,
+    tone: "orange",
+  },
+];
+
 function sideTitle(side: JsonPaneTarget): string {
   return side === "left" ? "Left" : "Right";
 }
@@ -72,6 +109,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [isCompareDrawerOpen, setIsCompareDrawerOpen] = useState(false);
   const [isToonDrawerOpen, setIsToonDrawerOpen] = useState(false);
+  const [mobileOpenMode, setMobileOpenMode] = useState<JsonToolkitMode | null>(null);
 
   const leftValidation = useMemo(() => validateJson(leftInput), [leftInput]);
   const rightValidation = useMemo(() => validateJson(rightInput), [rightInput]);
@@ -226,52 +264,18 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
     );
   };
 
-  return (
-    <ToolPageLayout
-      title="JSON Toolkit"
-      description="One-shot JSON utility for compare, beautify/minify, malformed-line debugging, TOON conversion, and scaffolding."
-      className=""
-      shouldScroll={true}
-    >
-      <section className="space-y-4 pb-4 max-w-7xl mx-auto">
-        {/* Compact Mode & Primary Action Bar */}
-        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 rounded-2xl md:rounded-xl border border-border bg-card px-3.5 py-3 md:px-4">
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 py-0.5">
-            <Braces className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            {MODE_CONFIG.map((modeOption) => (
-              <Button
-                key={modeOption.id}
-                size="sm"
-                variant={mode === modeOption.id ? "default" : "outline"}
-                className="shrink-0 rounded-full md:rounded-lg"
-                onClick={() => handleSetMode(modeOption.id)}
-              >
-                {modeOption.label}
-              </Button>
-            ))}
-          </div>
+  const openMobileMode = (nextMode: JsonToolkitMode) => {
+    handleSetMode(nextMode);
+    setMobileOpenMode(nextMode);
+  };
 
-          <div className="flex flex-wrap items-center gap-2">
-            {toolMessage ? (
-              <span className="text-xs sm:text-sm text-primary font-medium">{toolMessage}</span>
-            ) : null}
-            <Button variant="ghost" size="sm" onClick={handleLoadSample}>
-              Load Sample Pair
-            </Button>
-            {mode === "compare" && (
-              <Button
-                size="sm"
-                onClick={() => {
-                  setComparePressed(true);
-                  setToolMessage(null);
-                  if (isMobileViewport()) setIsCompareDrawerOpen(true);
-                }}
-              >
-                Run Compare
-              </Button>
-            )}
-          </div>
-        </div>
+  const closeMobileDrawer = () => {
+    setMobileOpenMode(null);
+    play("navigate", { direction: "back", emphasis: "subtle" });
+  };
+
+  const renderWorkspaceBody = () => (
+    <>
 
         {/* Compare Results surfaced above the editors once run */}
         {mode === "compare" && comparePressed && (
@@ -420,7 +424,119 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
             {renderEditorCard("right")}
           </div>
         )}
+    </>
+  );
+
+  const activeMobileMeta = MOBILE_JSON_OPTIONS.find((item) => item.id === mobileOpenMode);
+
+  return (
+    <ToolPageLayout
+      title="JSON Toolkit"
+      description="One-shot JSON utility for compare, beautify/minify, malformed-line debugging, TOON conversion, and scaffolding."
+      className=""
+      shouldScroll={true}
+    >
+      {/* Mobile: Options-first menu -> opens dedicated full-screen workspace */}
+      <div className="pb-4">
+        <MobileOptionList
+          heading="Choose JSON Tool"
+          options={MOBILE_JSON_OPTIONS}
+          onSelect={openMobileMode}
+        />
+      </div>
+
+      {/* Desktop: Mode Switcher + Side-by-Side Workspace */}
+      <section className="hidden md:block space-y-4 pb-4 max-w-7xl mx-auto">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 rounded-2xl md:rounded-xl border border-border bg-card px-3.5 py-3 md:px-4">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 py-0.5">
+            <Braces className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            {MODE_CONFIG.map((modeOption) => (
+              <Button
+                key={modeOption.id}
+                size="sm"
+                variant={mode === modeOption.id ? "default" : "outline"}
+                className="shrink-0 rounded-full md:rounded-lg"
+                onClick={() => handleSetMode(modeOption.id)}
+              >
+                {modeOption.label}
+              </Button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {toolMessage ? (
+              <span className="text-xs sm:text-sm text-primary font-medium">{toolMessage}</span>
+            ) : null}
+            <Button variant="ghost" size="sm" onClick={handleLoadSample}>
+              Load Sample Pair
+            </Button>
+            {mode === "compare" && (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setComparePressed(true);
+                  setToolMessage(null);
+                  if (isMobileViewport()) setIsCompareDrawerOpen(true);
+                }}
+              >
+                Run Compare
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {renderWorkspaceBody()}
       </section>
+
+      <MobileFullScreenDrawer
+        open={mobileOpenMode !== null}
+        onClose={closeMobileDrawer}
+        title={activeMobileMeta?.title ?? "JSON Studio"}
+        backLabel="JSON Tools"
+        rightAction={
+          mobileOpenMode === "compare" ? (
+            <Button
+              size="sm"
+              onClick={() => {
+                setComparePressed(true);
+                setToolMessage(null);
+                setIsCompareDrawerOpen(true);
+              }}
+              className="h-8 rounded-full px-3 text-xs"
+            >
+              Run Compare
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleLoadSample}
+              className="h-8 rounded-full px-3 text-xs"
+            >
+              Sample
+            </Button>
+          )
+        }
+      >
+        {mobileOpenMode !== null ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-card/85 px-3.5 py-2.5">
+              {toolMessage ? (
+                <span className="text-xs text-primary font-medium">{toolMessage}</span>
+              ) : (
+                <span className="text-xs text-muted-foreground">
+                  {activeMobileMeta?.description}
+                </span>
+              )}
+              <Button variant="ghost" size="sm" onClick={handleLoadSample} className="shrink-0">
+                Load Sample Pair
+              </Button>
+            </div>
+
+            {renderWorkspaceBody()}
+          </div>
+        ) : null}
+      </MobileFullScreenDrawer>
 
       <MobileFullScreenDrawer
         open={isCompareDrawerOpen}
