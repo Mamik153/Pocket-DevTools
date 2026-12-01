@@ -131,7 +131,7 @@ function DocxRoute({ mode }: { mode: DocxMode }) {
   // ToolPageLayout's own back link already goes up one level, so there is no
   // second back link here.
   useEffect(() => {
-    headingRef.current?.focus();
+    headingRef.current?.focus({ preventScroll: true });
   }, []);
 
   return (

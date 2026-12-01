@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { ChevronLeft, X } from "lucide-react";
@@ -31,6 +31,20 @@ export function MobileFullScreenDrawer({
   className,
 }: MobileFullScreenDrawerProps) {
   const prefersReducedMotion = useReducedMotion();
+  const scrollBodyRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    if (scrollBodyRef.current) {
+      scrollBodyRef.current.scrollTop = 0;
+    }
+    const frameId = window.requestAnimationFrame(() => {
+      if (scrollBodyRef.current) {
+        scrollBodyRef.current.scrollTop = 0;
+      }
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -87,7 +101,10 @@ export function MobileFullScreenDrawer({
             </div>
           </header>
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <div
+            ref={scrollBodyRef}
+            className="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+          >
             {children}
           </div>
 
@@ -123,6 +140,20 @@ export function MobileBottomDrawer({
   className,
 }: MobileBottomDrawerProps) {
   const prefersReducedMotion = useReducedMotion();
+  const scrollBodyRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    if (scrollBodyRef.current) {
+      scrollBodyRef.current.scrollTop = 0;
+    }
+    const frameId = window.requestAnimationFrame(() => {
+      if (scrollBodyRef.current) {
+        scrollBodyRef.current.scrollTop = 0;
+      }
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -194,7 +225,10 @@ export function MobileBottomDrawer({
               </button>
             </div>
 
-            <div className="max-h-[65dvh] overflow-y-auto hide-scrollbar">
+            <div
+              ref={scrollBodyRef}
+              className="max-h-[65dvh] overflow-y-auto hide-scrollbar"
+            >
               {children}
             </div>
           </motion.div>

@@ -154,7 +154,7 @@ function ImageConvertRoute({ mode }: { mode: ImageMode }) {
   // deliberately instead. Browser Back lands here too, so this matters more
   // under routing than it did with in-place state.
   useEffect(() => {
-    headingRef.current?.focus();
+    headingRef.current?.focus({ preventScroll: true });
   }, []);
 
   return (
