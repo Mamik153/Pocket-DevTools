@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CalendarIcon, Clock3 } from "lucide-react";
+import { CalendarIcon, Check, Clock3, Copy } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -34,6 +34,14 @@ export function TimestampConverterPage() {
   const [epochError, setEpochError] = useState<string | null>(null);
   const [dateError, setDateError] = useState<string | null>(null);
   const [convertedEpoch, setConvertedEpoch] = useState<number | null>(null);
+  const [copiedKey, setCopiedKey] = useState<"human" | "epoch" | null>(null);
+
+  const copyText = async (key: "human" | "epoch", value: string) => {
+    if (!value) return;
+    await navigator.clipboard.writeText(value);
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey((curr) => (curr === key ? null : curr)), 1600);
+  };
   const dateInput = useMemo(() => toDateInputValue(selectedDate), [selectedDate]);
   const dateLabel = useMemo(
     () => selectedDate.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }),
@@ -117,7 +125,23 @@ export function TimestampConverterPage() {
             </div>
             {epochError ? <p className="text-sm text-rose-700" role="alert">{epochError}</p> : null}
             {humanReadable ? (
-              <p className="rounded-md border border-border/70 bg-secondary/20 p-2 font-mono text-xs">{humanReadable}</p>
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-secondary/20 p-2.5">
+                <p className="min-w-0 flex-1 break-words font-mono text-xs">{humanReadable}</p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 shrink-0"
+                  aria-label="Copy date string"
+                  onClick={() => void copyText("human", humanReadable)}
+                >
+                  {copiedKey === "human" ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </Button>
+              </div>
             ) : null}
           </CardContent>
         </Card>
@@ -177,9 +201,25 @@ export function TimestampConverterPage() {
             <Button onClick={convertDateToEpoch}>To Epoch (ms)</Button>
             {dateError ? <p className="text-sm text-rose-700" role="alert">{dateError}</p> : null}
             {convertedEpoch !== null && !dateError ? (
-              <p className="rounded-md border border-border/70 bg-secondary/20 p-2 font-mono text-xs tabular-nums">
-                {convertedEpoch} ms · {Math.floor(convertedEpoch / 1000)} s
-              </p>
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-secondary/20 p-2.5">
+                <p className="min-w-0 flex-1 font-mono text-xs tabular-nums">
+                  {convertedEpoch} ms · {Math.floor(convertedEpoch / 1000)} s
+                </p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 shrink-0"
+                  aria-label="Copy epoch milliseconds"
+                  onClick={() => void copyText("epoch", convertedEpoch.toString())}
+                >
+                  {copiedKey === "epoch" ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </Button>
+              </div>
             ) : null}
           </CardContent>
         </Card>

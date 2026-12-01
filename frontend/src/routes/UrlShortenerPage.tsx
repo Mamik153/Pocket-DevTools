@@ -4,6 +4,7 @@ import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { RowsSkeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
@@ -228,7 +229,7 @@ export function UrlShortenerPage() {
               <CardDescription>Persistent server-side links and click counts.</CardDescription>
             </CardHeader>
             <CardContent className="max-h-[380px] space-y-3 overflow-y-auto">
-              {isLoading ? <p className="text-sm text-muted-foreground">Loading links...</p> : null}
+              {isLoading ? <RowsSkeleton rows={3} /> : null}
               {!isLoading && links.length === 0 ? <p className="text-sm text-muted-foreground">No links yet.</p> : null}
               {links.map((link) => (
                 <div

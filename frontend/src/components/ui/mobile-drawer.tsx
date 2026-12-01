@@ -1,0 +1,208 @@
+import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
+import { ChevronLeft, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export function isMobileViewport(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(max-width: 767px)").matches;
+}
+
+interface MobileFullScreenDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  backLabel?: string;
+  rightAction?: ReactNode;
+  footer?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}
+
+export function MobileFullScreenDrawer({
+  open,
+  onClose,
+  title,
+  backLabel = "Back",
+  rightAction,
+  footer,
+  children,
+  className,
+}: MobileFullScreenDrawerProps) {
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
+  const content = (
+    <AnimatePresence>
+      {open ? (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          initial={prefersReducedMotion ? false : { x: "100%", opacity: 0.92 }}
+          animate={{ x: 0, opacity: 1 }}
+          exit={prefersReducedMotion ? undefined : { x: "100%", opacity: 0.92 }}
+          transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+          className={cn(
+            "fixed inset-0 z-50 flex flex-col overflow-x-hidden bg-background/98 backdrop-blur-2xl md:hidden",
+            className,
+          )}
+        >
+          {/* Native iOS-style top navigation bar */}
+          <header className="relative flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-card/90 px-3 pt-[max(0.25rem,env(safe-area-inset-top))] backdrop-blur-xl">
+            <button
+              type="button"
+              data-cuelume-tap=""
+              onClick={onClose}
+              className="inline-flex h-9 items-center gap-1 rounded-full bg-secondary/75 px-3 text-xs font-semibold text-foreground transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              <span>{backLabel}</span>
+            </button>
+
+            <h2 className="pointer-events-none absolute left-1/2 max-w-[44%] -translate-x-1/2 truncate text-sm font-bold tracking-tight text-foreground">
+              {title}
+            </h2>
+
+            <div className="flex items-center justify-end min-w-16">
+              {rightAction ?? (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label={`Close ${title}`}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-secondary/75 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </header>
+
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            {children}
+          </div>
+
+          {footer ? (
+            <div className="shrink-0 border-t border-border/60 bg-card/90 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
+              {footer}
+            </div>
+          ) : null}
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
+
+  if (typeof document === "undefined") return content;
+  return createPortal(content, document.body);
+}
+
+interface MobileBottomDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+  className?: string;
+}
+
+export function MobileBottomDrawer({
+  open,
+  onClose,
+  title,
+  subtitle,
+  children,
+  className,
+}: MobileBottomDrawerProps) {
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
+  const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (info.offset.y > 72 || info.velocity.y > 380) {
+      onClose();
+    }
+  };
+
+  const content = (
+    <AnimatePresence>
+      {open ? (
+        <>
+          <motion.div
+            key="bottom-drawer-backdrop"
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={onClose}
+            className="fixed inset-0 z-40 bg-foreground/30 backdrop-blur-xs md:hidden"
+          />
+          <motion.div
+            key="bottom-drawer-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
+            initial={prefersReducedMotion ? false : { y: "100%", opacity: 0.85 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={prefersReducedMotion ? undefined : { y: "105%", opacity: 0.85 }}
+            transition={{ type: "spring", stiffness: 360, damping: 32 }}
+            drag={prefersReducedMotion ? false : "y"}
+            dragConstraints={{ top: 0 }}
+            dragElastic={{ top: 0.06, bottom: 0.45 }}
+            onDragEnd={handleDragEnd}
+            className={cn(
+              "fixed inset-x-2.5 bottom-[max(0.625rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-[30px] border border-white/70 bg-card/95 p-5 shadow-[0_24px_64px_-12px_rgba(15,23,42,0.35)] backdrop-blur-2xl md:hidden",
+              className,
+            )}
+          >
+            {/* Drag handle */}
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" aria-hidden="true" />
+
+            {/* Centered AirPods-style title + circular close button */}
+            <div className="relative mb-4 flex items-center justify-center">
+              <div className="text-center px-9">
+                <h2 className="text-lg font-bold tracking-tight text-foreground">
+                  {title}
+                </h2>
+                {subtitle ? (
+                  <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                data-cuelume-toggle=""
+                onClick={onClose}
+                aria-label={`Close ${title}`}
+                className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-secondary/85 text-muted-foreground transition-transform active:scale-90 hover:text-foreground"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="max-h-[65dvh] overflow-y-auto hide-scrollbar">
+              {children}
+            </div>
+          </motion.div>
+        </>
+      ) : null}
+    </AnimatePresence>
+  );
+
+  if (typeof document === "undefined") return content;
+  return createPortal(content, document.body);
+}

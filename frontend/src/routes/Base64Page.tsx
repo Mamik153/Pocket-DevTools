@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Binary } from "lucide-react";
+import { Binary, ChevronRight } from "lucide-react";
 import { CipherOutputBox } from "@/components/common/CipherOutput";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { isMobileViewport, MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
 import { Textarea } from "@/components/ui/textarea";
 
 const SAMPLE_TEXT = "Hello developer toolkit";
@@ -29,12 +30,14 @@ export function Base64Page() {
   const [error, setError] = useState<string | null>(null);
   const [revealKey, setRevealKey] = useState(1);
   const [statusText, setStatusText] = useState<"Encrypting" | "Decrypting">("Encrypting");
+  const [isResultDrawerOpen, setIsResultDrawerOpen] = useState(false);
 
   const onEncode = () => {
     setOutput(encodeUtf8ToBase64(input));
     setError(null);
     setStatusText("Encrypting");
     setRevealKey((k) => k + 1);
+    if (isMobileViewport()) setIsResultDrawerOpen(true);
   };
 
   const onDecode = () => {
@@ -43,6 +46,7 @@ export function Base64Page() {
       setError(null);
       setStatusText("Decrypting");
       setRevealKey((k) => k + 1);
+      if (isMobileViewport()) setIsResultDrawerOpen(true);
     } catch {
       setOutput("");
       setError("Invalid Base64 input.");
@@ -67,7 +71,7 @@ export function Base64Page() {
             <Textarea
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              className="min-h-[260px] font-mono text-sm"
+              className="min-h-[180px] md:min-h-[260px] font-mono text-base md:text-sm"
               aria-label="Base64 input"
             />
             <div className="flex flex-wrap gap-2">
@@ -83,7 +87,27 @@ export function Base64Page() {
           </CardContent>
         </Card>
 
-        <Card>
+        {/* Mobile: Quick card trigger to open full-screen Output drawer */}
+        <button
+          type="button"
+          data-cuelume-tap=""
+          onClick={() => setIsResultDrawerOpen(true)}
+          className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+              {statusText === "Encrypting" ? "Encoded Output" : "Decoded Output"}
+            </p>
+            <p className="mt-0.5 truncate font-mono text-sm text-foreground">
+              {output || "Tap Encode or Decode to view output"}
+            </p>
+          </div>
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary/80 text-foreground">
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </button>
+
+        <Card className="hidden md:block">
           <CardHeader>
             <CardTitle>Output</CardTitle>
             <CardDescription>Encoded or decoded result.</CardDescription>
@@ -99,6 +123,31 @@ export function Base64Page() {
           </CardContent>
         </Card>
       </section>
+
+      <MobileFullScreenDrawer
+        open={isResultDrawerOpen}
+        onClose={() => setIsResultDrawerOpen(false)}
+        title={statusText === "Encrypting" ? "Encoded Base64" : "Decoded Text"}
+        backLabel="Input"
+      >
+        <div className="space-y-4">
+          <CipherOutputBox
+            value={output}
+            triggerKey={revealKey}
+            ariaLabel="Base64 output drawer"
+            placeholder="Click Encode or Decode to see the result…"
+            statusText={statusText}
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <Button onClick={onEncode} className="w-full rounded-xl">
+              Encode Again
+            </Button>
+            <Button variant="secondary" onClick={onDecode} className="w-full rounded-xl">
+              Decode Input
+            </Button>
+          </div>
+        </div>
+      </MobileFullScreenDrawer>
     </ToolPageLayout>
   );
 }

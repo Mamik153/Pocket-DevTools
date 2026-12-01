@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Braces, Check, Copy, Split } from "lucide-react";
+import { Braces, Check, ChevronRight, Copy, Split } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { JsonEditorWithLineNumbers } from "@/components/json/JsonEditorWithLineNumbers";
 import { JsonScaffoldBuilder } from "@/components/json/JsonScaffoldBuilder";
@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { isMobileViewport, MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
 import { Textarea } from "@/components/ui/textarea";
 import { diffJsonValues } from "@/lib/jsonDiff";
 import { convertJsonValueToToon } from "@/lib/jsonToToon";
@@ -69,6 +70,8 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
   const [toolMessage, setToolMessage] = useState<string | null>(null);
   const [toonSource, setToonSource] = useState<JsonPaneTarget>("left");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [isCompareDrawerOpen, setIsCompareDrawerOpen] = useState(false);
+  const [isToonDrawerOpen, setIsToonDrawerOpen] = useState(false);
 
   const leftValidation = useMemo(() => validateJson(leftInput), [leftInput]);
   const rightValidation = useMemo(() => validateJson(rightInput), [rightInput]);
@@ -232,14 +235,15 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
     >
       <section className="space-y-4 pb-4 max-w-7xl mx-auto">
         {/* Compact Mode & Primary Action Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Braces className="h-4 w-4 text-primary" aria-hidden="true" />
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 rounded-2xl md:rounded-xl border border-border bg-card px-3.5 py-3 md:px-4">
+          <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar scroll-fade-x scroll-fade-x-mobile-only py-0.5">
+            <Braces className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             {MODE_CONFIG.map((modeOption) => (
               <Button
                 key={modeOption.id}
                 size="sm"
                 variant={mode === modeOption.id ? "default" : "outline"}
+                className="shrink-0 rounded-full md:rounded-lg"
                 onClick={() => handleSetMode(modeOption.id)}
               >
                 {modeOption.label}
@@ -260,6 +264,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
                 onClick={() => {
                   setComparePressed(true);
                   setToolMessage(null);
+                  if (isMobileViewport()) setIsCompareDrawerOpen(true);
                 }}
               >
                 Run Compare
@@ -309,7 +314,26 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
         {/* Mode-specific side-by-side workspace */}
         {mode === "toon" ? (
           <div className="grid gap-4 lg:grid-cols-2 items-start">
-            <Card>
+            <button
+              type="button"
+              data-cuelume-tap=""
+              onClick={() => setIsToonDrawerOpen(true)}
+              className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  TOON Output
+                </p>
+                <p className="mt-0.5 truncate font-mono text-sm text-foreground">
+                  {toonResult || "Fix malformed JSON to view TOON output"}
+                </p>
+              </div>
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary/80 text-foreground">
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </button>
+
+            <Card className="hidden md:block">
               <CardHeader className="pb-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle className="text-base">
@@ -353,7 +377,26 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
               </CardContent>
             </Card>
 
-            <Card>
+            <button
+              type="button"
+              data-cuelume-tap=""
+              onClick={() => setIsToonDrawerOpen(true)}
+              className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  TOON Output
+                </p>
+                <p className="mt-0.5 truncate font-mono text-sm text-foreground">
+                  {toonResult || "Fix malformed JSON to view TOON output"}
+                </p>
+              </div>
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary/80 text-foreground">
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </button>
+
+            <Card className="hidden md:block">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle className="text-base">TOON Output</CardTitle>
@@ -397,6 +440,67 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
           </div>
         )}
       </section>
+
+      <MobileFullScreenDrawer
+        open={isCompareDrawerOpen}
+        onClose={() => setIsCompareDrawerOpen(false)}
+        title="Compare Results"
+        backLabel="Editors"
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            {!leftValidation.ok || !rightValidation.ok
+              ? "Fix malformed JSON in highlighted red lines before comparing."
+              : differences.length === 0
+                ? "No differences found. JSON documents match."
+                : `${differences.length} difference${differences.length === 1 ? "" : "s"} found`}
+          </p>
+          {differences.map((difference) => (
+            <div
+              key={`${difference.path}-${difference.left}-${difference.right}`}
+              className="rounded-2xl border border-border/70 bg-card/90 p-3.5 space-y-1 shadow-2xs"
+            >
+              <p className="font-mono text-xs text-muted-foreground">
+                {difference.path}
+              </p>
+              <p className="text-xs">
+                <span className="font-semibold text-rose-600">Left:</span>{" "}
+                <code className="break-all">{difference.left}</code>
+              </p>
+              <p className="text-xs">
+                <span className="font-semibold text-emerald-600">Right:</span>{" "}
+                <code className="break-all">{difference.right}</code>
+              </p>
+            </div>
+          ))}
+        </div>
+      </MobileFullScreenDrawer>
+
+      <MobileFullScreenDrawer
+        open={isToonDrawerOpen}
+        onClose={() => setIsToonDrawerOpen(false)}
+        title="TOON Output"
+        backLabel="Source"
+        rightAction={renderCopyButton("toon-drawer", toonResult)}
+      >
+        <div className="space-y-3">
+          <Textarea
+            value={toonResult}
+            readOnly
+            className={cn(
+              "min-h-[60dvh] font-mono text-base",
+              !toonResult ? "opacity-70" : null,
+            )}
+            aria-label="TOON drawer output"
+            placeholder="Provide valid JSON in the source editor to generate TOON output."
+          />
+          {(toonSource === "left" ? leftIssue : rightIssue) ? (
+            <p className="text-sm text-rose-700">
+              Fix malformed JSON in the selected source to generate TOON output.
+            </p>
+          ) : null}
+        </div>
+      </MobileFullScreenDrawer>
     </ToolPageLayout>
   );
 }

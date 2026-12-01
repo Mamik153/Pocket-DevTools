@@ -4,6 +4,7 @@ import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzon
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import {
   downloadBytes,
@@ -169,10 +170,20 @@ export function MetadataPanel({ onActiveChange }: { onActiveChange?: (active: bo
       </div>
 
       {loading && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Reading PDF metadata…
-        </p>
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label="Reading PDF metadata"
+          className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2"
+        >
+          <span className="sr-only">Reading PDF metadata</span>
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div key={index} className="space-y-2">
+              <Skeleton className="h-3.5 w-24 rounded-md" />
+              <Skeleton className="h-10 w-full rounded-xl" />
+            </div>
+          ))}
+        </div>
       )}
 
       {failure && (

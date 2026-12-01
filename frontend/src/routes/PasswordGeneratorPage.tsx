@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
-import { Check, Copy, KeyRound, RefreshCw } from "lucide-react";
+import { Check, ChevronRight, Copy, KeyRound, RefreshCw } from "lucide-react";
 import { CipherOutputBox } from "@/components/common/CipherOutput";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { isMobileViewport, MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
 import { Switch } from "@/components/ui/switch";
 
 const LOWERCASE = "abcdefghijklmnopqrstuvwxyz";
@@ -248,6 +249,8 @@ export function PasswordGeneratorPage() {
 
   const strength = getStrength(entropy);
 
+  const [isResultDrawerOpen, setIsResultDrawerOpen] = useState(false);
+
   const generate = () => {
     const result = buildPassword(length, selectedSets, options);
     setPassword(result.password);
@@ -255,6 +258,9 @@ export function PasswordGeneratorPage() {
     setCopied(false);
     setSpinCount((c) => c + 1);
     setRevealKey((k) => k + 1);
+    if (!result.error && isMobileViewport()) {
+      setIsResultDrawerOpen(true);
+    }
   };
 
   const copyToClipboard = async () => {
@@ -327,10 +333,45 @@ export function PasswordGeneratorPage() {
                 </div>
               ))}
             </div>
+
+            <div className="md:hidden pt-1">
+              <Button onClick={generate} className="w-full rounded-full">
+                <RefreshCw
+                  className="h-4 w-4 transition-transform duration-300 motion-reduce:transition-none"
+                  style={{ transform: `rotate(${spinCount * 180}deg)` }}
+                />
+                Generate Password
+              </Button>
+            </div>
           </CardContent>
         </Card>
 
-        <Card>
+        {/* Mobile: Quick card trigger to inspect Password in full-screen drawer */}
+        <button
+          type="button"
+          data-cuelume-tap=""
+          onClick={() => setIsResultDrawerOpen(true)}
+          className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
+        >
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                Generated Password
+              </p>
+              <span className={`text-[11px] font-semibold ${strength.toneClass}`}>
+                {strength.label}
+              </span>
+            </div>
+            <p className="mt-0.5 truncate font-mono text-sm text-foreground">
+              {password || "Tap Generate Password"}
+            </p>
+          </div>
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary/80 text-foreground">
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </button>
+
+        <Card className="hidden md:block">
           <CardHeader>
             <CardTitle>Generated password</CardTitle>
             <CardDescription>Use Generate to create a fresh value with your selected rules.</CardDescription>
@@ -384,6 +425,71 @@ export function PasswordGeneratorPage() {
           </CardContent>
         </Card>
       </section>
+
+      <MobileFullScreenDrawer
+        open={isResultDrawerOpen}
+        onClose={() => setIsResultDrawerOpen(false)}
+        title="Generated Password"
+        backLabel="Rules"
+        rightAction={
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={copyToClipboard}
+            disabled={!password}
+            className="h-8 rounded-full px-3 text-xs"
+          >
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-emerald-600" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" />
+            )}
+            {copied ? "Copied" : "Copy"}
+          </Button>
+        }
+        footer={
+          <Button onClick={generate} className="w-full rounded-full">
+            <RefreshCw
+              className="h-4 w-4 transition-transform duration-300"
+              style={{ transform: `rotate(${spinCount * 180}deg)` }}
+            />
+            Generate New Password
+          </Button>
+        }
+      >
+        <div className="space-y-4">
+          <CipherOutputBox
+            value={password}
+            triggerKey={revealKey}
+            ariaLabel="Generated password drawer"
+            placeholder="Adjust settings and tap Generate…"
+            singleLine
+            showCopyButton={false}
+            statusText="Encrypting"
+          />
+          <div className="rounded-2xl border border-border/70 bg-card/80 p-4 space-y-2.5 text-sm text-muted-foreground">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+              <div
+                className={`h-full rounded-full transition-[width,background-color] duration-300 ${strength.barClass}`}
+                style={{ width: `${strength.pct}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-xs">
+              <span>Strength</span>
+              <span className={`font-semibold ${strength.toneClass}`}>{strength.label}</span>
+            </div>
+            <div className="flex items-center justify-between text-xs">
+              <span>Character pool</span>
+              <span className="font-medium text-foreground">{characterPool.length}</span>
+            </div>
+            <div className="flex items-center justify-between text-xs">
+              <span>Estimated entropy</span>
+              <span className="font-medium text-foreground">{formatEntropy(entropy)}</span>
+            </div>
+          </div>
+          {error ? <p className="text-sm text-rose-700">{error}</p> : null}
+        </div>
+      </MobileFullScreenDrawer>
     </ToolPageLayout>
   );
 }

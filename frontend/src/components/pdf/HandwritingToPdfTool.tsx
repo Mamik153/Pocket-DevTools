@@ -20,6 +20,7 @@ import { ImagePreviewDialog, type PreviewableImage } from "@/components/image/Im
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -383,10 +384,20 @@ export function HandwritingToPdfTool({
       )}
 
       {loadingFiles && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Preparing pages…
-        </p>
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label="Preparing pages"
+          className="grid gap-6 lg:grid-cols-12 items-start"
+        >
+          <span className="sr-only">Preparing pages</span>
+          <Skeleton className="h-[400px] w-full rounded-2xl lg:col-span-6" />
+          <div className="space-y-3 rounded-2xl border border-border bg-card p-4 lg:col-span-6">
+            <Skeleton className="h-5 w-36 rounded-lg" />
+            <Skeleton className="h-44 w-full rounded-xl" />
+            <Skeleton className="h-10 w-36 rounded-xl" />
+          </div>
+        </div>
       )}
 
       {failure && (

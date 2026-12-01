@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import {
   downloadBytes,
@@ -332,10 +333,21 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
       </div>
 
       {loading && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Rendering preview…
-        </p>
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label="Rendering preview"
+          className="grid gap-6 lg:grid-cols-12 items-start"
+        >
+          <span className="sr-only">Rendering preview</span>
+          <Skeleton className="h-[420px] w-full rounded-2xl lg:col-span-7" />
+          <div className="space-y-3 rounded-2xl border border-border bg-card p-4 lg:col-span-5">
+            <Skeleton className="h-5 w-32 rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-24 w-full rounded-xl" />
+          </div>
+        </div>
       )}
 
       {failure && (

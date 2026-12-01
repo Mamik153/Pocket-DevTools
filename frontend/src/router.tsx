@@ -2,6 +2,7 @@ import { createRootRoute, createRoute, createRouter, redirect, Outlet } from "@t
 import { lazy, Suspense } from "react";
 import type { ComponentType } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { RouteSkeleton } from "@/components/ui/skeleton";
 import { HomePage } from "@/routes/HomePage";
 
 const MarkdownToPdfPage = lazy(() =>
@@ -153,11 +154,7 @@ const AudioConverterPage = lazy(() =>
 );
 
 function RouteLoadingFallback() {
-  return (
-    <section className="py-8">
-      <p className="text-base text-muted-foreground text-center">Loading tool...</p>
-    </section>
-  );
+  return <RouteSkeleton />;
 }
 
 function withLazySuspense(PageComponent: ComponentType) {

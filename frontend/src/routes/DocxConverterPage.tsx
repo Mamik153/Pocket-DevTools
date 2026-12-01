@@ -5,12 +5,15 @@ import type { LucideIcon } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { DocxToMarkdownPanel } from "@/components/docx/DocxToMarkdownPanel";
 import { DocxToPdfPanel } from "@/components/docx/DocxToPdfPanel";
+import { SQUIRCLE_GRADIENTS, type ToolAccentTone } from "@/config/toolVisuals";
+import { cn } from "@/lib/utils";
 
 interface DocxMode {
   slug: "to-pdf" | "to-markdown";
   label: string;
   description: string;
   icon: LucideIcon;
+  tone: ToolAccentTone;
   Panel: ({ onActiveChange }: { onActiveChange?: (active: boolean) => void }) => React.JSX.Element;
 }
 
@@ -20,6 +23,7 @@ const MODES: DocxMode[] = [
     label: "To PDF",
     description: "Keeps the document's own fonts, margins and page breaks.",
     icon: FileType,
+    tone: "blue",
     Panel: DocxToPdfPanel,
   },
   {
@@ -27,12 +31,13 @@ const MODES: DocxMode[] = [
     label: "To Markdown",
     description: "Headings, lists, tables and links preserved. Images exported alongside.",
     icon: FileCode,
+    tone: "violet",
     Panel: DocxToMarkdownPanel,
   },
 ];
 
 const PrivacyNote = () => (
-  <p className="flex items-start gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+  <p className="flex items-start gap-2 rounded-2xl md:rounded-xl border border-border bg-card px-4 py-3 text-xs sm:text-sm">
     <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
     <span>
       Every conversion runs entirely inside your browser. Your files are never uploaded, never
@@ -51,7 +56,45 @@ export function DocxConverterIndex() {
     >
       <div className="space-y-5">
         <PrivacyNote />
-        <ul className="grid gap-4 sm:grid-cols-2 stagger-list">
+        <div className="md:hidden rounded-2xl border border-border/70 bg-card/90 px-3.5 py-1 shadow-xs">
+          {MODES.map(({ slug, label, description, icon: Icon, tone }, idx) => (
+            <Link
+              key={slug}
+              data-cuelume-navigate=""
+              to={`/docx-converter/${slug}` as "/docx-converter/to-pdf"}
+              className="group block rounded-xl transition-colors active:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <div
+                className={cn(
+                  "flex items-center gap-3 py-2.5",
+                  idx < MODES.length - 1 && "border-b border-border/50",
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] bg-gradient-to-br shadow-sm",
+                    SQUIRCLE_GRADIENTS[tone],
+                  )}
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-semibold tracking-tight text-foreground group-hover:text-primary">
+                    {label}
+                  </span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {description}
+                  </span>
+                </span>
+                <span className="shrink-0 rounded-full bg-secondary/90 px-3.5 py-1 text-xs font-bold text-primary">
+                  Open
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        <ul className="hidden md:grid gap-4 sm:grid-cols-2 stagger-list">
           {MODES.map(({ slug, label, description, icon: Icon }) => (
             <li key={slug}>
               <Link

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2, Printer, X } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatBytes } from "@/lib/pdf";
 
 export function DocxToPdfPanel({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
@@ -174,10 +175,22 @@ export function DocxToPdfPanel({ onActiveChange }: { onActiveChange?: (active: b
       )}
 
       {isRendering && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Rendering document preview…
-        </p>
+        <div
+          role="status"
+          aria-busy="true"
+          aria-live="polite"
+          aria-label="Rendering document preview"
+          className="mx-auto max-w-3xl space-y-4 rounded-2xl border border-border bg-card p-6 sm:p-8"
+        >
+          <span className="sr-only">Rendering document preview</span>
+          <Skeleton className="h-7 w-2/3 rounded-lg" />
+          <Skeleton className="h-4 w-full rounded-md" />
+          <Skeleton className="h-4 w-11/12 rounded-md" />
+          <Skeleton className="h-4 w-4/5 rounded-md" />
+          <Skeleton className="h-44 w-full rounded-xl" />
+          <Skeleton className="h-4 w-full rounded-md" />
+          <Skeleton className="h-4 w-3/4 rounded-md" />
+        </div>
       )}
 
       {/*
