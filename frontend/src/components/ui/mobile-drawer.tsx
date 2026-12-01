@@ -1,8 +1,22 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { ChevronLeft, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+interface MobileDrawerState {
+  inDrawer: boolean;
+  settled: boolean;
+}
+
+const MobileDrawerContext = createContext<MobileDrawerState>({
+  inDrawer: false,
+  settled: true,
+});
+
+export function useMobileDrawerState(): MobileDrawerState {
+  return useContext(MobileDrawerContext);
+}
 
 export function isMobileViewport(): boolean {
   if (typeof window === "undefined") return false;
@@ -32,9 +46,13 @@ export function MobileFullScreenDrawer({
 }: MobileFullScreenDrawerProps) {
   const prefersReducedMotion = useReducedMotion();
   const scrollBodyRef = useRef<HTMLDivElement>(null);
+  const [settled, setSettled] = useState(false);
 
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setSettled(false);
+      return;
+    }
     if (scrollBodyRef.current) {
       scrollBodyRef.current.scrollTop = 0;
     }
@@ -43,8 +61,17 @@ export function MobileFullScreenDrawer({
         scrollBodyRef.current.scrollTop = 0;
       }
     });
-    return () => window.cancelAnimationFrame(frameId);
-  }, [open]);
+    if (prefersReducedMotion) {
+      setSettled(true);
+      return () => window.cancelAnimationFrame(frameId);
+    }
+    // Guarantee settled becomes true even if onAnimationComplete is skipped.
+    const settleTimer = window.setTimeout(() => setSettled(true), 240);
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.clearTimeout(settleTimer);
+    };
+  }, [open, prefersReducedMotion]);
 
   useEffect(() => {
     if (!open) return;
@@ -65,7 +92,8 @@ export function MobileFullScreenDrawer({
           initial={prefersReducedMotion ? false : { x: "100%", opacity: 0.92 }}
           animate={{ x: 0, opacity: 1 }}
           exit={prefersReducedMotion ? undefined : { x: "100%", opacity: 0.92 }}
-          transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          onAnimationComplete={() => setSettled(true)}
           className={cn(
             "fixed inset-0 z-50 flex flex-col overflow-x-hidden bg-background/98 backdrop-blur-2xl md:hidden",
             className,
@@ -101,18 +129,20 @@ export function MobileFullScreenDrawer({
             </div>
           </header>
 
-          <div
-            ref={scrollBodyRef}
-            className="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
-          >
-            {children}
-          </div>
-
-          {footer ? (
-            <div className="shrink-0 border-t border-border/60 bg-card/90 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
-              {footer}
+          <MobileDrawerContext.Provider value={{ inDrawer: true, settled }}>
+            <div
+              ref={scrollBodyRef}
+              className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+            >
+              {children}
             </div>
-          ) : null}
+
+            {footer ? (
+              <div className="shrink-0 border-t border-border/60 bg-card/90 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
+                {footer}
+              </div>
+            ) : null}
+          </MobileDrawerContext.Provider>
         </motion.div>
       ) : null}
     </AnimatePresence>
@@ -227,7 +257,7 @@ export function MobileBottomDrawer({
 
             <div
               ref={scrollBodyRef}
-              className="max-h-[65dvh] overflow-y-auto hide-scrollbar"
+              className="max-h-[65dvh] overflow-y-auto overflow-x-hidden hide-scrollbar"
             >
               {children}
             </div>

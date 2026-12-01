@@ -44,7 +44,7 @@ export function UrlEncoderDecoderPage() {
       title="URL Encoder/Decoder"
       description="Encode unsafe URL characters or decode encoded strings for easier inspection."
     >
-      <section className="grid gap-4 lg:grid-cols-2">
+      <section className="grid min-w-0 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -56,7 +56,7 @@ export function UrlEncoderDecoderPage() {
             <Textarea
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              className="min-h-[180px] md:min-h-[260px] font-mono text-base md:text-sm"
+              className="min-h-[180px] md:min-h-[260px] w-full max-w-full [overflow-wrap:anywhere] font-mono text-base md:text-sm"
               aria-label="URL input"
             />
             <div className="flex flex-wrap gap-2">
@@ -68,7 +68,7 @@ export function UrlEncoderDecoderPage() {
                 Load Sample
               </Button>
             </div>
-            {error ? <p className="text-sm text-rose-700">{error}</p> : null}
+            {error ? <p className="text-sm text-rose-700 [overflow-wrap:anywhere]">{error}</p> : null}
           </CardContent>
         </Card>
 
@@ -76,7 +76,7 @@ export function UrlEncoderDecoderPage() {
           type="button"
           data-cuelume-tap=""
           onClick={() => setIsResultDrawerOpen(true)}
-          className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
+          className="md:hidden flex min-w-0 max-w-full w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
         >
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-primary">

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Reorder } from "framer-motion";
 import { Download, Loader2, X } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
+import { PanelToolbar } from "@/components/common/PanelToolbar";
 import { ReorderableRow } from "@/components/pdf/ReorderableRow";
 import { Button } from "@/components/ui/button";
 import { downloadBytes, formatBytes, inspectPdf, mergePdfs, moveItem } from "@/lib/pdf";
@@ -80,36 +81,43 @@ export function MergePanel({ onActiveChange }: { onActiveChange?: (active: boole
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
-        <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-          {progress
-            ? `Merging file ${progress.done} of ${progress.total}`
-            : pendingCount > 0
-              ? `Checking ${pendingCount} file${pendingCount === 1 ? "" : "s"}…`
-              : `${usable.length} PDF${usable.length === 1 ? "" : "s"} ready to merge`}
-        </p>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <FileDropzone
-            compact
-            multiple
-            label="Add more PDFs"
-            onAccept={(files) => void addFiles(files)}
-          />
+      <PanelToolbar
+        summary={
+          <p className="text-sm font-medium text-muted-foreground tabular-nums" aria-live="polite">
+            {progress
+              ? `Merging file ${progress.done} of ${progress.total}`
+              : pendingCount > 0
+                ? `Checking ${pendingCount} file${pendingCount === 1 ? "" : "s"}…`
+                : `${usable.length} PDF${usable.length === 1 ? "" : "s"} ready to merge`}
+          </p>
+        }
+        secondaryActions={
+          <>
+            <FileDropzone
+              compact
+              multiple
+              label="Add more PDFs"
+              onAccept={(files) => void addFiles(files)}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              className="sm:border-transparent sm:bg-transparent sm:shadow-none sm:hover:bg-secondary/50"
+              disabled={progress !== null}
+              onClick={() => {
+                setRows([]);
+                setFailure(null);
+              }}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              Clear
+            </Button>
+          </>
+        }
+        primaryAction={
           <Button
-            variant="ghost"
             size="sm"
-            disabled={progress !== null}
-            onClick={() => {
-              setRows([]);
-              setFailure(null);
-            }}
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-            Clear
-          </Button>
-          <Button
-            size="sm"
+            className="h-10 sm:h-9"
             onClick={() => void onExport()}
             disabled={usable.length < 2 || progress !== null}
           >
@@ -120,8 +128,8 @@ export function MergePanel({ onActiveChange }: { onActiveChange?: (active: boole
             )}
             Export merged PDF
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {failure && (
         <p role="alert" className="text-sm text-destructive">

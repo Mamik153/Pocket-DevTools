@@ -102,7 +102,7 @@ export function TimestampConverterPage() {
       title="Timestamp Converter"
       description="Convert epoch timestamps and local date-time values in both directions."
     >
-      <section className="grid gap-4 lg:grid-cols-2">
+      <section className="grid min-w-0 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

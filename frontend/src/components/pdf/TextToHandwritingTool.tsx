@@ -447,11 +447,11 @@ export function TextToHandwritingTool({
           opens the preview without unmounting the Textarea or dropping focus. */}
       <div
         className={
-          showWorkspace ? "grid gap-6 lg:grid-cols-12 items-start" : "mx-auto max-w-2xl"
+          showWorkspace ? "grid min-w-0 gap-6 lg:grid-cols-12 items-start" : "mx-auto max-w-2xl"
         }
       >
         {/* Left Column: Input + Live Page Previews */}
-        <div className={showWorkspace ? "space-y-3 lg:col-span-7" : "space-y-3"}>
+        <div className={showWorkspace ? "min-w-0 space-y-3 lg:col-span-7" : "min-w-0 space-y-3"}>
           {inputMode === "text" ? (
             <Textarea
               value={text}

@@ -61,8 +61,8 @@ export function AppLayout() {
           <main
             ref={mainRef}
             className={cn(
-              "mx-auto w-full min-h-0 flex-1 border border-border/70 rounded-2xl sm:rounded-3xl relative bg-card/65 backdrop-blur-md shadow-glass",
-              isHomeRoute ? "overflow-visible" : "overflow-y-auto hide-scrollbar",
+              "mx-auto w-full min-w-0 min-h-0 flex-1 border border-border/70 rounded-2xl sm:rounded-3xl relative bg-card/65 backdrop-blur-md shadow-glass",
+              isHomeRoute ? "overflow-visible" : "overflow-y-auto overflow-x-hidden hide-scrollbar",
             )}
           >
             <Outlet />

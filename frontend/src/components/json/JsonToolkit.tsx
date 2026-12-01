@@ -236,7 +236,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
       <section className="space-y-4 pb-4 max-w-7xl mx-auto">
         {/* Compact Mode & Primary Action Bar */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 rounded-2xl md:rounded-xl border border-border bg-card px-3.5 py-3 md:px-4">
-          <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar scroll-fade-x scroll-fade-x-mobile-only py-0.5">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 py-0.5">
             <Braces className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             {MODE_CONFIG.map((modeOption) => (
               <Button
@@ -291,16 +291,16 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
                 {differences.map((difference) => (
                   <div
                     key={`${difference.path}-${difference.left}-${difference.right}`}
-                    className="rounded-md border border-border/70 bg-secondary/20 p-3"
+                    className="min-w-0 rounded-md border border-border/70 bg-secondary/20 p-3"
                   >
-                    <p className="font-mono text-xs text-muted-foreground">
+                    <p className="font-mono text-xs text-muted-foreground break-all">
                       {difference.path}
                     </p>
-                    <p className="text-sm">
+                    <p className="text-sm break-words [overflow-wrap:anywhere]">
                       <span className="font-semibold">Left:</span>{" "}
                       <code>{difference.left}</code>
                     </p>
-                    <p className="text-sm">
+                    <p className="text-sm break-words [overflow-wrap:anywhere]">
                       <span className="font-semibold">Right:</span>{" "}
                       <code>{difference.right}</code>
                     </p>
@@ -313,27 +313,8 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
 
         {/* Mode-specific side-by-side workspace */}
         {mode === "toon" ? (
-          <div className="grid gap-4 lg:grid-cols-2 items-start">
-            <button
-              type="button"
-              data-cuelume-tap=""
-              onClick={() => setIsToonDrawerOpen(true)}
-              className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                  TOON Output
-                </p>
-                <p className="mt-0.5 truncate font-mono text-sm text-foreground">
-                  {toonResult || "Fix malformed JSON to view TOON output"}
-                </p>
-              </div>
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary/80 text-foreground">
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </span>
-            </button>
-
-            <Card className="hidden md:block">
+          <div className="grid min-w-0 gap-4 lg:grid-cols-2 items-start">
+            <Card>
               <CardHeader className="pb-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle className="text-base">
@@ -381,7 +362,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
               type="button"
               data-cuelume-tap=""
               onClick={() => setIsToonDrawerOpen(true)}
-              className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
+              className="md:hidden flex min-w-0 max-w-full w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
             >
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold uppercase tracking-wider text-primary">

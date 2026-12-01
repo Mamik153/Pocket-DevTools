@@ -3,7 +3,7 @@ import { Check, ChevronRight, Copy, Fingerprint, RefreshCw } from "lucide-react"
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { isMobileViewport, MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
+import { isMobileViewport, MobileFullScreenDrawer, useMobileDrawerState } from "@/components/ui/mobile-drawer";
 import { useCipherReveal } from "@/hooks/useCipherReveal";
 
 const MAX_UUID_COUNT = 50;
@@ -24,6 +24,73 @@ const createUuid = () => {
   }
   return fallbackUuid();
 };
+
+function UuidDrawerList({
+  uuids,
+  runId,
+  copiedRowIdx,
+  onCopyRow,
+}: {
+  uuids: string[];
+  runId: number;
+  copiedRowIdx: number | null;
+  onCopyRow: (idx: number) => void;
+}) {
+  const { inDrawer, settled } = useMobileDrawerState();
+  const { frames, isScrambling } = useCipherReveal(uuids, {
+    triggerKey: runId,
+    preservePattern: UUID_PRESERVE_PATTERN,
+    durationMs: 560,
+    ready: inDrawer ? settled : true,
+  });
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2 px-1">
+        <p className="text-xs text-muted-foreground">
+          Tap any UUID row to copy it to your clipboard.
+        </p>
+        <span
+          className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+            isScrambling
+              ? "bg-emerald-500/15 text-emerald-700"
+              : "bg-secondary text-muted-foreground"
+          }`}
+        >
+          {isScrambling ? "DECRYPTING" : `${uuids.length} READY`}
+        </span>
+      </div>
+      <ul className="space-y-2">
+        {frames.map((row, idx) => {
+          const isRowCopied = copiedRowIdx === idx;
+          return (
+            <li key={idx}>
+              <button
+                type="button"
+                onClick={() => onCopyRow(idx)}
+                className="flex min-w-0 w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 px-3.5 py-3 text-left font-mono text-xs shadow-2xs active:scale-[0.985] transition-transform"
+              >
+                <span className="min-w-0 flex-1 break-all tabular-nums">
+                  <span className="text-foreground">{row.resolved}</span>
+                  {row.cipher ? (
+                    <span className="text-emerald-600 font-semibold">{row.cipher}</span>
+                  ) : null}
+                </span>
+                <span className="shrink-0 text-muted-foreground">
+                  {isRowCopied ? (
+                    <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
 
 export function UuidGeneratorPage() {
   const [countInput, setCountInput] = useState("5");
@@ -84,28 +151,8 @@ export function UuidGeneratorPage() {
       title="UUID Generator"
       description="Generate one or many RFC4122-style UUIDs for IDs, seeds, and test data."
     >
-      <section className="grid gap-4 lg:grid-cols-2">
-        {/* Mobile: Quick card trigger to view generated UUIDs in full-screen drawer */}
-        <button
-          type="button"
-          data-cuelume-tap=""
-          onClick={() => setIsResultDrawerOpen(true)}
-          className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
-        >
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-              {uuids.length} UUID{uuids.length === 1 ? "" : "s"} Ready
-            </p>
-            <p className="mt-0.5 truncate font-mono text-sm text-foreground">
-              {uuids[0]}
-            </p>
-          </div>
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary/80 text-foreground">
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
-          </span>
-        </button>
-
-        <Card className="hidden md:block">
+      <section className="grid min-w-0 gap-4 lg:grid-cols-2">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Fingerprint className="h-4 w-4" /> Generate
@@ -123,12 +170,12 @@ export function UuidGeneratorPage() {
                 max={MAX_UUID_COUNT}
                 value={countInput}
                 onChange={(event) => setCountInput(event.target.value)}
-                className="h-10 w-full rounded-md border border-input bg-background/50 px-3 text-sm"
+                className="h-10 w-full rounded-md border border-input bg-background/50 px-3 text-base sm:text-sm"
                 aria-label="UUID count"
               />
             </label>
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={generate}>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+              <Button onClick={generate} className="col-span-2 sm:col-span-1">
                 <RefreshCw
                   className="h-4 w-4 transition-transform duration-300 motion-reduce:transition-none"
                   style={{ transform: `rotate(${spinCount * 180}deg)` }}
@@ -156,7 +203,7 @@ export function UuidGeneratorPage() {
           type="button"
           data-cuelume-tap=""
           onClick={() => setIsResultDrawerOpen(true)}
-          className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
+          className="md:hidden flex min-w-0 max-w-full w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
         >
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-primary">
@@ -254,39 +301,12 @@ export function UuidGeneratorPage() {
           </Button>
         }
       >
-        <div className="space-y-2">
-          <p className="text-xs text-muted-foreground px-1">
-            Tap any UUID row to copy it to your clipboard.
-          </p>
-          <ul className="space-y-2">
-            {frames.map((row, idx) => {
-              const isRowCopied = copiedRowIdx === idx;
-              return (
-                <li key={idx}>
-                  <button
-                    type="button"
-                    onClick={() => void copyRow(idx)}
-                    className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 px-3.5 py-3 text-left font-mono text-xs shadow-2xs active:scale-[0.985] transition-transform"
-                  >
-                    <span className="min-w-0 flex-1 truncate tabular-nums">
-                      <span className="text-foreground">{row.resolved}</span>
-                      {row.cipher ? (
-                        <span className="text-emerald-600 font-semibold">{row.cipher}</span>
-                      ) : null}
-                    </span>
-                    <span className="shrink-0 text-muted-foreground">
-                      {isRowCopied ? (
-                        <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                      ) : (
-                        <Copy className="h-4 w-4" aria-hidden="true" />
-                      )}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <UuidDrawerList
+          uuids={uuids}
+          runId={runId}
+          copiedRowIdx={copiedRowIdx}
+          onCopyRow={(idx) => void copyRow(idx)}
+        />
       </MobileFullScreenDrawer>
     </ToolPageLayout>
   );

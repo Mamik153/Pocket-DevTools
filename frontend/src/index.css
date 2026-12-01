@@ -250,6 +250,7 @@ body {
 
 .json-editor-input-wrap {
   position: relative;
+  min-width: 0;
 }
 
 .json-editor-error-highlight {
@@ -271,12 +272,18 @@ body {
   background: transparent;
   color: hsl(var(--foreground));
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.875rem;
+  font-size: 1rem;
   line-height: 24px;
   padding: 8px 12px;
   outline: none;
   position: relative;
   z-index: 2;
+}
+
+@media (min-width: 768px) {
+  .json-editor-textarea {
+    font-size: 0.875rem;
+  }
 }
 
 .json-editor-textarea::placeholder {

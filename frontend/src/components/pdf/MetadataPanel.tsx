@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Eraser, Loader2, Save, ShieldCheck, X } from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
+import { PanelToolbar } from "@/components/common/PanelToolbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -129,45 +130,56 @@ export function MetadataPanel({ onActiveChange }: { onActiveChange?: (active: bo
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
-        <div className="text-sm min-w-0">
-          <span className="font-medium">{file.name}</span>{" "}
-          <span className="text-muted-foreground tabular-nums">
-            · {formatBytes(file.size)}
-            {pageCount !== null ? ` · ${pageCount} page${pageCount === 1 ? "" : "s"}` : ""}
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {pageCount !== null && !loading && (
-            <Button type="button" variant="outline" size="sm" onClick={clearAll}>
-              <Eraser className="h-4 w-4" aria-hidden="true" />
-              Clear all fields
+      <PanelToolbar
+        summary={
+          <div className="text-sm min-w-0">
+            <span className="break-words font-medium">{file.name}</span>{" "}
+            <span className="text-muted-foreground tabular-nums">
+              · {formatBytes(file.size)}
+              {pageCount !== null ? ` · ${pageCount} page${pageCount === 1 ? "" : "s"}` : ""}
+            </span>
+          </div>
+        }
+        secondaryActions={
+          <>
+            {pageCount !== null && !loading && (
+              <Button type="button" variant="outline" size="sm" onClick={clearAll}>
+                <Eraser className="h-4 w-4" aria-hidden="true" />
+                Reset fields
+              </Button>
+            )}
+            <FileDropzone compact label="Change PDF" onAccept={(files) => void onAccept(files)} />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="sm:border-transparent sm:bg-transparent sm:shadow-none sm:hover:bg-secondary/50"
+              onClick={() => {
+                requestIdRef.current += 1;
+                setFile(null);
+                setPageCount(null);
+                setFailure(null);
+                setResultBytes(null);
+              }}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              Clear
             </Button>
-          )}
-          <FileDropzone compact label="Change PDF" onAccept={(files) => void onAccept(files)} />
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              requestIdRef.current += 1;
-              setFile(null);
-              setPageCount(null);
-              setFailure(null);
-              setResultBytes(null);
-            }}
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-            Clear
-          </Button>
-          {resultBytes && (
-            <Button size="sm" onClick={() => downloadBytes(resultBytes, `metadata-${file.name}`)}>
+          </>
+        }
+        primaryAction={
+          resultBytes ? (
+            <Button
+              size="sm"
+              className="h-10 sm:h-9"
+              onClick={() => downloadBytes(resultBytes, `metadata-${file.name}`)}
+            >
               <Download className="h-4 w-4" aria-hidden="true" />
               Download PDF
             </Button>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       {loading && (
         <div

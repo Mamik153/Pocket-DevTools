@@ -270,7 +270,7 @@ export function AudioConverterPage() {
     <ToolPageLayout
       title="Audio Converter"
       description="Convert audio between popular formats. Files are processed in this browser and never uploaded."
-      className="overflow-x-auto min-h-full"
+      className="min-h-full"
     >
       <audio
         ref={audioRef}
@@ -286,7 +286,7 @@ export function AudioConverterPage() {
           setWaveform(Array(24).fill(4));
         }}
       />
-      <div className={`mx-auto w-full max-w-3xl space-y-5 ${player ? "pb-32" : "pb-0"}`}>
+      <div className={`mx-auto w-full max-w-3xl space-y-5 ${player ? (expanded ? "pb-56 sm:pb-52" : "pb-24") : "pb-2"}`}>
         <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7">
           <div className="mb-5 flex items-center gap-3">
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary">
@@ -385,8 +385,8 @@ export function AudioConverterPage() {
             <p className="mb-4 text-sm text-muted-foreground">
               {formatBytes(source?.size ?? 0)} <span aria-hidden="true">→</span> {formatBytes(output.file.size)}
             </p>
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={() => downloadBlob(output.file, output.file.name)}>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+              <Button className="col-span-2 sm:col-span-1" onClick={() => downloadBlob(output.file, output.file.name)}>
                 <Download className="h-4 w-4" />Download {target.toUpperCase()}
               </Button>
               <Button variant="outline" onClick={() => playFile(output.file, output.url)}>
@@ -414,11 +414,11 @@ export function AudioConverterPage() {
                 setExpanded(true);
               }
             }}
-            className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] sm:px-4"
+            className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] sm:px-4"
           >
             <motion.div
               layout
-              animate={{ width: expanded ? "100%" : 58, height: expanded ? "auto" : 58, borderRadius: expanded ? 36 : 999 }}
+              animate={{ width: expanded ? "100%" : 58, height: expanded ? "auto" : 58, borderRadius: expanded ? 28 : 999 }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.32, ease: [0.16, 1, 0.3, 1], layout: { duration: prefersReducedMotion ? 0 : 0.32, ease: [0.16, 1, 0.3, 1] } }}
               onAnimationComplete={() => {
                 if (expanded && playOnOpenRef.current) {
@@ -442,7 +442,7 @@ export function AudioConverterPage() {
                 </button>
               ) : (
                 <>
-                  <div className="flex min-h-[58px] items-center gap-3 px-3">
+                  <div className="flex min-h-[60px] items-center gap-3 px-4 py-1.5">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
                       <Music2 className="h-5 w-5" />
                     </span>
@@ -464,12 +464,12 @@ export function AudioConverterPage() {
                 </>
               )}
               {expanded && (
-                <motion.div initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: prefersReducedMotion ? 0 : 0.2 }} className="px-5 pb-4">
+                <motion.div initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: prefersReducedMotion ? 0 : 0.2 }} className="px-4 pb-4 sm:px-5">
                   <div className="flex items-center justify-between text-xs tabular-nums text-muted-foreground">
                     <span>{clock(time)}</span><span>{clock(duration)}</span>
                   </div>
                   <input aria-label="Seek audio" type="range" min={0} max={duration || 0} step="0.1" value={time} onChange={(event) => seek(Number(event.target.value))} className="mt-1 h-1.5 w-full cursor-pointer accent-primary" />
-                  <div className="mt-3 flex items-center justify-center gap-5">
+                  <div className="mt-3 flex items-center justify-center gap-3 sm:gap-5">
                     <Button variant="ghost" aria-label="Back 10 seconds" className="h-11 min-w-12 rounded-full px-2 text-xs font-semibold" onClick={() => seek(time - 10)}>
                       −10s
                     </Button>

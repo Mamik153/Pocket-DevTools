@@ -337,14 +337,15 @@ export function RedactPanel({ onActiveChange }: { onActiveChange?: (active: bool
           <button data-cuelume-tap=""
             type="button"
             onClick={() => setDragToMark((prev) => !prev)}
-            className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex max-w-full items-center gap-2 rounded-xl border px-3 py-1.5 text-left text-xs font-medium transition-colors ${
               dragToMark
                 ? "border-primary/40 bg-primary/10 text-primary"
                 : "border-border bg-background text-muted-foreground hover:text-foreground"
             }`}
           >
-            <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
-            Drag to mark areas for permanent removal
+            <Eraser className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Drag to mark areas for permanent removal</span>
+            <span className="sm:hidden">Drag to mark areas</span>
           </button>
 
           <button data-cuelume-tap=""

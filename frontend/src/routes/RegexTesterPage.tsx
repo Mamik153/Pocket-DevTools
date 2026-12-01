@@ -55,7 +55,7 @@ export function RegexTesterPage() {
       title="Regex Tester"
       description="Try regular expressions against sample text and inspect exact match positions."
     >
-      <section className="grid gap-4 lg:grid-cols-12">
+      <section className="grid min-w-0 gap-4 lg:grid-cols-12">
         <Card className="lg:col-span-7">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -103,7 +103,7 @@ export function RegexTesterPage() {
           type="button"
           data-cuelume-tap=""
           onClick={() => setIsMatchesDrawerOpen(true)}
-          className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
+          className="md:hidden flex min-w-0 max-w-full w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
         >
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-primary">

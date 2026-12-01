@@ -284,7 +284,7 @@ export function PromptImproverPage() {
       title="Prompt Improver"
       description="Structure prompts using OpenAI and Google best practices — instructions first, clear delimiters, persona, tone, and optional context or few-shot examples."
     >
-      <section className="grid gap-4 lg:grid-cols-2 max-w-7xl mx-auto">
+      <section className="grid min-w-0 gap-4 lg:grid-cols-2 max-w-7xl mx-auto">
         {/* ── Left: Draft inputs ───────────────────────────────────── */}
         <Card>
           <CardHeader>
@@ -475,7 +475,7 @@ export function PromptImproverPage() {
           type="button"
           data-cuelume-tap=""
           onClick={() => setIsOutputDrawerOpen(true)}
-          className="md:hidden flex w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
+          className="md:hidden flex min-w-0 max-w-full w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-border/70 bg-card/90 p-4 text-left shadow-xs active:scale-[0.99] transition-transform"
         >
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-primary">
