@@ -691,10 +691,10 @@ export function FloatingWidgets() {
         </AnimatePresence>
       </motion.aside>
 
-      {/* Mobile: compact non-overlapping top-right quick utility triggers */}
+      {/* Mobile: compact non-overlapping top-right quick utility triggers aligned with Dynamic Island & Back pill */}
       <div
         data-cuelume-theme="bubble"
-        className="fixed right-3 top-3 z-30 flex md:hidden items-center gap-1 rounded-full border border-white/60 bg-card/85 p-1 shadow-glass backdrop-blur-xl"
+        className="fixed right-3.5 sm:right-4 top-[19px] sm:top-[21px] z-30 flex md:hidden items-center gap-1 rounded-full border border-white/60 bg-card/85 p-1 shadow-glass backdrop-blur-xl"
       >
         <button
           type="button"

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "@tanstack/react-router";
 import { Volume2, VolumeX } from "lucide-react";
 import { setEnabled, unlock } from "cuelume";
@@ -24,6 +24,16 @@ export function AppLayout() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const location = useLocation();
   const isHomeRoute = location.pathname === "/";
+  const mainRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+    if (typeof window !== "undefined") {
+      window.scrollTo(0, 0);
+    }
+  }, [location.pathname, location.searchStr]);
 
   const toggleSound = () => {
     const enabled = !soundEnabled;
@@ -49,6 +59,7 @@ export function AppLayout() {
 
         <div className="relative z-10 mx-auto flex h-full w-full flex-col bg-transparent">
           <main
+            ref={mainRef}
             className={cn(
               "mx-auto w-full min-h-0 flex-1 border border-border/70 rounded-2xl sm:rounded-3xl relative bg-card/65 backdrop-blur-md shadow-glass",
               isHomeRoute ? "overflow-visible" : "overflow-y-auto hide-scrollbar",

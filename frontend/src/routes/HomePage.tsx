@@ -46,7 +46,7 @@ import { tools } from "@/config/tools";
 import type { ToolId, ToolDefinition } from "@/config/tools";
 import { cn } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
@@ -216,12 +216,34 @@ export function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("all");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const homeScrollRef = useRef<HTMLElement>(null);
+  const searchDrawerBodyRef = useRef<HTMLDivElement>(null);
   const drawerSearchInputRef = useRef<HTMLInputElement>(null);
+
+  useLayoutEffect(() => {
+    if (homeScrollRef.current) {
+      homeScrollRef.current.scrollTop = 0;
+      setScrollTop(0);
+    }
+  }, [activeCategory]);
+
+  useLayoutEffect(() => {
+    if (!isSearchOpen) return;
+    if (searchDrawerBodyRef.current) {
+      searchDrawerBodyRef.current.scrollTop = 0;
+    }
+    const frameId = window.requestAnimationFrame(() => {
+      if (searchDrawerBodyRef.current) {
+        searchDrawerBodyRef.current.scrollTop = 0;
+      }
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [isSearchOpen, searchQuery]);
 
   useEffect(() => {
     if (!isSearchOpen) return;
     const focusTimer = window.setTimeout(() => {
-      drawerSearchInputRef.current?.focus();
+      drawerSearchInputRef.current?.focus({ preventScroll: true });
     }, 80);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -235,7 +257,8 @@ export function HomePage() {
     };
   }, [isSearchOpen]);
 
-  const isMinimized = !prefersReducedMotion && scrollTop > SCROLL_THRESHOLD;
+  const isScrolledDown = scrollTop > SCROLL_THRESHOLD;
+  const isMinimized = !prefersReducedMotion && isScrolledDown;
   const smoothOut: [number, number, number, number] = [0.22, 1, 0.36, 1];
   const scrollTween = { type: "tween" as const, duration: 0.3, ease: smoothOut };
 
@@ -342,23 +365,25 @@ export function HomePage() {
 
   return (
     <div className="relative h-full">
-      {/* Mobile: Compact Dynamic Island pill for product name */}
+      {/* Mobile: Compact Dynamic Island pill for product name (hides on scroll down) */}
       <motion.header
+        aria-hidden={isScrolledDown}
         initial={prefersReducedMotion ? false : { opacity: 0, y: -8, scale: 0.92 }}
         animate={{
-          opacity: 1,
-          y: 0,
-          scale: isMinimized ? 0.94 : 1,
+          opacity: isScrolledDown ? 0 : 1,
+          y: isScrolledDown && !prefersReducedMotion ? -18 : 0,
+          scale: isScrolledDown && !prefersReducedMotion ? 0.9 : 1,
         }}
-        transition={{ type: "spring", stiffness: 320, damping: 24 }}
+        transition={{ type: "spring", stiffness: 340, damping: 26 }}
         className={cn(
-          "fixed left-1/2 top-3 z-30 -translate-x-1/2 md:hidden rounded-full border border-white/70 bg-card/90 shadow-glass backdrop-blur-xl transition-[padding] duration-200",
-          isMinimized ? "px-3 py-1" : "px-3.5 py-1.5",
+          "fixed left-1/2 top-3 z-30 -translate-x-1/2 md:hidden rounded-full border border-white/70 bg-card/90 px-3.5 py-1.5 shadow-glass backdrop-blur-xl",
+          isScrolledDown ? "pointer-events-none" : "pointer-events-auto",
         )}
       >
         <Link
           data-cuelume-navigate=""
           to="/"
+          tabIndex={isScrolledDown ? -1 : undefined}
           className="inline-flex items-center gap-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/5 p-0.5">
@@ -441,7 +466,8 @@ export function HomePage() {
       </motion.header>
 
       <section
-        className="space-y-5 md:space-y-8 h-full overflow-y-auto px-0 md:px-10 pt-14 pb-24 md:pt-28 md:pb-12 hide-scrollbar"
+        ref={homeScrollRef}
+        className="space-y-5 md:space-y-8 h-full overflow-y-auto px-0 md:px-10 pt-[60px] pb-24 md:pt-28 md:pb-12 hide-scrollbar"
         onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
       >
         {/* Mobile Top Scrollable Category Pills (App Store style) */}
@@ -810,17 +836,17 @@ export function HomePage() {
         </p>
       </section>
 
-      {/* Mobile Floating Bottom Search Trigger Pill */}
+      {/* Mobile Floating Bottom Search Trigger Pill (compact width) */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 md:hidden px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
-        <div className="pointer-events-auto mx-auto flex max-w-md items-center gap-2 rounded-full border border-white/75 bg-card/90 p-1.5 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.22)] backdrop-blur-2xl">
+        <div className="pointer-events-auto mx-auto flex w-[min(17rem,calc(100vw-4rem))] items-center gap-1.5 rounded-full border border-white/75 bg-card/90 p-1 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.22)] backdrop-blur-2xl">
           <button
             type="button"
             data-cuelume-tap=""
             aria-label="Open tool search"
             onClick={() => setIsSearchOpen(true)}
-            className="flex h-10 flex-1 items-center gap-2.5 rounded-full bg-background/70 px-3.5 text-left text-base text-muted-foreground transition-colors active:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+            className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-background/70 px-3 text-left text-sm text-muted-foreground transition-colors active:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
           >
-            <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span className={cn("truncate", searchQuery && "text-foreground font-medium")}>
               {searchQuery || "Search tools..."}
             </span>
@@ -831,9 +857,9 @@ export function HomePage() {
               type="button"
               aria-label="Clear active search"
               onClick={() => setSearchQuery("")}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/75 text-muted-foreground hover:text-foreground"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/75 text-muted-foreground hover:text-foreground"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           ) : null}
 
@@ -843,12 +869,12 @@ export function HomePage() {
             aria-label={`Turn sound ${soundEnabled ? "off" : "on"}`}
             aria-pressed={soundEnabled}
             onClick={toggleSound}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/75 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/75 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {soundEnabled ? (
-              <Volume2 className="h-4 w-4" aria-hidden="true" />
+              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
             ) : (
-              <VolumeX className="h-4 w-4" aria-hidden="true" />
+              <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -914,7 +940,10 @@ export function HomePage() {
                 </div>
 
                 {/* Search Drawer Body */}
-                <div className="min-h-0 flex-1 overflow-y-auto py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-6">
+                <div
+                  ref={searchDrawerBodyRef}
+                  className="min-h-0 flex-1 overflow-y-auto py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-6"
+                >
                   {searchQuery.trim() === "" ? (
                     <>
                       {/* Suggested > (Horizontal App Store columns peeking right) */}
