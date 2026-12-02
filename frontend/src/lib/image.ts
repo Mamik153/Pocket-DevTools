@@ -126,7 +126,7 @@ export const letterbox = (
   };
 };
 
-const splitExtension = (name: string): { stem: string; extension: string } => {
+export const splitExtension = (name: string): { stem: string; extension: string } => {
   const dot = name.lastIndexOf(".");
   // dot > 0 so a dotfile like ".gitignore" keeps its whole name as the stem.
   return dot > 0
@@ -231,7 +231,7 @@ const MIME: Record<Exclude<ConvertTarget, "ico">, string> = {
   webp: "image/webp",
 };
 
-interface Decoded {
+export interface DecodedImage {
   source: CanvasImageSource;
   width: number;
   height: number;
@@ -257,7 +257,7 @@ const loadImageElement = (url: string, width?: number, height?: number) =>
  * the target size. Drawing an <img> larger than it was laid out blurs it, and
  * the intrinsic size is not knowable before the first load.
  */
-const decodeSvg = async (bytes: Uint8Array, renderSize: number): Promise<Decoded> => {
+const decodeSvg = async (bytes: Uint8Array, renderSize: number): Promise<DecodedImage> => {
   const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "image/svg+xml" }));
   try {
     const probe = await loadImageElement(url);
@@ -276,7 +276,7 @@ const decodeSvg = async (bytes: Uint8Array, renderSize: number): Promise<Decoded
   }
 };
 
-const decodeRaster = async (bytes: Uint8Array): Promise<Decoded> => {
+const decodeRaster = async (bytes: Uint8Array): Promise<DecodedImage> => {
   const bitmap = await createImageBitmap(new Blob([bytes as BlobPart]));
   return {
     source: bitmap,
@@ -286,15 +286,15 @@ const decodeRaster = async (bytes: Uint8Array): Promise<Decoded> => {
   };
 };
 
-const decodeImage = (
+export const decodeImage = (
   bytes: Uint8Array,
   format: ImageFormat,
   renderSize: number,
-): Promise<Decoded> => (format === "svg" ? decodeSvg(bytes, renderSize) : decodeRaster(bytes));
+): Promise<DecodedImage> => (format === "svg" ? decodeSvg(bytes, renderSize) : decodeRaster(bytes));
 
 /** Draw onto a fresh canvas of the given size, optionally over a solid ground. */
 const paint = (
-  decoded: Decoded,
+  decoded: DecodedImage,
   canvasWidth: number,
   canvasHeight: number,
   placement: { dx: number; dy: number; dw: number; dh: number },
@@ -314,12 +314,12 @@ const paint = (
 };
 
 /** Free the backing store immediately rather than waiting for collection. */
-const releaseCanvas = (canvas: HTMLCanvasElement): void => {
+export const releaseCanvas = (canvas: HTMLCanvasElement): void => {
   canvas.width = 0;
   canvas.height = 0;
 };
 
-const encodeCanvas = async (
+export const encodeCanvas = async (
   canvas: HTMLCanvasElement,
   mime: string,
   quality?: number,
@@ -339,7 +339,7 @@ const encodeCanvas = async (
   return blob;
 };
 
-const toIco = async (decoded: Decoded, settings: ConvertSettings): Promise<Blob> => {
+const toIco = async (decoded: DecodedImage, settings: ConvertSettings): Promise<Blob> => {
   const sizes = [...settings.icoSizes].sort((a, b) => a - b);
   if (sizes.length === 0) throw new Error("Pick at least one icon size.");
 

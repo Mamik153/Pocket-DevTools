@@ -22,6 +22,10 @@ export const resourceSections: ResourceSection[] = [
       { name: "libraries.dev", href: "https://libraries.dev" },
       { name: "cuelume.dev", href: "https://cuelume.dev" },
       { name: "21st.dev", href: "https://21st.dev" },
+      { name: "Magic UI", href: "https://magicui.design" },
+      { name: "Aceternity UI", href: "https://ui.aceternity.com" },
+      { name: "Kokonut UI Pro", href: "https://kokonutui.pro" },
+      { name: "Astryx", href: "https://astryx.atmeta.com" },
     ],
   },
   {
@@ -32,6 +36,7 @@ export const resourceSections: ResourceSection[] = [
       { name: "LlamaIndex", href: "https://www.llamaindex.ai/" },
       { name: "Haystack", href: "https://haystack.deepset.ai/" },
       { name: "Vercel AI SDK", href: "https://sdk.vercel.ai/" },
+      { name: "Open UI", href: "https://www.openui.com/" },
     ],
   },
   {
@@ -42,6 +47,7 @@ export const resourceSections: ResourceSection[] = [
       { name: "StackBlitz", href: "https://stackblitz.com/" },
       { name: "CodeSandbox", href: "https://codesandbox.io/" },
       { name: "JDoodle", href: "https://www.jdoodle.com/" },
+      { name: "Programiz", href: "https://www.programiz.com/" },
     ],
   },
   {

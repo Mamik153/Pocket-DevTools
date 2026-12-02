@@ -28,6 +28,7 @@ export type ToolId =
   | "handwriting-to-pdf"
   | "downloader"
   | "image-converter"
+  | "image-resize-compress"
   | "image-to-jpeg"
   | "image-to-png"
   | "image-to-webp"
@@ -72,6 +73,7 @@ export type ToolPath =
   | "/pdf-toolkit/handwriting-to-pdf"
   | "/downloader"
   | "/image-converter"
+  | "/image-converter/resize-compress"
   | "/image-converter/to-jpeg"
   | "/image-converter/to-png"
   | "/image-converter/to-webp"
@@ -419,14 +421,46 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "image-converter",
-    name: "Image Converter",
-    description: "Convert images between JPEG, PNG, WebP and ICO without uploading a file.",
+    name: "Image Toolkit",
+    description: "Convert between JPEG, PNG, WebP & ICO, resize dimensions, and compress under 2 MB, 1 MB, or 500 KB.",
     path: "/image-converter",
     ctaLabel: "Open",
     sitemapPriority: "0.9",
     metaDescription:
-      "Convert images between JPEG, PNG, WebP and ICO in your browser. Batch convert, resize, and build multi-size favicons. Nothing is uploaded.",
-    metaKeywords: ["image converter", "png to jpg", "webp converter", "png to ico", "favicon generator"],
+      "Convert images between JPEG, PNG, WebP & ICO, resize dimensions, and compress under 2 MB, 1 MB, or 500 KB in your browser. Nothing is uploaded.",
+    metaKeywords: [
+      "image toolkit",
+      "image converter",
+      "image compressor",
+      "resize image",
+      "compress image under 500kb",
+      "compress image under 1mb",
+      "compress image under 2mb",
+      "png to jpg",
+      "webp converter",
+      "png to ico",
+      "favicon generator",
+    ],
+  },
+  {
+    id: "image-resize-compress",
+    name: "Image Resize & Compress",
+    description:
+      "Compress images under 2 MB, 1 MB, or 500 KB while keeping full resolution, or resize by pixels and percentage.",
+    path: "/image-converter/resize-compress",
+    ctaLabel: "Open",
+    showOnHome: false,
+    sitemapPriority: "0.9",
+    metaDescription:
+      "Compress images under 2 MB, 1 MB, or 500 KB while keeping original resolution, or batch resize in your browser. 100% private, no uploads.",
+    metaKeywords: [
+      "image compressor",
+      "compress image under 500kb",
+      "compress image under 1mb",
+      "compress image under 2mb",
+      "resize image",
+      "reduce image size without losing resolution",
+    ],
   },
   {
     id: "image-to-jpeg",
