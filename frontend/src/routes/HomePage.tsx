@@ -189,8 +189,8 @@ const FEATURED_ITEMS: Array<{
   {
     id: "image-converter",
     eyebrow: "EDITOR'S PICK",
-    tagline: "Batch convert without uploads",
-    subtitle: "JPEG, PNG, WebP & Favicon ICO",
+    tagline: "Convert, resize & compress locally",
+    subtitle: "JPEG, PNG, WebP, ICO & Size Target",
     theme: "image",
   },
   {
@@ -547,7 +547,7 @@ export function HomePage() {
 
       <section
         ref={homeScrollRef}
-        className="space-y-5 md:space-y-8 h-full overflow-y-auto px-0 md:px-10 pt-[60px] pb-24 md:pt-28 md:pb-12 hide-scrollbar"
+        className="space-y-5 md:space-y-8 h-full overflow-y-auto px-0 md:px-10 pt-24 pb-24 md:pt-28 md:pb-12 hide-scrollbar"
         onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
       >
         {/* Mobile Top Scrollable Category Pills (App Store style) */}
@@ -555,7 +555,7 @@ export function HomePage() {
           <div
             role="tablist"
             aria-label="Filter tools by section"
-            className="flex items-center gap-2 overflow-x-auto hide-scrollbar px-4 scroll-px-4 py-1 scroll-fade-x"
+            className="flex items-center gap-2 mb-8 overflow-x-auto hide-scrollbar px-4 scroll-px-4 py-1 scroll-fade-x"
           >
             {CATEGORY_FILTERS.map((filter) => {
               const isActive = activeCategory === filter.id;
@@ -659,7 +659,7 @@ export function HomePage() {
         </div>
 
         {/* Mobile App Store Experience */}
-        <div className="md:hidden space-y-6">
+        <div className="md:hidden space-y-12">
           {isDefaultMobileDiscover ? (
             <>
               {/* Featured Horizontal Carousel */}

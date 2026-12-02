@@ -68,6 +68,11 @@ const ImageConverterIndex = lazy(() =>
     default: module.ImageConverterIndex,
   })),
 );
+const ImageResizeCompressPage = lazy(() =>
+  import("@/routes/ImageResizeCompressPage").then((module) => ({
+    default: module.ImageResizeCompressPage,
+  })),
+);
 const ToJpegPage = lazy(() =>
   import("@/routes/ImageConverterPage").then((module) => ({ default: module.ToJpegPage })),
 );
@@ -357,6 +362,23 @@ const imageToIcoRoute = createRoute({
   component: withLazySuspense(ToIcoPage)
 });
 
+const imageResizeCompressRoute = createRoute({
+  getParentRoute: () => imageConverterRoute,
+  path: "resize-compress",
+  component: withLazySuspense(ImageResizeCompressPage)
+});
+
+const legacyImageResizeCompressRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/image-resize-compress",
+  beforeLoad: () => {
+    throw redirect({
+      to: "/image-converter/resize-compress",
+      replace: true
+    });
+  }
+});
+
 // Children declared explicitly, not generated: TanStack infers <Link to="">
 // types from statically declared routes, and a .map() widens them to string.
 const docxConverterRoute = createRoute({
@@ -516,8 +538,10 @@ const routeTree = rootRoute.addChildren([
     imageToJpegRoute,
     imageToPngRoute,
     imageToWebpRoute,
-    imageToIcoRoute
+    imageToIcoRoute,
+    imageResizeCompressRoute
   ]),
+  legacyImageResizeCompressRoute,
   docxConverterRoute.addChildren([
     docxConverterIndexRoute,
     docxToPdfRoute,

@@ -55,7 +55,7 @@ export function ToolPageLayout({
             </Link>
           </div>
 
-          <div className="flex items-start gap-3.5 pt-0.5">
+          <div className="flex items-start gap-3.5 py-8 md:pt-0.5">
             <div
               className={cn(
                 "flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] bg-gradient-to-br shadow-sm",
