@@ -10,6 +10,7 @@ import {
   Lock,
   PenLine,
   ScanText,
+  Scissors,
   ShieldCheck,
   Shrink,
   Stamp,
@@ -116,6 +117,15 @@ const UTILITY_TOOLS: PdfToolCardItem[] = [
     description: "Combine several PDFs into one, in any order you like.",
     icon: FileStack,
     tone: "blue",
+  },
+  {
+    slug: "split-pdf",
+    to: "/pdf-toolkit/split-pdf",
+    label: "Split PDF",
+    description:
+      "Split by page ranges, intervals, file size, bookmarks, or cut 2-page scans down the middle.",
+    icon: Scissors,
+    tone: "sky",
   },
   {
     slug: "compress-pdf",

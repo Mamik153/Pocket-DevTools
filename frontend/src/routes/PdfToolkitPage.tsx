@@ -54,6 +54,9 @@ function PdfSubRoutePage({ slug, title, description, Panel }: PdfSubRouteProps) 
 const LazyMergePanel = lazy(() =>
   import("@/components/pdf/MergePanel").then((m) => ({ default: m.MergePanel })),
 );
+const LazySplitPanel = lazy(() =>
+  import("@/components/pdf/SplitPanel").then((m) => ({ default: m.SplitPanel })),
+);
 const LazyRedactPanel = lazy(() =>
   import("@/components/pdf/RedactPanel").then((m) => ({ default: m.RedactPanel })),
 );
@@ -91,6 +94,15 @@ export const MergePdfPage = () => (
     title="Merge PDFs"
     description="Combine multiple PDF files into one document directly in your browser. Nothing is uploaded."
     Panel={LazyMergePanel}
+  />
+);
+
+export const SplitPdfPage = () => (
+  <PdfSubRoutePage
+    slug="split-pdf"
+    title="Split PDF"
+    description="Split PDFs by custom ranges, single pages, intervals, MB size limits, bookmarks, or two-page scan middle cuts—with page cleanup, previews, and ZIP export."
+    Panel={LazySplitPanel}
   />
 );
 
