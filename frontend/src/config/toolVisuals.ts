@@ -62,6 +62,7 @@ export const toolIcons: Record<ToolId, LucideIcon> = {
   "timestamp-converter": Clock3,
   "pdf-toolkit": FileStack,
   "pdf-merge": FileStack,
+  "pdf-split": Scissors,
   "pdf-redact": EyeOff,
   "pdf-sign": PenLine,
   "pdf-fill": FileCheck2,

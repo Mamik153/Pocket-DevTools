@@ -14,6 +14,7 @@ export type ToolId =
   | "timestamp-converter"
   | "pdf-toolkit"
   | "pdf-merge"
+  | "pdf-split"
   | "pdf-redact"
   | "pdf-sign"
   | "pdf-fill"
@@ -59,6 +60,7 @@ export type ToolPath =
   | "/timestamp-converter"
   | "/pdf-toolkit"
   | "/pdf-toolkit/merge-pdf"
+  | "/pdf-toolkit/split-pdf"
   | "/pdf-toolkit/redact-pdf"
   | "/pdf-toolkit/sign-pdf"
   | "/pdf-toolkit/fill-pdf"
@@ -126,6 +128,7 @@ export const tools: ToolDefinition[] = [
       "Redact PII, sign, fill forms, encrypt, watermark, edit metadata, merge, compress, and convert text/handwriting PDFs in your browser. Nothing is uploaded.",
     metaKeywords: [
       "merge pdf",
+      "split pdf",
       "redact pdf",
       "encrypt pdf",
       "sign pdf",
@@ -149,6 +152,24 @@ export const tools: ToolDefinition[] = [
     showOnHome: false,
     metaDescription: "Merge PDF files online in your browser with drag-and-drop ordering. 100% private, no uploads.",
     metaKeywords: ["merge pdf", "combine pdf", "pdf combiner"],
+  },
+  {
+    id: "pdf-split",
+    name: "Split PDF",
+    description:
+      "Split PDFs by page ranges, intervals, file size, bookmarks, or down the middle—with page cleanup and ZIP export.",
+    path: "/pdf-toolkit/split-pdf",
+    ctaLabel: "Open",
+    showOnHome: false,
+    metaDescription:
+      "Split PDFs in your browser by ranges, single pages, MB size limit, bookmarks, or two-page book scan middle split. Reorder, rotate, preview & download ZIP.",
+    metaKeywords: [
+      "split pdf",
+      "extract pdf pages",
+      "split pdf by size",
+      "split pdf by bookmarks",
+      "split pdf down the middle",
+    ],
   },
   {
     id: "pdf-redact",

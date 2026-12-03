@@ -18,6 +18,9 @@ const PdfToolkitPage = lazy(() =>
 const MergePdfPage = lazy(() =>
   import("@/routes/PdfToolkitPage").then((module) => ({ default: module.MergePdfPage })),
 );
+const SplitPdfPage = lazy(() =>
+  import("@/routes/PdfToolkitPage").then((module) => ({ default: module.SplitPdfPage })),
+);
 const RedactPdfPage = lazy(() =>
   import("@/routes/PdfToolkitPage").then((module) => ({ default: module.RedactPdfPage })),
 );
@@ -243,6 +246,12 @@ const mergePdfRoute = createRoute({
   getParentRoute: () => pdfToolkitRoute,
   path: "merge-pdf",
   component: withLazySuspense(MergePdfPage)
+});
+
+const splitPdfRoute = createRoute({
+  getParentRoute: () => pdfToolkitRoute,
+  path: "split-pdf",
+  component: withLazySuspense(SplitPdfPage)
 });
 
 const redactPdfRoute = createRoute({
@@ -519,6 +528,7 @@ const routeTree = rootRoute.addChildren([
   pdfToolkitRoute.addChildren([
     pdfToolkitIndexRoute,
     mergePdfRoute,
+    splitPdfRoute,
     redactPdfRoute,
     signPdfRoute,
     fillPdfRoute,

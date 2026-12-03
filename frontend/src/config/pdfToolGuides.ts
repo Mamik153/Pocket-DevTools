@@ -1,5 +1,6 @@
 export type PdfToolSlug =
   | "merge-pdf"
+  | "split-pdf"
   | "redact-pdf"
   | "sign-pdf"
   | "fill-pdf"
@@ -1031,6 +1032,93 @@ export const PDF_TOOL_GUIDES: Record<PdfToolSlug, PdfToolGuideData> = {
       {
         title: "Need to shrink a large cleaned scan?",
         description: "Trim the final PDF size in",
+        link: { label: "Compress PDF", to: "/pdf-toolkit/compress-pdf" },
+      },
+    ],
+  },
+
+  "split-pdf": {
+    highlights: [
+      {
+        title: "Six Ways to Split",
+        description:
+          "Split by custom page ranges, single-page extraction, fixed intervals, target MB size, outline bookmarks, or down the middle for 2-page book scans.",
+      },
+      {
+        title: "Built-In Page Cleanup",
+        description:
+          "Reorder, rotate 90°, or delete unwanted pages right before splitting—no separate tool needed.",
+      },
+      {
+        title: "Live Previews & Bulk ZIP",
+        description:
+          "Inspect every split PDF's pages and exact file size before downloading individually or bundled in one ZIP.",
+      },
+    ],
+    overview:
+      "Divide any PDF into clean, ready-to-share documents right in your browser. Extract individual pages, split by custom chunks or fixed intervals, stay under strict megabyte upload limits, split automatically at chapter bookmarks, or slice two-page book scans down the middle—100% locally with zero uploads.",
+    howToTitle: "How to Split a PDF",
+    howToIntro: "Break any multi-page PDF into the exact files you need in four steps:",
+    steps: [
+      {
+        title: "Drop your PDF",
+        description:
+          "Your document loads locally with instant page thumbnails and automatic bookmark/heading detection.",
+      },
+      {
+        title: "Clean & edit pages (optional)",
+        description:
+          "Drag or nudge pages into order, rotate sideways scans, or delete blank pages before splitting.",
+      },
+      {
+        title: "Choose a split method",
+        description:
+          "Pick Page Ranges, Single Pages & Extract, Every N Pages, Max File Size, Bookmarks & Chapters, or Split Down the Middle.",
+      },
+      {
+        title: "Preview & download",
+        description:
+          "Inspect any generated PDF page by page, save individual files, or click Download All as ZIP.",
+      },
+    ],
+    useCasesTitle: "Common Use Cases for Splitting PDFs",
+    useCases: [
+      {
+        title: "Email & Portal Upload Limits",
+        description:
+          "Use Max File Size splitting to automatically pack pages into chunks under 2 MB, 5 MB, or 10 MB.",
+      },
+      {
+        title: "Two-Page Book & Magazine Scans",
+        description:
+          "Cut wide landscape spreads down the middle (adjusting the gutter line if off-center) into clean single pages.",
+      },
+      {
+        title: "Chapters & Ebooks",
+        description:
+          "Split textbooks, manuals, and reports cleanly at embedded outline bookmarks or detected chapter headings.",
+      },
+      {
+        title: "Invoices, Forms & Handouts",
+        description:
+          "Burst a multi-page packet into individual single-page PDFs or pull just the pages you need.",
+      },
+    ],
+    proTipsTitle: "Pro Tips for Splitting PDFs",
+    proTips: [
+      {
+        title: "Keep portrait covers whole during middle splits",
+        description:
+          "Enable Skip single portrait pages in Split Down the Middle so single cover pages stay intact while two-page spreads get halved.",
+      },
+      {
+        title: "Need to recombine parts afterward?",
+        description: "Re-assemble split sections in any custom page order using",
+        link: { label: "Merge PDFs", to: "/pdf-toolkit/merge-pdf" },
+      },
+      {
+        title: "Single page still too large for a portal?",
+        description: "Shrink heavy scanned pages further with",
         link: { label: "Compress PDF", to: "/pdf-toolkit/compress-pdf" },
       },
     ],
