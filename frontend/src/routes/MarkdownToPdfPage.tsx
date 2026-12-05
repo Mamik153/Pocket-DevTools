@@ -12,6 +12,10 @@ import {
   Share2,
 } from "lucide-react";
 import { MarkdownPreview } from "@/components/MarkdownPreview";
+import {
+  MarkdownTtsButton,
+  MarkdownTtsPlayerBar,
+} from "@/components/MarkdownTtsPlayer";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +28,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
 import { Textarea } from "@/components/ui/textarea";
+import { useMarkdownTts } from "@/hooks/useMarkdownTts";
 import { exportMarkdownPreviewToPdf } from "@/lib/markdownPdf";
 
 const DEFAULT_MARKDOWN = `# Markdown to PDF
@@ -110,6 +115,7 @@ const decodeMarkdownFromShare = (payload: string) => {
 export function MarkdownToPdfPage() {
   const [markdown, setMarkdown] = useState(DEFAULT_MARKDOWN);
   const [isPreviewOnly, setIsPreviewOnly] = useState(false);
+  const [isTtsBarOpen, setIsTtsBarOpen] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [shareUrl, setShareUrl] = useState("");
@@ -121,6 +127,8 @@ export function MarkdownToPdfPage() {
   const mobilePreviewRef = useRef<HTMLDivElement>(null);
   const hasTrackedShareOpenRef = useRef(false);
   const copyStateTimeoutRef = useRef<number | null>(null);
+  const tts = useMarkdownTts(markdown);
+  const showTtsBar = isTtsBarOpen || tts.status !== "idle";
 
   const trackEvent = useCallback(async (name: ShareEventName) => {
     try {
@@ -344,6 +352,11 @@ export function MarkdownToPdfPage() {
                     )}
                     Share Snapshot
                   </Button>
+                  <MarkdownTtsButton
+                    tts={tts}
+                    onActivate={() => setIsTtsBarOpen(true)}
+                    className="lg:hidden"
+                  />
                   {/* Step 1 -> step 2 on mobile/tablet. Navigates only; the actual
                       export lives in the preview header. */}
                   <Button
@@ -356,6 +369,14 @@ export function MarkdownToPdfPage() {
                   </Button>
                 </div>
               </div>
+
+              {showTtsBar ? (
+                <MarkdownTtsPlayerBar
+                  tts={tts}
+                  onClose={() => setIsTtsBarOpen(false)}
+                  className="rounded-xl border border-border/60 lg:hidden"
+                />
+              ) : null}
 
               {shareUrl ? (
                 <div className="space-y-2 rounded-md border border-border/70 bg-background/70 p-2">
@@ -439,6 +460,10 @@ export function MarkdownToPdfPage() {
                     Show input
                   </Button>
                 ) : null}
+                <MarkdownTtsButton
+                  tts={tts}
+                  onActivate={() => setIsTtsBarOpen(true)}
+                />
                 <Button
                   variant="outline"
                   size="sm"
@@ -454,6 +479,12 @@ export function MarkdownToPdfPage() {
                 </Button>
               </div>
             </CardHeader>
+            {showTtsBar ? (
+              <MarkdownTtsPlayerBar
+                tts={tts}
+                onClose={() => setIsTtsBarOpen(false)}
+              />
+            ) : null}
             <CardContent className="min-h-0 flex-1 overflow-y-auto">
               {exportError ? (
                 <p className="mb-3 text-xs text-rose-700">{exportError}</p>
@@ -475,19 +506,35 @@ export function MarkdownToPdfPage() {
         backLabel="Editor"
         desktopBreakpoint="lg"
         rightAction={
-          <Button
-            size="sm"
-            onClick={() => void onDownloadPdf()}
-            disabled={!markdown.trim() || isExportingPdf}
-            className="h-8 rounded-full px-3 text-xs"
-          >
-            {isExportingPdf ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Download className="h-3.5 w-3.5" />
-            )}
-            Export PDF
-          </Button>
+          <div className="flex items-center gap-1.5">
+            <MarkdownTtsButton
+              tts={tts}
+              onActivate={() => setIsTtsBarOpen(true)}
+              compact
+            />
+            <Button
+              size="sm"
+              onClick={() => void onDownloadPdf()}
+              disabled={!markdown.trim() || isExportingPdf}
+              className="h-8 rounded-full px-3 text-xs"
+            >
+              {isExportingPdf ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
+              Export PDF
+            </Button>
+          </div>
+        }
+        footer={
+          showTtsBar ? (
+            <MarkdownTtsPlayerBar
+              tts={tts}
+              onClose={() => setIsTtsBarOpen(false)}
+              className="border-b-0 bg-transparent px-0 py-0"
+            />
+          ) : undefined
         }
       >
         {exportError ? (
