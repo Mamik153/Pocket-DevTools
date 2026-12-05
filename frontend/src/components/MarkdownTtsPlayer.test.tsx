@@ -1,7 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { UseMarkdownTtsResult } from "@/hooks/useMarkdownTts";
-import { MarkdownTtsButton, MarkdownTtsPlayerBar } from "./MarkdownTtsPlayer";
+import {
+  MarkdownTtsButton,
+  MarkdownTtsDynamicIsland,
+} from "./MarkdownTtsPlayer";
 
 function createMockTts(overrides: Partial<UseMarkdownTtsResult> = {}): UseMarkdownTtsResult {
   const chunks = [
@@ -60,11 +63,12 @@ function createMockTts(overrides: Partial<UseMarkdownTtsResult> = {}): UseMarkdo
 }
 
 describe("MarkdownTtsPlayer", () => {
-  it("renders Listen button and disables it when Web Speech API is unsupported", () => {
+  it("renders Listen button with secondary hierarchy and disables when unsupported", () => {
     const supportedHtml = renderToStaticMarkup(
       <MarkdownTtsButton tts={createMockTts()} onActivate={vi.fn()} />,
     );
     expect(supportedHtml).toContain("Listen");
+    expect(supportedHtml).toContain("bg-secondary");
     expect(supportedHtml).not.toContain('disabled=""');
 
     const unsupportedHtml = renderToStaticMarkup(
@@ -75,11 +79,19 @@ describe("MarkdownTtsPlayer", () => {
     );
     expect(unsupportedHtml).toContain("TTS Unsupported");
     expect(unsupportedHtml).toContain('disabled=""');
+
+    const iconOnlyHtml = renderToStaticMarkup(
+      <MarkdownTtsButton tts={createMockTts()} onActivate={vi.fn()} iconOnly />,
+    );
+    expect(iconOnlyHtml).toContain('aria-label="Listen"');
+    expect(iconOnlyHtml).not.toContain("<span>Listen</span>");
   });
 
-  it("renders active playback status, progress, and sanitized snippet in player bar", () => {
+  it("renders top dynamic island pill with section title, compact controls, and no seek slider", () => {
     const html = renderToStaticMarkup(
-      <MarkdownTtsPlayerBar
+      <MarkdownTtsDynamicIsland
+        open
+        onClose={vi.fn()}
         tts={createMockTts({
           status: "playing",
           currentChunkIndex: 1,
@@ -92,13 +104,16 @@ describe("MarkdownTtsPlayer", () => {
             text: "Clean sanitized paragraph without markdown tokens.",
           },
         })}
-        onClose={vi.fn()}
       />,
     );
 
     expect(html).toContain("Overview");
     expect(html).toContain("2/2");
     expect(html).toContain("Clean sanitized paragraph without markdown tokens.");
+    expect(html).toContain("rounded-full");
+    expect(html).toContain("md:top-3");
     expect(html).toContain('aria-label="Pause speech"');
+    expect(html).toContain('aria-label="Close speech player"');
+    expect(html).not.toContain('type="range"');
   });
 });
