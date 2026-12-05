@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Renderer } from "@openuidev/react-lang";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUp,
   ChevronLeft,
@@ -96,6 +97,7 @@ function generateStrongPassword(length = 20): string {
 }
 
 export function CommandPocPage() {
+  const prefersReducedMotion = useReducedMotion();
   const navigate = useNavigate();
   const [messages, setMessages] = useState<ThreadMessage[]>([]);
   const [inputText, setInputText] = useState("");
@@ -1303,7 +1305,12 @@ export function CommandPocPage() {
       }}
     >
       {/* Subtle fixed top workspace bar */}
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border/50 px-4 py-2.5 sm:px-6">
+      <motion.header
+        initial={prefersReducedMotion ? false : { opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 320, damping: 28 }}
+        className="flex shrink-0 items-center justify-between gap-3 border-b border-border/50 px-4 py-2.5 sm:px-6"
+      >
         <div className="flex items-center gap-2.5 min-w-0">
           <Link
             to="/"
@@ -1320,7 +1327,7 @@ export function CommandPocPage() {
             Command Desk
           </span>
           <Badge variant="secondary" className="hidden sm:inline-flex text-[10px]">
-            POC • Zero AI
+            BETA • Zero AI
           </Badge>
         </div>
 
@@ -1337,189 +1344,299 @@ export function CommandPocPage() {
               {showOpenUISource ? "Hide OpenUI Lang" : "Inspect OpenUI"}
             </span>
           </Button>
-          {messages.length > 0 && (
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className="h-8 px-2.5 text-xs"
-              onClick={() => {
-                setMessages([]);
-                setComposerFiles([]);
-                setInputText("");
-                setSlashMenuOpen(false);
-                setActiveModal(null);
-                filesByIdRef.current.clear();
-                sessionFileIdsRef.current = [];
-                artifactsRef.current.clear();
-                setSessionFileCount(0);
-              }}
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">New thread</span>
-            </Button>
-          )}
+          <AnimatePresence>
+            {messages.length > 0 && (
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.15 }}
+              >
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 px-2.5 text-xs"
+                  onClick={() => {
+                    setMessages([]);
+                    setComposerFiles([]);
+                    setInputText("");
+                    setSlashMenuOpen(false);
+                    setActiveModal(null);
+                    filesByIdRef.current.clear();
+                    sessionFileIdsRef.current = [];
+                    artifactsRef.current.clear();
+                    setSessionFileCount(0);
+                  }}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">New thread</span>
+                </Button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      </header>
+      </motion.header>
 
       {/* Scrollable Content Area */}
       <div className="relative flex-1 min-h-0 overflow-y-auto px-4 sm:px-6">
-        {isDraggingOver && (
-          <div className="pointer-events-none sticky top-3 z-20 mx-auto max-w-md flex items-center justify-center gap-2 rounded-2xl border border-dashed border-primary/50 bg-card/95 px-4 py-2.5 text-xs font-semibold text-primary shadow-md backdrop-blur-sm">
-            <FileUp className="h-4 w-4" aria-hidden="true" />
-            Drop PDF, Word (.docx), Markdown, JSON, or Images
-          </div>
-        )}
+        <AnimatePresence>
+          {isDraggingOver && (
+            <motion.div
+              key="drag-overlay"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: -8, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 380, damping: 28 }}
+              className="pointer-events-none sticky top-3 z-20 mx-auto max-w-md flex items-center justify-center gap-2 rounded-2xl border border-dashed border-primary/50 bg-card/95 px-4 py-2.5 text-xs font-semibold text-primary shadow-md backdrop-blur-sm"
+            >
+              <FileUp className="h-4 w-4" aria-hidden="true" />
+              Drop PDF, Word (.docx), Markdown, JSON, or Images
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        {messages.length === 0 ? (
-          /* Antigravity-style centered empty state */
-          <div className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center py-8 text-center">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-border/70 bg-gradient-to-b from-card to-secondary/60 shadow-xs">
-              <svg
-                viewBox="0 0 24 24"
-                className="h-6 w-6 text-foreground/80"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+        <AnimatePresence mode="wait">
+          {messages.length === 0 ? (
+            /* Antigravity-style centered empty state */
+            <motion.div
+              key="empty-state"
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
+              transition={{ duration: 0.2 }}
+              className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center py-8 text-center"
+            >
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.85, y: 10 }}
+                animate={
+                  prefersReducedMotion
+                    ? { opacity: 1 }
+                    : { opacity: 1, scale: 1, y: [0, -4, 0] }
+                }
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0.15 }
+                    : {
+                        opacity: { duration: 0.3 },
+                        scale: { type: "spring", stiffness: 320, damping: 22 },
+                        y: { repeat: Infinity, duration: 4.5, ease: "easeInOut", delay: 0.4 },
+                      }
+                }
+                className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-border/70 bg-gradient-to-b from-card to-secondary/60 shadow-xs"
               >
-                <path d="M5 19L10.4 5.5c.6-1.4 2.6-1.4 3.2 0L19 19" />
-                <path d="M8.5 14.5c2.1-1.3 4.9-1.3 7 0" />
-              </svg>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-              What should we get done today?
-            </h1>
-            <p className="mt-2 max-w-md text-xs sm:text-sm text-muted-foreground">
-              Deterministic local tools with human-in-the-loop modals — no AI models, nothing leaves your browser.
-            </p>
-
-            {/* Quiet predefined quick-start pills */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-              {ALL_QUICK_ACTIONS.slice(0, 6).map((item) => (
-                <button
-                  key={item.intent}
-                  type="button"
-                  data-cuelume-tap=""
-                  onClick={() => void handleSend(item.label, item.intent)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/85 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-2xs transition-all hover:border-primary/45 hover:bg-primary/5 hover:text-primary active:scale-[0.97]"
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-6 w-6 text-foreground/80"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
                 >
-                  <span>{item.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          /* Scrollable conversation turns */
-          <div className="mx-auto w-full max-w-3xl space-y-5 py-6">
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={cn(
-                  "flex flex-col gap-1.5",
-                  msg.role === "user" ? "items-end" : "items-start",
-                )}
+                  <path d="M5 19L10.4 5.5c.6-1.4 2.6-1.4 3.2 0L19 19" />
+                  <path d="M8.5 14.5c2.1-1.3 4.9-1.3 7 0" />
+                </svg>
+              </motion.div>
+
+              <motion.h1
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.06, type: "spring", stiffness: 300, damping: 26 }}
+                className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground"
               >
-                {msg.role === "user" ? (
-                  <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-primary px-4 py-2.5 text-sm text-primary-foreground shadow-xs">
-                    {msg.text && (
-                      <p className="whitespace-pre-wrap break-words">{msg.text}</p>
-                    )}
-                    {msg.files && msg.files.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {msg.files.map((f) => (
-                          <span
-                            key={f.id}
-                            className="inline-flex items-center gap-1 rounded-lg bg-white/15 px-2 py-0.5 text-[11px] font-medium"
+                What should we get done today?
+              </motion.h1>
+              <motion.p
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.12, type: "spring", stiffness: 300, damping: 26 }}
+                className="mt-2 max-w-md text-xs sm:text-sm text-muted-foreground"
+              >
+                Deterministic local tools with human-in-the-loop modals — no AI models, nothing leaves your browser.
+              </motion.p>
+
+              {/* Quiet predefined quick-start pills */}
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+                {ALL_QUICK_ACTIONS.slice(0, 6).map((item, idx) => (
+                  <motion.button
+                    key={item.intent}
+                    type="button"
+                    data-cuelume-tap=""
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+                    transition={{
+                      delay: 0.16 + idx * 0.04,
+                      type: "spring",
+                      stiffness: 360,
+                      damping: 26,
+                    }}
+                    onClick={() => void handleSend(item.label, item.intent)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/85 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-2xs transition-colors hover:border-primary/45 hover:bg-primary/5 hover:text-primary"
+                  >
+                    <span>{item.label}</span>
+                  </motion.button>
+                ))}
+              </div>
+            </motion.div>
+          ) : (
+            /* Scrollable conversation turns */
+            <motion.div
+              key="thread-list"
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="mx-auto w-full max-w-3xl space-y-5 py-6"
+            >
+              {messages.map((msg) => (
+                <motion.div
+                  key={msg.id}
+                  layout={prefersReducedMotion ? false : "position"}
+                  initial={
+                    prefersReducedMotion
+                      ? false
+                      : msg.role === "user"
+                        ? { opacity: 0, y: 12, scale: 0.97 }
+                        : { opacity: 0, y: 10 }
+                  }
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ type: "spring", stiffness: 340, damping: 28 }}
+                  className={cn(
+                    "flex flex-col gap-1.5",
+                    msg.role === "user" ? "items-end" : "items-start",
+                  )}
+                >
+                  {msg.role === "user" ? (
+                    <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-primary px-4 py-2.5 text-sm text-primary-foreground shadow-xs">
+                      {msg.text && (
+                        <p className="whitespace-pre-wrap break-words">{msg.text}</p>
+                      )}
+                      {msg.files && msg.files.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {msg.files.map((f) => (
+                            <span
+                              key={f.id}
+                              className="inline-flex items-center gap-1 rounded-lg bg-white/15 px-2 py-0.5 text-[11px] font-medium"
+                            >
+                              <Paperclip className="h-3 w-3" aria-hidden="true" />
+                              {f.name}
+                              <span className="opacity-75">({f.kind})</span>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="w-full space-y-2">
+                      {msg.routeBadge && (
+                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                          <Terminal className="h-3 w-3 text-primary" aria-hidden="true" />
+                          <span>{msg.routeBadge}</span>
+                        </div>
+                      )}
+                      {msg.openuiSource && (
+                        <Renderer
+                          response={msg.openuiSource}
+                          library={commandOpenUILibrary}
+                          onAction={(event) => void handleOpenUIAction(event)}
+                        />
+                      )}
+                      <AnimatePresence initial={false}>
+                        {showOpenUISource && msg.openuiSource && (
+                          <motion.pre
+                            initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className="overflow-x-auto overflow-y-hidden rounded-xl border border-border/70 bg-stone-950 p-3 font-mono text-[11px] leading-relaxed text-emerald-300"
                           >
-                            <Paperclip className="h-3 w-3" aria-hidden="true" />
-                            {f.name}
-                            <span className="opacity-75">({f.kind})</span>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="w-full space-y-2">
-                    {msg.routeBadge && (
-                      <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                        <Terminal className="h-3 w-3 text-primary" aria-hidden="true" />
-                        <span>{msg.routeBadge}</span>
-                      </div>
-                    )}
-                    {msg.openuiSource && (
-                      <Renderer
-                        response={msg.openuiSource}
-                        library={commandOpenUILibrary}
-                        onAction={(event) => void handleOpenUIAction(event)}
-                      />
-                    )}
-                    {showOpenUISource && msg.openuiSource && (
-                      <pre className="overflow-x-auto rounded-xl border border-border/70 bg-stone-950 p-3 font-mono text-[11px] leading-relaxed text-emerald-300">
-                        <code>{msg.openuiSource}</code>
-                      </pre>
-                    )}
-                  </div>
+                            <code>{msg.openuiSource}</code>
+                          </motion.pre>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  )}
+                </motion.div>
+              ))}
+
+              <AnimatePresence>
+                {isWorking && (
+                  <motion.div
+                    key="working-pill"
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 6, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
+                    transition={{ duration: 0.16 }}
+                    className="inline-flex items-center gap-2 rounded-xl border border-border/70 bg-card px-3 py-2 text-xs text-muted-foreground"
+                  >
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden="true" />
+                    Running local tool…
+                  </motion.div>
                 )}
-              </div>
-            ))}
+              </AnimatePresence>
 
-            {isWorking && (
-              <div className="inline-flex items-center gap-2 rounded-xl border border-border/70 bg-card px-3 py-2 text-xs text-muted-foreground">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden="true" />
-                Running local tool…
-              </div>
-            )}
-
-            <div ref={threadEndRef} />
-          </div>
-        )}
+              <div ref={threadEndRef} />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Fixed Bottom Antigravity-style Input Dock */}
-      <div className="shrink-0 px-3 pb-3 pt-2 sm:px-6 sm:pb-5">
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.08, type: "spring", stiffness: 300, damping: 28 }}
+        className="shrink-0 px-3 pb-3 pt-2 sm:px-6 sm:pb-5"
+      >
         <div className="relative mx-auto w-full max-w-3xl">
           {/* Slash "/" Quick-Actions Popover */}
-          {isSlashVisible && (
-            <div
-              role="listbox"
-              aria-label="Quick actions"
-              className="absolute bottom-full left-0 right-0 z-30 mb-2 max-h-64 overflow-y-auto rounded-2xl border border-border/85 bg-card/95 p-1.5 shadow-xl backdrop-blur-xl"
-            >
-              <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Deterministic Actions
-              </div>
-              {filteredSlashActions.map((item, idx) => (
-                <button
-                  key={item.intent}
-                  type="button"
-                  role="option"
-                  aria-selected={idx === slashIndex}
-                  onClick={() => void handleSend(item.label, item.intent)}
-                  className={cn(
-                    "flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs transition-colors",
-                    idx === slashIndex
-                      ? "bg-primary/10 text-primary"
-                      : "hover:bg-secondary/60 text-foreground",
-                  )}
-                >
-                  <div className="min-w-0">
-                    <div className="font-semibold truncate">{item.label}</div>
-                    <div className="text-[11px] text-muted-foreground truncate">
-                      {item.hint}
+          <AnimatePresence>
+            {isSlashVisible && (
+              <motion.div
+                key="slash-menu"
+                role="listbox"
+                aria-label="Quick actions"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
+                transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                className="absolute bottom-full left-0 right-0 z-30 mb-2 max-h-64 overflow-y-auto rounded-2xl border border-border/85 bg-card/95 p-1.5 shadow-xl backdrop-blur-xl"
+              >
+                <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Deterministic Actions
+                </div>
+                {filteredSlashActions.map((item, idx) => (
+                  <button
+                    key={item.intent}
+                    type="button"
+                    role="option"
+                    aria-selected={idx === slashIndex}
+                    onClick={() => void handleSend(item.label, item.intent)}
+                    className={cn(
+                      "flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs transition-colors",
+                      idx === slashIndex
+                        ? "bg-primary/10 text-primary"
+                        : "hover:bg-secondary/60 text-foreground",
+                    )}
+                  >
+                    <div className="min-w-0">
+                      <div className="font-semibold truncate">{item.label}</div>
+                      <div className="text-[11px] text-muted-foreground truncate">
+                        {item.hint}
+                      </div>
                     </div>
-                  </div>
-                  <Badge variant="secondary" className="shrink-0 text-[10px]">
-                    {item.badge}
-                  </Badge>
-                </button>
-              ))}
-            </div>
-          )}
+                    <Badge variant="secondary" className="shrink-0 text-[10px]">
+                      {item.badge}
+                    </Badge>
+                  </button>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Outer Antigravity-style tray */}
           <div className="rounded-[24px] border border-border/80 bg-secondary/45 p-1.5 shadow-glass backdrop-blur-xl">
@@ -1577,35 +1694,47 @@ export function CommandPocPage() {
                 }}
               />
 
-              {composerFiles.length > 0 && (
-                <div className="mb-2 flex flex-wrap gap-1.5">
-                  {composerFiles.map((file) => (
-                    <span
-                      key={file.id}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-secondary/60 px-2.5 py-1 text-xs"
-                    >
-                      <span className="max-w-[180px] truncate font-medium">
-                        {file.name}
-                      </span>
-                      <span className="text-[11px] text-muted-foreground">
-                        {file.kind.toUpperCase()} • {formatBytes(file.size)}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={`Remove ${file.name}`}
-                        onClick={() =>
-                          setComposerFiles((prev) =>
-                            prev.filter((item) => item.id !== file.id),
-                          )
-                        }
-                        className="rounded p-0.5 text-muted-foreground hover:text-foreground"
+              <AnimatePresence initial={false}>
+                {composerFiles.length > 0 && (
+                  <motion.div
+                    initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                    className="mb-2 flex flex-wrap gap-1.5 overflow-hidden"
+                  >
+                    {composerFiles.map((file) => (
+                      <motion.span
+                        key={file.id}
+                        layout={!prefersReducedMotion}
+                        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                        transition={{ duration: 0.15 }}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-secondary/60 px-2.5 py-1 text-xs"
                       >
-                        <X className="h-3 w-3" />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              )}
+                        <span className="max-w-[180px] truncate font-medium">
+                          {file.name}
+                        </span>
+                        <span className="text-[11px] text-muted-foreground">
+                          {file.kind.toUpperCase()} • {formatBytes(file.size)}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${file.name}`}
+                          onClick={() =>
+                            setComposerFiles((prev) =>
+                              prev.filter((item) => item.id !== file.id),
+                            )
+                          }
+                          className="rounded p-0.5 text-muted-foreground hover:text-foreground"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </motion.span>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <textarea
                 ref={textareaRef}
@@ -1653,15 +1782,16 @@ export function CommandPocPage() {
               {/* Bottom controls row inside textarea card */}
               <div className="mt-2 flex items-center justify-between gap-2 pt-1">
                 <div className="flex items-center gap-1.5">
-                  <button
+                  <motion.button
                     type="button"
                     aria-label="Attach file"
                     title="Attach PDF, Word (.docx), Markdown, JSON, or Image"
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.9 }}
                     onClick={() => fileInputRef.current?.click()}
                     className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  </motion.button>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/65 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
                     <Sparkles className="h-3 w-3 text-primary" aria-hidden="true" />
                     <span>Deterministic Router</span>
@@ -1673,14 +1803,24 @@ export function CommandPocPage() {
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <button
+                  <motion.button
                     type="submit"
                     aria-label="Run command"
                     disabled={!canSend && !isSlashVisible}
+                    whileHover={
+                      prefersReducedMotion || (!canSend && !isSlashVisible)
+                        ? undefined
+                        : { scale: 1.06 }
+                    }
+                    whileTap={
+                      prefersReducedMotion || (!canSend && !isSlashVisible)
+                        ? undefined
+                        : { scale: 0.92 }
+                    }
                     className={cn(
-                      "inline-flex h-8 w-8 items-center justify-center rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       canSend || isSlashVisible
-                        ? "bg-foreground text-background shadow-sm hover:opacity-90 active:scale-95"
+                        ? "bg-foreground text-background shadow-sm hover:opacity-90"
                         : "bg-secondary text-muted-foreground opacity-60 cursor-not-allowed",
                     )}
                   >
@@ -1689,22 +1829,29 @@ export function CommandPocPage() {
                     ) : (
                       <ArrowUp className="h-4 w-4" aria-hidden="true" />
                     )}
-                  </button>
+                  </motion.button>
                 </div>
               </div>
             </form>
           </div>
         </div>
-      </div>
+      </motion.div>
 
-      {toastNotice && (
-        <div
-          role="status"
-          className="fixed bottom-28 right-6 z-40 rounded-xl border border-border bg-card px-4 py-2 text-xs font-medium shadow-lg"
-        >
-          {toastNotice}
-        </div>
-      )}
+      <AnimatePresence>
+        {toastNotice && (
+          <motion.div
+            key="toast-notice"
+            role="status"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            className="fixed bottom-28 right-6 z-40 rounded-xl border border-border bg-card px-4 py-2 text-xs font-medium shadow-lg"
+          >
+            {toastNotice}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Offscreen Markdown renderer used by exportMarkdownPreviewToPdf */}
       {pendingPrint && (

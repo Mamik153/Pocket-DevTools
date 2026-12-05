@@ -89,7 +89,7 @@ const toolPages = Object.fromEntries(
 const pagesByPath: Record<string, PageSettings> = {
   "/": homePage,
   "/command-poc": {
-    title: `Command Desk (POC) | ${SITE_NAME}`,
+    title: `Command Desk (BETA) | ${SITE_NAME}`,
     description:
       "Experimental zero-LLM command workspace built with OpenUI Lang and human-in-the-loop modals.",
     robots: "noindex, nofollow",

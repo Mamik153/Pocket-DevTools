@@ -91,7 +91,7 @@ export type HumanLoopModalState =
 
 export const SAMPLE_MARKDOWN = `# Release Notes — v1.4
 
-Concise summary exported via **Command Desk (POC)** with zero LLM calls.
+Concise summary exported via **Command Desk (BETA)** with zero LLM calls.
 
 ## Highlights
 
@@ -230,16 +230,22 @@ export function HumanLoopModal({
               prefersReducedMotion
                 ? false
                 : isRetryModal
-                  ? { opacity: 0, scale: 0.96, x: -8 }
+                  ? { opacity: 0, scale: 0.96, x: -10 }
                   : { opacity: 0, scale: 0.96, y: 10 }
             }
             animate={
               prefersReducedMotion
                 ? { opacity: 1 }
-                : { opacity: 1, scale: 1, x: 0, y: 0 }
+                : isRetryModal
+                  ? { opacity: 1, scale: 1, x: [0, -7, 7, -4, 4, 0], y: 0 }
+                  : { opacity: 1, scale: 1, x: 0, y: 0 }
             }
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 6 }}
-            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            transition={
+              isRetryModal
+                ? { duration: 0.34, ease: "easeOut" }
+                : { type: "spring", stiffness: 360, damping: 28 }
+            }
             className={cn(
               "w-full max-w-md overflow-hidden rounded-3xl border bg-card shadow-2xl",
               isRetryModal ? "border-destructive/45" : "border-border/80",

@@ -543,7 +543,7 @@ export function HomePage() {
               className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent transition-colors hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <SquareTerminal className="h-3.5 w-3.5" aria-hidden="true" />
-              Command Desk (POC)
+              Command Desk (BETA)
             </Link>
             <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-medium text-primary">
               <Sparkles className="h-3.5 w-3.5" />
@@ -729,7 +729,7 @@ export function HomePage() {
                 >
                   <span className="inline-flex items-center gap-2">
                     <SquareTerminal className="h-4 w-4" aria-hidden="true" />
-                    Try Command Desk (POC • Zero AI)
+                    Try Command Desk (BETA • Zero AI)
                   </span>
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </Link>

@@ -7,6 +7,7 @@ import {
   useTriggerAction,
 } from "@openuidev/react-lang";
 import { z } from "zod/v4";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowRight,
@@ -122,11 +123,15 @@ const NoticeCard = defineComponent({
   }),
   component: ({ props }) => {
     const triggerAction = useTriggerAction();
+    const prefersReducedMotion = useReducedMotion();
     const style = TONE_STYLES[props.tone] ?? TONE_STYLES.info;
     const ToneIcon = style.Icon;
 
     return (
-      <div
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 8, scale: 0.99 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: "spring", stiffness: 360, damping: 28 }}
         className={cn(
           "rounded-2xl border px-4 py-3.5 shadow-2xs backdrop-blur-xs transition-colors",
           style.container,
@@ -163,7 +168,7 @@ const NoticeCard = defineComponent({
             )}
           </div>
         </div>
-      </div>
+      </motion.div>
     );
   },
 });
@@ -183,10 +188,16 @@ const ResultCard = defineComponent({
   }),
   component: ({ props }) => {
     const triggerAction = useTriggerAction();
+    const prefersReducedMotion = useReducedMotion();
     const isPrintAction = props.primaryLabel.toLowerCase().includes("print");
 
     return (
-      <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/6 via-card/90 to-card/95 p-4 shadow-xs">
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: "spring", stiffness: 340, damping: 26 }}
+        className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/6 via-card/90 to-card/95 p-4 shadow-xs"
+      >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-start gap-3 min-w-0">
             <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-700">
@@ -238,7 +249,7 @@ const ResultCard = defineComponent({
             </Button>
           )}
         </div>
-      </div>
+      </motion.div>
     );
   },
 });
@@ -257,6 +268,7 @@ const CodePreviewCard = defineComponent({
   }),
   component: ({ props }) => {
     const triggerAction = useTriggerAction();
+    const prefersReducedMotion = useReducedMotion();
     const previewLines = props.code.split("\n");
     const clipped =
       previewLines.length > 14
@@ -264,7 +276,12 @@ const CodePreviewCard = defineComponent({
         : props.code;
 
     return (
-      <div className="overflow-hidden rounded-2xl border border-border/80 bg-card/95 shadow-xs">
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: "spring", stiffness: 340, damping: 26 }}
+        className="overflow-hidden rounded-2xl border border-border/80 bg-card/95 shadow-xs"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-secondary/45 px-3.5 py-2">
           <div className="flex items-center gap-2 min-w-0">
             <FileCode2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -302,7 +319,7 @@ const CodePreviewCard = defineComponent({
         <pre className="max-h-60 overflow-auto bg-stone-950 p-3.5 font-mono text-xs leading-relaxed text-stone-100">
           <code>{clipped}</code>
         </pre>
-      </div>
+      </motion.div>
     );
   },
 });
@@ -318,12 +335,16 @@ const QuickActionItem = defineComponent({
   }),
   component: ({ props }) => {
     const triggerAction = useTriggerAction();
+    const prefersReducedMotion = useReducedMotion();
     return (
-      <button
+      <motion.button
         type="button"
         data-cuelume-tap=""
+        whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.01 }}
+        whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+        transition={{ type: "spring", stiffness: 420, damping: 28 }}
         onClick={() => void triggerAction(props.label, undefined, props.action)}
-        className="group flex w-full flex-col items-start justify-between gap-1 rounded-xl border border-border/80 bg-card/90 p-3 text-left transition-all hover:border-primary/45 hover:bg-primary/5 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
+        className="group flex w-full flex-col items-start justify-between gap-1 rounded-xl border border-border/80 bg-card/90 p-3 text-left transition-colors hover:border-primary/45 hover:bg-primary/5 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <div className="flex w-full items-center justify-between gap-2">
           <span className="text-xs sm:text-sm font-semibold text-foreground group-hover:text-primary">
@@ -334,7 +355,7 @@ const QuickActionItem = defineComponent({
           </Badge>
         </div>
         <span className="text-[11px] text-muted-foreground leading-snug">{props.hint}</span>
-      </button>
+      </motion.button>
     );
   },
 });
@@ -348,6 +369,7 @@ const QuickActionGrid = defineComponent({
   }),
   component: ({ props }) => {
     const renderNode = useRenderNode();
+    const prefersReducedMotion = useReducedMotion();
     return (
       <div className="space-y-2">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -355,7 +377,14 @@ const QuickActionGrid = defineComponent({
         </p>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {props.items.map((item, idx) => (
-            <div key={idx}>{renderNode(item)}</div>
+            <motion.div
+              key={idx}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.04, type: "spring", stiffness: 360, damping: 26 }}
+            >
+              {renderNode(item)}
+            </motion.div>
           ))}
         </div>
       </div>
