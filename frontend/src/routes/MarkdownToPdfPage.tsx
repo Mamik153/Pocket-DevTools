@@ -22,8 +22,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { isMobileViewport, MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
+import { MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
 import { Textarea } from "@/components/ui/textarea";
+import { exportMarkdownPreviewToPdf } from "@/lib/markdownPdf";
 
 const DEFAULT_MARKDOWN = `# Markdown to PDF
 
@@ -58,8 +59,6 @@ const SHARE_SOURCE_PARAM = "via";
 /** Legacy value. Already-published share links carry it, so it must keep matching. */
 const SHARE_SOURCE_VALUE = "audioscribe-share";
 const MAX_SHARE_MARKDOWN_LENGTH = 4000;
-const FONT_STYLESHEET_HREF =
-  "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap";
 
 /** Legacy names, validated by a Literal in backend/app/models.py. Renaming needs a backend deploy. */
 type ShareEventName = "audioscribe_share_created" | "audioscribe_share_opened";
@@ -107,91 +106,6 @@ const decodeMarkdownFromShare = (payload: string) => {
   const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 };
-
-/**
- * Print stylesheet for the export popup. The app's screen styles are cloned in
- * wholesale, so anything that only makes sense on screen has to be overridden
- * here — hence the !important on prose/token-driven rules and on MermaidDiagram's
- * inline scale transform.
- */
-const PRINT_STYLES = `
-      @page { margin: 14mm; }
-      html, body { margin: 0; padding: 0; background: #fff; }
-      body {
-        font-family: "Space Grotesk", "Segoe UI", sans-serif;
-        color: #1c1c1c;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-
-      /* Labeled code boxes: the screen border token is too pale for paper.
-         break-inside lives on the wrapper so a page break can't land between
-         the language label and its code. */
-      .markdown-viewer .code-block {
-        border: 1px solid #999 !important;
-        border-radius: 6px;
-        break-inside: avoid;
-      }
-      .markdown-viewer .code-block-label {
-        border-bottom: 1px solid #999 !important;
-        background: #ebe9e4 !important;
-        color: #4a4a4a !important;
-        font-family: "JetBrains Mono", monospace;
-      }
-
-      /* Code: light background, wrap instead of clip. */
-      .markdown-viewer pre {
-        background: #f6f6f4 !important;
-        color: #1c1c1c !important;
-        padding: 0.75rem;
-        white-space: pre-wrap !important;
-        overflow-wrap: break-word;
-        word-break: break-word;
-        overflow: visible !important;
-      }
-      .markdown-viewer pre code {
-        font-family: "JetBrains Mono", monospace;
-        white-space: inherit !important;
-        color: inherit;
-      }
-      .markdown-viewer :not(pre) > code { overflow-wrap: break-word; }
-
-      /* Tables: borders that show on white, header repeated per page. */
-      .markdown-viewer table { width: 100%; border-collapse: collapse; }
-      .markdown-viewer th,
-      .markdown-viewer td {
-        border: 1px solid #999 !important;
-        padding: 0.4rem 0.5rem;
-        word-break: break-word;
-      }
-      .markdown-viewer thead { display: table-header-group; }
-      .markdown-viewer tr { break-inside: avoid; }
-
-      /* Pagination hygiene */
-      h1, h2, h3, h4 { break-after: avoid; }
-      blockquote, img, figure { break-inside: avoid; }
-      img, svg { max-width: 100%; height: auto; }
-
-      /* Mermaid: the on-screen fixed-height scroller and scale transform crop the diagram. */
-      .mermaid-diagram-container {
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-        break-inside: avoid;
-      }
-      .mermaid-diagram-container div {
-        transform: none !important;
-        width: auto !important;
-        height: auto !important;
-        overflow: visible !important;
-      }
-      .mermaid-diagram-container button { display: none !important; }
-
-      .pdf-page { min-height: 100vh; }
-      @media print {
-        .pdf-page { min-height: auto; }
-      }
-`;
 
 export function MarkdownToPdfPage() {
   const [markdown, setMarkdown] = useState(DEFAULT_MARKDOWN);
@@ -336,89 +250,23 @@ export function MarkdownToPdfPage() {
   };
 
   const onDownloadPdf = async () => {
+    if (typeof window === "undefined") return;
+    const isCompactViewport = window.matchMedia("(max-width: 1023px)").matches;
     const previewNode =
-      isMobileViewport() && mobilePreviewRef.current
+      isCompactViewport && mobilePreviewRef.current
         ? mobilePreviewRef.current
         : previewRef.current;
-    if (!previewNode || typeof window === "undefined") return;
+    if (!previewNode) return;
 
     setExportError(null);
-
-    const printWindow = window.open("", "_blank", "width=1200,height=900");
-    if (!printWindow) {
-      setExportError(
-        "Your browser blocked the print window. Allow pop-ups for this site and try again.",
-      );
-      return;
-    }
-
     setIsExportingPdf(true);
 
-    const styles = Array.from(
-      document.querySelectorAll<HTMLLinkElement | HTMLStyleElement>(
-        'link[rel="stylesheet"], style',
-      ),
-    )
-      .map((styleNode) => styleNode.outerHTML)
-      .join("\n");
-
-    printWindow.document.open();
-    printWindow.document.write(`<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <!-- The popup is about:blank, so it has no base URL of its own. The cloned
-         <link> tags below carry root-relative hrefs (/assets/index-*.css in a
-         production build), which cannot resolve against about:blank — without
-         this the app stylesheet silently fails to load and the export falls back
-         to UA defaults, losing every prose margin. Must stay above ${"$"}{styles}. -->
-    <base href="${document.baseURI}" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Markdown Preview PDF</title>
-    <link rel="stylesheet" href="${FONT_STYLESHEET_HREF}" />
-    ${styles}
-    <style>${PRINT_STYLES}</style>
-  </head>
-  <body>
-    <main class="pdf-page">${previewNode.outerHTML}</main>
-  </body>
-</html>`);
-    printWindow.document.close();
-
-    // Close the popup once printing finishes; the spinner is reset below either way,
-    // because afterprint does not fire reliably when the dialog is cancelled.
-    printWindow.addEventListener("afterprint", () => printWindow.close(), {
-      once: true,
-    });
-
     try {
-      if (printWindow.document.readyState !== "complete") {
-        await new Promise<void>((resolve) => {
-          printWindow.addEventListener("load", () => resolve(), { once: true });
-        });
-      }
-
-      if ("fonts" in printWindow.document) {
-        await printWindow.document.fonts.ready;
-      }
-
-      await Promise.all(
-        Array.from(printWindow.document.images).map((img) => {
-          if (img.complete) {
-            return Promise.resolve();
-          }
-          return new Promise<void>((resolve) => {
-            img.addEventListener("load", () => resolve(), { once: true });
-            img.addEventListener("error", () => resolve(), { once: true });
-          });
-        }),
+      await exportMarkdownPreviewToPdf(previewNode, markdown);
+    } catch (error) {
+      setExportError(
+        error instanceof Error ? error.message : "Unable to open the print view. Try again.",
       );
-
-      printWindow.focus();
-      printWindow.print();
-    } catch {
-      printWindow.close();
-      setExportError("Unable to open the print view. Try again.");
     } finally {
       setIsExportingPdf(false);
     }
@@ -625,6 +473,7 @@ export function MarkdownToPdfPage() {
         onClose={() => setIsPreviewOnly(false)}
         title="PDF Preview"
         backLabel="Editor"
+        desktopBreakpoint="lg"
         rightAction={
           <Button
             size="sm"

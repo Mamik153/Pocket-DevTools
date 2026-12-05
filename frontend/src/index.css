@@ -170,6 +170,12 @@ body {
 
 .markdown-viewer {
   @apply text-[0.98rem] leading-7;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.markdown-viewer :where(p, li, blockquote, h1, h2, h3, h4, h5, h6) {
+  overflow-wrap: anywhere;
 }
 
 .markdown-viewer pre code {
@@ -180,13 +186,24 @@ body {
   @apply border-l-4 border-accent/70 bg-secondary/35 py-1 pl-4 italic rounded-r-lg;
 }
 
+.markdown-table-wrap {
+  @apply my-5 max-w-full overflow-x-auto;
+}
+
 .markdown-viewer table {
-  @apply w-full border-collapse rounded-lg overflow-hidden;
+  @apply my-0 w-full border-collapse text-sm leading-relaxed;
+  table-layout: auto;
 }
 
 .markdown-viewer table th,
 .markdown-viewer table td {
-  @apply border border-border p-2.5;
+  @apply border border-border px-3 py-2 align-top;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.markdown-viewer table thead th {
+  @apply bg-secondary/50 font-semibold text-foreground;
 }
 
 .hide-scrollbar {
