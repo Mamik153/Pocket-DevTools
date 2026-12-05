@@ -1,4 +1,5 @@
-# Exclude backend service and local artifacts from frontend web deploys.
+# Exclude legacy backend service and local artifacts from frontend web deploys.
+backend(legacy)/**
 backend/**
 
 # Exclude frontend local build/cache/deps.

@@ -64,7 +64,7 @@ const SHARE_SOURCE_PARAM = "via";
 const SHARE_SOURCE_VALUE = "audioscribe-share";
 const MAX_SHARE_MARKDOWN_LENGTH = 4000;
 
-/** Legacy names, validated by a Literal in backend/app/models.py. Renaming needs a backend deploy. */
+/** Legacy names, validated by a Literal in backend(legacy)/app/models.py. Renaming needs a backend deploy. */
 type ShareEventName = "audioscribe_share_created" | "audioscribe_share_opened";
 
 interface ApiErrorBody {

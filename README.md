@@ -1,28 +1,28 @@
 # Pocket DevTools (Formerly Markdown TTS Studio)
 
-Pocket DevTools is now a multi-tool developer workspace.  
-This project started as a markdown-to-speech app and has shifted into a broader utility hub where Markdown to PDF is one tool among many.
+Pocket DevTools is a browser-first, multi-tool developer and productivity workspace.  
+It started as a markdown-to-speech app and evolved into a privacy-focused client-side suite covering Markdown to PDF (with built-in Web Speech API TTS), PDF & DOCX workflows, image/audio/video tools, finance calculators, and developer utilities.
 
 ## Major Shift
 
-- **Then:** single-purpose markdown + TTS workflow.
-- **Now:** a unified developer toolkit with multiple utilities, shared design system, and floating productivity widgets.
+- **Then:** Single-purpose markdown + Python Coqui TTS server (`backend(legacy)`).
+- **Now:** A unified, 100% client-side toolkit (`frontend/`) with optional serverless proxy endpoints (`api/`) and a `backend(legacy)` FastAPI server kept only for legacy short links, event metrics, and archival Coqui TTS endpoints.
 
 ## What You Get
 
-- 13+ frontend tools in one interface (JSON, auth, encoding, regex, timestamps, passwords, URLs, and more).
-- Markdown to PDF with a live preview and a print-ready export.
-- Floating top-right widgets:
-  - INR conversion with live rates and bidirectional conversion.
-  - Multi-timezone world clock.
-- Built-in URL shortener + event metrics APIs for product instrumentation.
-- Modern UI stack with motion, shadcn-style primitives, and responsive layouts.
+- **PDF & Docs:** Markdown to PDF (live preview, Mermaid diagrams, print-ready export, and client-side Web Speech API TTS), a 14-tool PDF Toolkit, DOCX Converter, and Invoice / Receipt / Resume Builder.
+- **Media & Images:** Image Toolkit (JPEG, PNG, WebP, ICO, resize & target-size compression), Audio Converter, and Audio & Video Trimmer powered locally via WebAssembly/FFmpeg and Canvas.
+- **Developer, Code & Security:** JSON Toolkit, Prompt Improver, Regex Tester, JWT Decode, Password Generator, UUID Generator, Base64, URL Encoder/Decoder, Timestamp Converter, and QR & Barcode Generator.
+- **Finance Calculators:** Split-Bill & Tip Calculator and Loan, EMI & Compound Interest Calculator.
+- **Floating Productivity Widgets:** Top-right INR currency converter and multi-timezone world clock.
 
 ## Tech Stack
 
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS, Framer Motion
-- **Backend:** FastAPI (Python 3.11+), async job flow for TTS
-- **TTS Model:** Coqui (`tts_models/en/ljspeech/tacotron2-DDC`)
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, Framer Motion, TanStack Router
+- **Markdown & TTS:** `react-markdown`, `remark-gfm`, `rehype-highlight`, `mermaid`, browser Web Speech API (`window.speechSynthesis`)
+- **PDF & Media Processing:** `@cantoo/pdf-lib`, `pdfjs-dist`, `tesseract.js`, `mammoth`, `turndown`, `@ffmpeg/ffmpeg`
+- **Serverless API (`api/`):** Vercel edge/serverless functions (e.g. Cobalt media download proxy)
+- **Legacy Backend (`backend(legacy)/`):** FastAPI (Python 3.11+), legacy Coqui TTS (`tts_models/en/ljspeech/tacotron2-DDC`), short links, and event metrics
 
 ## Project Structure
 
@@ -30,37 +30,27 @@ This project started as a markdown-to-speech app and has shifted into a broader 
 .
 ├── frontend
 │   ├── src/components
+│   ├── src/hooks
+│   ├── src/lib
 │   ├── src/routes
-│   ├── src/config
-│   └── src/components/widgets
-└── backend
-    ├── app
-    └── data
+│   └── src/config
+├── api
+│   ├── download.ts
+│   └── download.test.ts
+├── backend(legacy)
+│   ├── app
+│   ├── services
+│   ├── dev.sh
+│   └── requirements.txt
+└── services
 ```
 
 ## Local Development
 
 ### Prerequisites
 
-- Node.js 18+ and npm
-- Python 3.11+
-
-### Run Backend
-
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-./dev.sh
-```
-
-Alternative (without activating venv):
-
-```bash
-cd backend
-.venv/bin/python -m uvicorn app.main:app --reload --port 8000
-```
+- Node.js 20+ (tested on Node 22/24) and npm
+- Python 3.11+ *(optional — only needed for `backend(legacy)`)*
 
 ### Run Frontend
 
@@ -70,13 +60,45 @@ npm install
 npm run dev
 ```
 
-Optional:
+Optional environment config:
 
 ```bash
 cp .env.example .env
 ```
 
-`VITE_API_URL` defaults to `http://localhost:8000`.
+`VITE_API_URL` defaults to `http://localhost:8000` (only used by legacy share-snapshot short links and metrics).
+
+### Run Tests & Build
+
+```bash
+# Frontend unit tests (Vitest) and production build (includes tsc -b)
+cd frontend
+npm test
+npm run build
+
+# Root serverless API tests (Vitest)
+npm install
+npm test
+```
+
+### Run Legacy Backend (`backend(legacy)`)
+
+> Only required if you want to run the legacy local URL shortener, metrics, or archival Coqui TTS server.
+
+```bash
+cd "backend(legacy)"
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+./dev.sh
+```
+
+Alternative (without activating venv):
+
+```bash
+cd "backend(legacy)"
+.venv/bin/python -m uvicorn app.main:app --reload --port 8000
+```
 
 Health check:
 
@@ -84,12 +106,9 @@ Health check:
 curl http://localhost:8000/health
 ```
 
-## API Overview
+## Legacy Backend API Overview (`backend(legacy)`)
 
 - `GET /health` - API health status
-- `POST /api/tts/jobs` - create TTS job from markdown
-- `GET /api/tts/jobs/{job_id}` - get TTS job status
-- `GET /api/tts/audio/{job_id}` - download generated WAV audio
 - `POST /api/short-links` - create short link
 - `GET /api/short-links` - list recent short links
 - `GET /api/short-links/{code}` - fetch short link metadata
@@ -97,104 +116,83 @@ curl http://localhost:8000/health
 - `POST /api/metrics/events` - track product event
 - `GET /api/metrics/events` - list event counters
 - `GET /s/{code}` - redirect to original URL
+- `POST /api/tts/jobs` *(legacy/unused)* - create Coqui TTS job from markdown
+- `GET /api/tts/jobs/{job_id}` *(legacy/unused)* - get Coqui TTS job status
+- `GET /api/tts/audio/{job_id}` *(legacy/unused)* - download generated WAV audio
 
 ## Frontend Tools
 
-- Markdown to PDF
-- PDF Toolkit
-- JSON Toolkit
-- Prompt Improver
-- URL Encoder/Decoder
-- URL Shortener
-- JWT Decode
-- UUID Generator
-- Password Generator
-- Base64 Encoder/Decoder
-- Regex Tester
-- Timestamp Converter
+### PDF & Docs
+- **Markdown to PDF** (`/markdown-to-pdf`, legacy `/audioscribe` redirects here)
+- **PDF Toolkit** (`/pdf-toolkit`):
+  - Merge PDFs (`/pdf-toolkit/merge-pdf`)
+  - Split PDF (`/pdf-toolkit/split-pdf`)
+  - Auto-Redact PII (`/pdf-toolkit/redact-pdf`)
+  - Sign PDF (`/pdf-toolkit/sign-pdf`)
+  - Fill PDF (`/pdf-toolkit/fill-pdf`)
+  - Encrypt PDF (`/pdf-toolkit/encrypt-pdf`)
+  - Unlock PDF (`/pdf-toolkit/unlock-pdf`)
+  - Add Watermark to PDF (`/pdf-toolkit/watermark-pdf`)
+  - Edit PDF Metadata (`/pdf-toolkit/edit-metadata`)
+  - Compress PDF (`/pdf-toolkit/compress-pdf`)
+  - PDF to Image (`/pdf-toolkit/pdf-to-image`)
+  - Image to PDF (`/pdf-toolkit/image-to-pdf`)
+  - Text to Handwriting (`/pdf-toolkit/text-to-handwriting`)
+  - Handwriting to PDF (`/pdf-toolkit/handwriting-to-pdf`)
+- **DOCX Converter** (`/docx-converter`, `/docx-converter/to-pdf`, `/docx-converter/to-markdown`)
+- **Invoice, Receipt & Resume** (`/document-builder`)
+
+### Audio, Video & Image
+- **Image Toolkit** (`/image-converter`, `/image-converter/resize-compress`, `/image-converter/to-jpeg`, `/image-converter/to-png`, `/image-converter/to-webp`, `/image-converter/to-ico`)
+- **Audio Converter** (`/audio-converter`)
+- **Audio & Video Trimmer** (`/media-trimmer`)
+
+### Code, Security, Finance & Utilities
+- **JSON Toolkit**: `/json-compare` (primary), `/json-beautifier`, `/json-to-toon`
+- **Prompt Improver** (`/prompt-improver`)
+- **Regex Tester** (`/regex-tester`)
+- **JWT Decode** (`/jwt-decode`)
+- **Password Generator** (`/password-generator`)
+- **UUID Generator** (`/uuid-generator`)
+- **Base64 Encoder/Decoder** (`/base64`)
+- **URL Encoder/Decoder** (`/url-encoder-decoder`)
+- **URL Shortener** (`/url-shortener`)
+- **Timestamp Converter** (`/timestamp-converter`)
+- **QR & Barcode Generator** (`/qr-barcode-generator`)
+- **Split-Bill & Tip Calculator** (`/bill-splitter`)
+- **Loan, EMI & Compound Interest** (`/loan-emi-calculator`)
+- **Downloader** (`/downloader`, hidden from home until `COBALT_API_URL` is configured)
 
 Tool catalog: `frontend/src/config/tools.ts`  
 Routes: `frontend/src/router.tsx`
 
-JSON route aliases (same shared toolkit UI):
+## Markdown to PDF & Web Speech TTS Flow
 
-- `/json-compare` (primary)
-- `/json-beautifier` (opens beautify mode)
-- `/json-to-toon` (opens TOON mode)
+Everything runs client-side in the browser:
 
-## Markdown to PDF Flow
+- **PDF Export (`frontend/src/lib/markdownPdf.ts`):** Clones the rendered `.markdown-viewer` preview into a print window (with a hidden iframe fallback if popups are blocked), injects app styles and a dedicated print stylesheet (`MARKDOWN_PRINT_STYLES`), and invokes `window.print()` so fonts, wrapped code blocks, Mermaid diagrams, and repeated table headers export cleanly.
+- **Text-to-Speech (`frontend/src/lib/markdownTts.ts`, `frontend/src/lib/webSpeechTts.ts`):**
+  - Sanitizes markdown into natural speech before calling the browser's **Web Speech API** (`window.speechSynthesis`), stripping `#` heading markers, ```` ``` ```` / `~~~` code fences, inline formatting (`**`, `*`, `_`, `~~`), frontmatter, HTML comments/tags, and URLs (speaking link labels cleanly and shortening bare URLs to hostnames).
+  - Formats GFM tables with header-to-cell associations (`Row 1. Column: Value, ...`), summarizes Mermaid diagrams by type, and recursively sanitizes nested markdown fences.
+  - Coalesces sections into fast, reliable chunks with native 1-ahead utterance queueing (`onstart` pre-queueing + stale-callback protection + silent-stall watchdog) and a compact viewport-fixed **Dynamic Island** pill player (`MarkdownTtsDynamicIsland`) featuring play/pause, section navigation, speed control (`0.75x`–`2x`), `Skip code blocks` toggle, and curated natural voices (`Rishi`, `Karen`, `Samantha`, `Tessa`).
+- **Share Snapshot Support:**
+  - Optional short links can be created for markdown snapshots (`/markdown-to-pdf?md=...&via=audioscribe-share`).
+  - Events `audioscribe_share_created` and `audioscribe_share_opened` are tracked via `/api/metrics/events`. The names are legacy — `backend(legacy)/app/models.py` validates them with a `Literal`, so renaming requires a legacy backend deploy.
 
-Everything happens client-side. `Download PDF` clones the rendered preview into a
-popup window, injects the app stylesheet plus a dedicated print stylesheet, and
-calls `window.print()` so the browser can save it as a PDF.
+## PDF Toolkit Notes
 
-The print stylesheet is what makes the export usable: it forces the real webfonts,
-gives code blocks a light background with wrapped lines, keeps table borders
-visible with a repeated header row, and stops rows and diagrams splitting across
-pages.
-
-Share snapshot support:
-
-- Users can create short links for markdown snapshots.
-- Shared links open `/markdown-to-pdf` with pre-filled content.
-- Events `audioscribe_share_created` and `audioscribe_share_opened` are tracked via `/api/metrics/events`. The names are legacy — `backend/app/models.py` validates them with a `Literal`, so renaming needs a backend deploy.
-
-The tool was previously called Audioscribe and had a text-to-speech mode. That mode
-is gone from the UI; `/audioscribe` now redirects to `/markdown-to-pdf`. The TTS
-endpoints below are unused and can be removed on the next backend change.
-
-## PDF Toolkit
-
-`/pdf-toolkit` runs entirely in the browser — no PDF, and no password, is ever
-uploaded. The page opens on a card grid of the five tools; picking one replaces the
-grid with that tool, and an "All PDF tools" link goes back:
-
-- **Merge** — reorder files by dragging the grip or with the ↑/↓ buttons, add more
-  without losing the list, export as one PDF.
-- **Unlock** — removes permission restrictions with no prompt, and removes an open
-  password when you supply it. It cannot guess or crack passwords.
-- **To Image** — renders pages to PNG or JPEG at 72/150/300 DPI, single download or
-  ZIP.
-- **Image to PDF** — JPEG, PNG, GIF, BMP and WebP, reorderable, one image per page.
-  Each page is sized to its own image at 96 DPI, so nothing is cropped or
-  letterboxed — a 1920×1080 screenshot becomes a 20×11.3in page, not an A4 one.
-  JPEG and PNG embed directly; the rest are decoded by the browser and re-encoded
-  to JPEG, since pdf-lib can only embed those two.
-- **Compress** — lossless by default; an aggressive mode rasterises pages for far
-  bigger savings at the cost of selectable text.
-
-Libraries load on demand: `@cantoo/pdf-lib` (MIT), `pdfjs-dist` (Apache-2.0), and
-`fflate` (MIT) are all dynamically imported from `frontend/src/lib/pdf.ts` and stay
-out of the initial bundle.
+`/pdf-toolkit` runs entirely in the browser — no PDF and no password is ever uploaded. Libraries load on demand (`@cantoo/pdf-lib`, `pdfjs-dist`, and `fflate` are dynamically imported from `frontend/src/lib/pdf.ts` and stay out of the initial bundle).
 
 Two implementation notes worth keeping:
 
-- Decrypting is not just `load({ password })` then `save()`. The original encryption
-  dictionary survives as an orphaned object and the output reloads as encrypted, so
-  `decryptPdf` deletes only that dictionary — it deliberately leaves other orphaned
-  objects alone, since discarding those risks losing legitimate malformed-but-referenced
-  content from older PDF generators — then verifies the result with a plain, optionless
-  load. Only if that verification still finds the file encrypted does it fall back to a
-  page-level rebuild, which always clears encryption but drops outlines, bookmarks, and
-  form fields.
-- Compression can produce a **larger** file — object streams add overhead a small
-  document never recovers (measured: a 677-byte PDF compresses losslessly to a
-  686-byte candidate). Both modes compare sizes and return the original when the
-  candidate is not strictly smaller.
+- Decrypting is not just `load({ password })` then `save()`. The original encryption dictionary survives as an orphaned object and the output reloads as encrypted, so `decryptPdf` deletes only that dictionary — deliberately leaving other orphaned objects alone — then verifies the result with a plain, optionless load before falling back to a page-level rebuild if still encrypted.
+- Compression compares candidate sizes against the original and returns the original file when the candidate is not strictly smaller.
 
-Unlock, To Image, and Compress each guard against a superseded run with a
-request-generation counter, so dropping a second file mid-operation cannot let a
-stale result overwrite a newer one; Merge doesn't need this since it accumulates a
-list of files rather than replacing a single result.
+## Persistence Notes (`backend(legacy)`)
 
-Run the unit tests with `cd frontend && npm test`.
-
-## Persistence Notes
-
-- Short links: `backend/data/short_links.json`
-- Event metrics: `backend/data/event_metrics.json`
-- `SHORTENER_BASE_URL` can override generated short-link base URL.
-- First TTS request may be slower due to model warm-up/download.
+- Short links: `backend(legacy)/data/short_links.json`
+- Event metrics: `backend(legacy)/data/event_metrics.json`
+- `SHORTENER_BASE_URL` can override the generated short-link base URL.
 
 ## Community
 
