@@ -7,13 +7,13 @@ frontend/public/pdfjs
 frontend/.env
 frontend/*.tsbuildinfo
 
-# Backend
-backend/.venv
-backend/generated_audio/*.wav
-backend/data/short_links.json
-backend/__pycache__/
-backend/**/*.pyc
-backend/.pytest_cache
+# Backend (legacy)
+backend(legacy)/.venv
+backend(legacy)/generated_audio/*.wav
+backend(legacy)/data/short_links.json
+backend(legacy)/__pycache__/
+backend(legacy)/**/*.pyc
+backend(legacy)/.pytest_cache
 
 # OS / editor
 .DS_Store

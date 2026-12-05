@@ -111,7 +111,7 @@ describe("MarkdownTtsPlayer", () => {
     expect(html).toContain("2/2");
     expect(html).toContain("Clean sanitized paragraph without markdown tokens.");
     expect(html).toContain("rounded-full");
-    expect(html).toContain("md:top-3");
+    expect(html).toContain("md:bottom-auto");
     expect(html).toContain('aria-label="Pause speech"');
     expect(html).toContain('aria-label="Close speech player"');
     expect(html).not.toContain('type="range"');

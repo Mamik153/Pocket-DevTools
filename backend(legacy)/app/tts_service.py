@@ -111,7 +111,7 @@ class TtsService:
                     f"Python interpreter: {sys.executable}. "
                     f"Import error: {exc!r}. "
                     "Install backend dependencies in the same environment and restart the API with "
-                    "`backend/.venv/bin/python -m uvicorn app.main:app --reload --port 8000`."
+                    "`\"backend(legacy)\"/.venv/bin/python -m uvicorn app.main:app --reload --port 8000`."
                 ) from exc
 
             self._tts_model = TTS(model_name=MODEL_NAME, progress_bar=False, gpu=False)

@@ -15,7 +15,7 @@ Describe the bug clearly.
 - OS:
 - Browser (if frontend):
 - Node.js version:
-- Python version:
+- Python version (if `backend(legacy)`):
 
 ## Steps to Reproduce
 
