@@ -45,6 +45,13 @@ export function MarkdownPreview({ markdown }: MarkdownPreviewProps) {
           </div>
         );
       },
+      table({ children, ...props }) {
+        return (
+          <div className="markdown-table-wrap my-5 max-w-full overflow-x-auto">
+            <table {...props}>{children}</table>
+          </div>
+        );
+      },
       code({ className, children, ...props }) {
         const match = /language-(\w+)/.exec(className ?? "");
         const lang = match ? match[1] : "";
@@ -62,7 +69,7 @@ export function MarkdownPreview({ markdown }: MarkdownPreviewProps) {
   }, []);
 
   return (
-    <div className="markdown-viewer min-w-0 max-w-none prose prose-stone [overflow-wrap:anywhere] prose-headings:font-semibold prose-a:text-primary hover:prose-a:text-accent prose-code:break-words">
+    <div className="markdown-viewer min-w-0 max-w-none prose prose-stone prose-headings:font-semibold prose-a:text-primary hover:prose-a:text-accent prose-code:break-words">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         // plainText keeps these as text nodes so String(children) can read the

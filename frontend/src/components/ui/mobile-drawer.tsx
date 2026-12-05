@@ -32,6 +32,7 @@ interface MobileFullScreenDrawerProps {
   footer?: ReactNode;
   children: ReactNode;
   className?: string;
+  desktopBreakpoint?: "md" | "lg";
 }
 
 export function MobileFullScreenDrawer({
@@ -43,6 +44,7 @@ export function MobileFullScreenDrawer({
   footer,
   children,
   className,
+  desktopBreakpoint = "md",
 }: MobileFullScreenDrawerProps) {
   const prefersReducedMotion = useReducedMotion();
   const scrollBodyRef = useRef<HTMLDivElement>(null);
@@ -95,7 +97,8 @@ export function MobileFullScreenDrawer({
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           onAnimationComplete={() => setSettled(true)}
           className={cn(
-            "fixed inset-0 z-50 flex flex-col overflow-x-hidden bg-background/98 backdrop-blur-2xl md:hidden",
+            "fixed inset-0 z-50 flex flex-col overflow-x-hidden bg-background/98 backdrop-blur-2xl",
+            desktopBreakpoint === "lg" ? "lg:hidden" : "md:hidden",
             className,
           )}
         >
