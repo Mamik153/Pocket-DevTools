@@ -216,7 +216,7 @@ export function HumanLoopModal({
           animate={{ opacity: 1 }}
           exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-2.5 pb-3 sm:items-center sm:p-4 backdrop-blur-xs"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !busy) onClose();
           }}
@@ -230,8 +230,8 @@ export function HumanLoopModal({
               prefersReducedMotion
                 ? false
                 : isRetryModal
-                  ? { opacity: 0, scale: 0.96, x: -10 }
-                  : { opacity: 0, scale: 0.96, y: 10 }
+                  ? { opacity: 0, scale: 0.96, y: 20, x: -10 }
+                  : { opacity: 0, scale: 0.96, y: 24 }
             }
             animate={
               prefersReducedMotion
@@ -240,14 +240,14 @@ export function HumanLoopModal({
                   ? { opacity: 1, scale: 1, x: [0, -7, 7, -4, 4, 0], y: 0 }
                   : { opacity: 1, scale: 1, x: 0, y: 0 }
             }
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 6 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 20 }}
             transition={
               isRetryModal
                 ? { duration: 0.34, ease: "easeOut" }
                 : { type: "spring", stiffness: 360, damping: 28 }
             }
             className={cn(
-              "w-full max-w-md overflow-hidden rounded-3xl border bg-card shadow-2xl",
+              "w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-3xl border bg-card shadow-2xl",
               isRetryModal ? "border-destructive/45" : "border-border/80",
             )}
           >

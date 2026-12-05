@@ -5,8 +5,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUp,
   ChevronLeft,
-  Code2,
-  Cpu,
   FileUp,
   FolderOpen,
   Laptop,
@@ -106,7 +104,6 @@ export function CommandPocPage() {
   const [activeModal, setActiveModal] = useState<HumanLoopModalState | null>(null);
   const [modalBusy, setModalBusy] = useState(false);
   const [isWorking, setIsWorking] = useState(false);
-  const [showOpenUISource, setShowOpenUISource] = useState(false);
   const [slashMenuOpen, setSlashMenuOpen] = useState(false);
   const [slashIndex, setSlashIndex] = useState(0);
   const [toastNotice, setToastNotice] = useState<string | null>(null);
@@ -1304,18 +1301,18 @@ export function CommandPocPage() {
         void handleAttachFiles(event.dataTransfer.files);
       }}
     >
-      {/* Subtle fixed top workspace bar */}
+      {/* Subtle fixed top workspace bar (clears top-right FloatingWidgets on mobile & desktop) */}
       <motion.header
         initial={prefersReducedMotion ? false : { opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: "spring", stiffness: 320, damping: 28 }}
-        className="flex shrink-0 items-center justify-between gap-3 border-b border-border/50 px-4 py-2.5 sm:px-6"
+        className="flex shrink-0 items-center justify-between gap-2 border-b border-border/50 px-3.5 py-2.5 pr-24 sm:px-6 sm:pr-28 md:pr-64"
       >
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <Link
             to="/"
             data-cuelume-navigate=""
-            className="group inline-flex h-8 items-center gap-1 rounded-full border border-border/70 bg-secondary/50 px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            className="group inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-border/70 bg-secondary/50 px-2.5 sm:px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
             <ChevronLeft
               className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5"
@@ -1326,24 +1323,12 @@ export function CommandPocPage() {
           <span className="truncate text-sm font-semibold tracking-tight text-foreground">
             Command Desk
           </span>
-          <Badge variant="secondary" className="hidden sm:inline-flex text-[10px]">
+          <Badge variant="secondary" className="hidden lg:inline-flex shrink-0 text-[10px]">
             BETA • Zero AI
           </Badge>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <Button
-            type="button"
-            size="sm"
-            variant={showOpenUISource ? "default" : "ghost"}
-            className="h-8 px-2.5 text-xs"
-            onClick={() => setShowOpenUISource((prev) => !prev)}
-          >
-            <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">
-              {showOpenUISource ? "Hide OpenUI Lang" : "Inspect OpenUI"}
-            </span>
-          </Button>
+        <div className="flex shrink-0 items-center gap-1.5">
           <AnimatePresence>
             {messages.length > 0 && (
               <motion.div
@@ -1355,8 +1340,8 @@ export function CommandPocPage() {
                 <Button
                   type="button"
                   size="sm"
-                  variant="ghost"
-                  className="h-8 px-2.5 text-xs"
+                  variant="outline"
+                  className="h-8 rounded-full px-2.5 sm:px-3 text-xs"
                   onClick={() => {
                     setMessages([]);
                     setComposerFiles([]);
@@ -1370,6 +1355,7 @@ export function CommandPocPage() {
                   }}
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="sm:hidden">New</span>
                   <span className="hidden sm:inline">New thread</span>
                 </Button>
               </motion.div>
@@ -1545,19 +1531,6 @@ export function CommandPocPage() {
                           onAction={(event) => void handleOpenUIAction(event)}
                         />
                       )}
-                      <AnimatePresence initial={false}>
-                        {showOpenUISource && msg.openuiSource && (
-                          <motion.pre
-                            initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                            transition={{ duration: 0.2 }}
-                            className="overflow-x-auto overflow-y-hidden rounded-xl border border-border/70 bg-stone-950 p-3 font-mono text-[11px] leading-relaxed text-emerald-300"
-                          >
-                            <code>{msg.openuiSource}</code>
-                          </motion.pre>
-                        )}
-                      </AnimatePresence>
                     </div>
                   )}
                 </motion.div>
@@ -1792,13 +1765,9 @@ export function CommandPocPage() {
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                   </motion.button>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/65 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                  <span className="items-center gap-1.5 rounded-full bg-secondary/65 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hidden">
                     <Sparkles className="h-3 w-3 text-primary" aria-hidden="true" />
                     <span>Deterministic Router</span>
-                  </span>
-                  <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-border/70 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                    <Cpu className="h-3 w-3" aria-hidden="true" />
-                    OpenUI Lang
                   </span>
                 </div>
 
