@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  ChevronLeft,
   Copy,
   Download,
   ExternalLink,
@@ -12,6 +11,10 @@ import {
   Share2,
 } from "lucide-react";
 import { MarkdownPreview } from "@/components/MarkdownPreview";
+import {
+  MarkdownTtsButton,
+  MarkdownTtsDynamicIsland,
+} from "@/components/MarkdownTtsPlayer";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +27,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
 import { Textarea } from "@/components/ui/textarea";
+import { useMarkdownTts } from "@/hooks/useMarkdownTts";
 import { exportMarkdownPreviewToPdf } from "@/lib/markdownPdf";
 
 const DEFAULT_MARKDOWN = `# Markdown to PDF
@@ -110,6 +114,7 @@ const decodeMarkdownFromShare = (payload: string) => {
 export function MarkdownToPdfPage() {
   const [markdown, setMarkdown] = useState(DEFAULT_MARKDOWN);
   const [isPreviewOnly, setIsPreviewOnly] = useState(false);
+  const [isTtsPlayerOpen, setIsTtsPlayerOpen] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [shareUrl, setShareUrl] = useState("");
@@ -121,6 +126,11 @@ export function MarkdownToPdfPage() {
   const mobilePreviewRef = useRef<HTMLDivElement>(null);
   const hasTrackedShareOpenRef = useRef(false);
   const copyStateTimeoutRef = useRef<number | null>(null);
+  const tts = useMarkdownTts(markdown);
+  const showTtsPlayer = isTtsPlayerOpen || tts.status !== "idle";
+  const openTtsPlayer = useCallback(() => {
+    setIsTtsPlayerOpen(true);
+  }, []);
 
   const trackEvent = useCallback(async (name: ShareEventName) => {
     try {
@@ -321,17 +331,43 @@ export function MarkdownToPdfPage() {
                 aria-label="Markdown input"
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs text-muted-foreground">
-                  {wordCount} words
-                </span>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    onClick={() => setMarkdown(DEFAULT_MARKDOWN)}
-                  >
-                    Reset
-                  </Button>
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-muted-foreground">
+                    {wordCount} words
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setMarkdown(DEFAULT_MARKDOWN)}
+                    >
+                      Reset
+                    </Button>
+                    <MarkdownTtsButton
+                      tts={tts}
+                      onActivate={openTtsPlayer}
+                      className="lg:hidden"
+                    />
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="hidden lg:inline-flex"
+                      onClick={() => void onCreateShareLink()}
+                      disabled={isCreatingShareLink || !markdown.trim()}
+                    >
+                      {isCreatingShareLink ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Share2 className="h-4 w-4" />
+                      )}
+                      Share Snapshot
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Mobile/tablet primary action row: secondary Share vs primary Render PDF */}
+                <div className="grid grid-cols-2 gap-2 lg:hidden">
                   <Button
                     variant="secondary"
                     onClick={() => void onCreateShareLink()}
@@ -344,10 +380,7 @@ export function MarkdownToPdfPage() {
                     )}
                     Share Snapshot
                   </Button>
-                  {/* Step 1 -> step 2 on mobile/tablet. Navigates only; the actual
-                      export lives in the preview header. */}
                   <Button
-                    className="lg:hidden"
                     onClick={() => setIsPreviewOnly(true)}
                     disabled={!markdown.trim()}
                   >
@@ -407,41 +440,34 @@ export function MarkdownToPdfPage() {
           }
         >
           <Card className="flex flex-col overflow-hidden h-[72dvh]">
-            <CardHeader className="gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div>
+            <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 flex-1">
                 <CardTitle className="flex items-center gap-2">
                   <FileText className="h-4 w-4" /> Preview
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="truncate">
                   Rendered markdown with typography and code highlighting.
                 </CardDescription>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Step 2 -> step 1 on mobile/tablet. */}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="lg:hidden"
-                  aria-label="Back to input"
-                  onClick={() => setIsPreviewOnly(false)}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                  Back
-                </Button>
+              <div className="flex shrink-0 items-center gap-2">
                 {isPreviewOnly ? (
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
-                    className="hidden lg:inline-flex"
+                    className="hidden shrink-0 whitespace-nowrap lg:inline-flex"
                     onClick={() => setIsPreviewOnly(false)}
                   >
                     <PanelLeftOpen className="h-4 w-4" />
                     Show input
                   </Button>
                 ) : null}
+                <MarkdownTtsButton
+                  tts={tts}
+                  onActivate={openTtsPlayer}
+                />
                 <Button
-                  variant="outline"
                   size="sm"
+                  className="shrink-0 whitespace-nowrap"
                   onClick={() => void onDownloadPdf()}
                   disabled={!markdown.trim() || isExportingPdf}
                 >
@@ -475,19 +501,26 @@ export function MarkdownToPdfPage() {
         backLabel="Editor"
         desktopBreakpoint="lg"
         rightAction={
-          <Button
-            size="sm"
-            onClick={() => void onDownloadPdf()}
-            disabled={!markdown.trim() || isExportingPdf}
-            className="h-8 rounded-full px-3 text-xs"
-          >
-            {isExportingPdf ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Download className="h-3.5 w-3.5" />
-            )}
-            Export PDF
-          </Button>
+          <div className="flex items-center gap-1.5">
+            <MarkdownTtsButton
+              tts={tts}
+              onActivate={openTtsPlayer}
+              iconOnly
+            />
+            <Button
+              size="sm"
+              onClick={() => void onDownloadPdf()}
+              disabled={!markdown.trim() || isExportingPdf}
+              className="h-8 rounded-full px-3 text-xs"
+            >
+              {isExportingPdf ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
+              Export PDF
+            </Button>
+          </div>
         }
       >
         {exportError ? (
@@ -497,13 +530,23 @@ export function MarkdownToPdfPage() {
         ) : null}
         <div
           ref={mobilePreviewRef}
-          className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs"
+          className={
+            showTtsPlayer
+              ? "mb-20 rounded-2xl border border-border/70 bg-card p-4 shadow-xs"
+              : "rounded-2xl border border-border/70 bg-card p-4 shadow-xs"
+          }
         >
           <MarkdownPreview
             markdown={markdown || "_Nothing to render yet._"}
           />
         </div>
       </MobileFullScreenDrawer>
+
+      <MarkdownTtsDynamicIsland
+        tts={tts}
+        open={showTtsPlayer}
+        onClose={() => setIsTtsPlayerOpen(false)}
+      />
     </ToolPageLayout>
   );
 }

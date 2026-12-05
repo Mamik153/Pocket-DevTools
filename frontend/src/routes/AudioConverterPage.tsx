@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { toBlobURL } from "@ffmpeg/util";
 import coreURL from "@ffmpeg/core?url";
 import wasmURL from "@ffmpeg/core/wasm?url";
-import { Download, FileAudio2, Music2, Pause, Play, RotateCcw, Square, Upload, X } from "lucide-react";
+import { Download, FileAudio2, Music2, Play, RotateCcw, Upload, X } from "lucide-react";
+import { FloatingAudioPlayer } from "@/components/common/FloatingAudioPlayer";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -400,95 +401,54 @@ export function AudioConverterPage() {
         )}
       </div>
 
-      <AnimatePresence>
-        {player && (
-          <motion.div
-            key={player.url}
-            initial={{ y: prefersReducedMotion ? 0 : 120, opacity: 0, scale: prefersReducedMotion ? 1 : 0.7 }}
-            animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: prefersReducedMotion ? 0 : 140, opacity: 0, scale: prefersReducedMotion ? 1 : 0.55, transition: { duration: prefersReducedMotion ? 0 : 0.22, ease: [0.4, 0, 1, 1] } }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.42, ease: [0.16, 1, 0.3, 1] }}
-            onAnimationComplete={() => {
-              if (entering) {
-                setEntering(false);
-                setExpanded(true);
-              }
-            }}
-            className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] sm:px-4"
-          >
-            <motion.div
-              layout
-              animate={{ width: expanded ? "100%" : 58, height: expanded ? "auto" : 58, borderRadius: expanded ? 28 : 999 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.32, ease: [0.16, 1, 0.3, 1], layout: { duration: prefersReducedMotion ? 0 : 0.32, ease: [0.16, 1, 0.3, 1] } }}
-              onAnimationComplete={() => {
-                if (expanded && playOnOpenRef.current) {
-                  playOnOpenRef.current = false;
-                  startPlayback();
-                }
-              }}
-              className={`relative max-w-2xl overflow-hidden shadow-2xl ${expanded ? "border border-border/80 bg-card" : "bg-primary"}`}
-              style={{ borderRadius: 999 }}
-            >
-              {!expanded ? (
-                <button data-cuelume-tap=""
-                  className="grid h-full w-full place-items-center rounded-full p-0 text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-label={playing ? "Expand audio player" : "Play audio and expand player"}
-                  onClick={() => {
-                    if (audioRef.current?.paused) togglePlayback();
-                    setExpanded(true);
-                  }}
-                >
-                  <Music2 className="h-6 w-6" />
-                </button>
-              ) : (
-                <>
-                  <div className="flex min-h-[60px] items-center gap-3 px-4 py-1.5">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                      <Music2 className="h-5 w-5" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">{player.file.name}</p>
-                      <p className="text-xs text-muted-foreground">{playing ? "Now playing" : "Paused"}</p>
-                    </div>
-                    <div className="flex h-8 shrink-0 items-center gap-[2px] text-primary" aria-label="Live audio visualization" role="img">
-                      {waveform.map((height, index) => (
-                        <i key={index} className="audio-wave-bar" style={{ transform: `scaleY(${height / 28})` }} />
-                      ))}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="icon" aria-label="Close player" disabled={closing} onClick={closePlayer}>
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </>
-              )}
-              {expanded && (
-                <motion.div initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: prefersReducedMotion ? 0 : 0.2 }} className="px-4 pb-4 sm:px-5">
-                  <div className="flex items-center justify-between text-xs tabular-nums text-muted-foreground">
-                    <span>{clock(time)}</span><span>{clock(duration)}</span>
-                  </div>
-                  <input aria-label="Seek audio" type="range" min={0} max={duration || 0} step="0.1" value={time} onChange={(event) => seek(Number(event.target.value))} className="mt-1 h-1.5 w-full cursor-pointer accent-primary" />
-                  <div className="mt-3 flex items-center justify-center gap-3 sm:gap-5">
-                    <Button variant="ghost" aria-label="Back 10 seconds" className="h-11 min-w-12 rounded-full px-2 text-xs font-semibold" onClick={() => seek(time - 10)}>
-                      −10s
-                    </Button>
-                    <Button variant="outline" size="icon" aria-label={playing ? "Pause" : "Play"} className="h-12 w-12 rounded-full" onClick={togglePlayback}>
-                      {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 fill-current" />}
-                    </Button>
-                    <Button variant="ghost" aria-label="Forward 10 seconds" className="h-11 min-w-12 rounded-full px-2 text-xs font-semibold" onClick={() => seek(time + 10)}>
-                      +10s
-                    </Button>
-                    <Button variant="ghost" size="icon" aria-label="Stop" onClick={() => { if (audioRef.current) audioRef.current.currentTime = 0; setTime(0); setWaveform(Array(24).fill(4)); audioRef.current?.pause(); }}>
-                      <Square className="h-4 w-4 fill-current" />
-                    </Button>
-                  </div>
-                </motion.div>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <FloatingAudioPlayer
+        open={Boolean(player)}
+        instanceKey={player?.url ?? "audio-player"}
+        expanded={expanded}
+        onEnterComplete={() => {
+          if (entering) {
+            setEntering(false);
+            setExpanded(true);
+          }
+        }}
+        onExpandComplete={() => {
+          if (expanded && playOnOpenRef.current) {
+            playOnOpenRef.current = false;
+            startPlayback();
+          }
+        }}
+        closing={closing}
+        onClose={closePlayer}
+        collapsedAriaLabel={playing ? "Expand audio player" : "Play audio and expand player"}
+        onCollapsedClick={() => {
+          if (audioRef.current?.paused) togglePlayback();
+          setExpanded(true);
+        }}
+        title={player?.file.name ?? ""}
+        subtitle={playing ? "Now playing" : "Paused"}
+        waveform={waveform}
+        progressLeftLabel={clock(time)}
+        progressRightLabel={clock(duration)}
+        progressValue={time}
+        progressMax={duration || 0}
+        progressStep={0.1}
+        seekAriaLabel="Seek audio"
+        onSeek={seek}
+        isPlaying={playing}
+        onTogglePlayPause={togglePlayback}
+        onStepBack={() => seek(time - 10)}
+        stepBackLabel="Back 10 seconds"
+        stepBackContent="−10s"
+        onStepForward={() => seek(time + 10)}
+        stepForwardLabel="Forward 10 seconds"
+        stepForwardContent="+10s"
+        onStop={() => {
+          if (audioRef.current) audioRef.current.currentTime = 0;
+          setTime(0);
+          setWaveform(Array(24).fill(4));
+          audioRef.current?.pause();
+        }}
+      />
     </ToolPageLayout>
   );
 }
