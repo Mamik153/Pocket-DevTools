@@ -537,6 +537,14 @@ export function HomePage() {
           </Link>
 
           <div className="flex items-center gap-2">
+            <Link
+              to="/command-poc"
+              data-cuelume-navigate=""
+              className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent transition-colors hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <SquareTerminal className="h-3.5 w-3.5" aria-hidden="true" />
+              Command Desk (POC)
+            </Link>
             <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-medium text-primary">
               <Sparkles className="h-3.5 w-3.5" />
               100% Client Side
@@ -714,6 +722,17 @@ export function HomePage() {
                     />
                   ))}
                 </div>
+                <Link
+                  to="/command-poc"
+                  data-cuelume-navigate=""
+                  className="flex items-center justify-between rounded-2xl border border-accent/30 bg-accent/8 px-3.5 py-2.5 text-xs font-semibold text-accent transition-colors hover:bg-accent/15"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <SquareTerminal className="h-4 w-4" aria-hidden="true" />
+                    Try Command Desk (POC • Zero AI)
+                  </span>
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </section>
 
               {/* Grouped Horizontal Card Stacks */}

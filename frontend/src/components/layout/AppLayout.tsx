@@ -24,6 +24,7 @@ export function AppLayout() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const location = useLocation();
   const isHomeRoute = location.pathname === "/";
+  const isCommandPocRoute = location.pathname === "/command-poc";
   const mainRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -62,7 +63,11 @@ export function AppLayout() {
             ref={mainRef}
             className={cn(
               "mx-auto w-full min-w-0 min-h-0 flex-1 border border-border/70 rounded-2xl sm:rounded-3xl relative bg-card/65 backdrop-blur-md shadow-glass",
-              isHomeRoute ? "overflow-visible" : "overflow-y-auto overflow-x-hidden hide-scrollbar",
+              isHomeRoute
+                ? "overflow-visible"
+                : isCommandPocRoute
+                  ? "overflow-hidden flex flex-col"
+                  : "overflow-y-auto overflow-x-hidden hide-scrollbar",
             )}
           >
             <Outlet />

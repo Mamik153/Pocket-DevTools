@@ -17,6 +17,7 @@
     "@ffmpeg/core": "^0.12.10",
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
+    "@openuidev/react-lang": "^1.2.1",
     "@pdf-lib/fontkit": "^1.1.1",
     "@radix-ui/react-label": "^2.1.8",
     "@radix-ui/react-popover": "^1.1.15",
@@ -45,7 +46,8 @@
     "tailwind-merge": "latest",
     "tesseract.js": "^7.0.0",
     "turndown": "^7.2.4",
-    "turndown-plugin-gfm": "^1.0.2"
+    "turndown-plugin-gfm": "^1.0.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/typography": "latest",

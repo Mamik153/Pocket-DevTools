@@ -175,6 +175,9 @@ const QrBarcodePage = lazy(() =>
 const DocumentBuilderPage = lazy(() =>
   import("@/routes/DocumentBuilderPage").then((module) => ({ default: module.DocumentBuilderPage })),
 );
+const CommandPocPage = lazy(() =>
+  import("@/routes/CommandPocPage").then((module) => ({ default: module.CommandPocPage })),
+);
 
 function RouteLoadingFallback() {
   return <RouteSkeleton />;
@@ -522,6 +525,12 @@ const documentBuilderRoute = createRoute({
   component: withLazySuspense(DocumentBuilderPage),
 });
 
+const commandPocRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/command-poc",
+  component: withLazySuspense(CommandPocPage),
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   markdownToPdfRoute,
@@ -575,7 +584,8 @@ const routeTree = rootRoute.addChildren([
   billSplitterRoute,
   loanCalculatorRoute,
   qrBarcodeRoute,
-  documentBuilderRoute
+  documentBuilderRoute,
+  commandPocRoute
 ]);
 
 export const router = createRouter({
