@@ -3,6 +3,7 @@ import {
   buildIco,
   convertImage,
   dedupeNames,
+  encodeCanvas,
   fitWithin,
   isConvertibleImage,
   isEmbeddableImage,
@@ -11,6 +12,16 @@ import {
   sniffImageFormat,
   type ConvertSettings,
 } from "@/lib/image";
+
+const encodeCanvasToWebpMock = vi.fn(
+  async (_canvas: HTMLCanvasElement, _quality?: number) =>
+    new Blob(["wasm-webp"], { type: "image/webp" }),
+);
+
+vi.mock("@/lib/webpEncoder", () => ({
+  encodeCanvasToWebp: (canvas: HTMLCanvasElement, quality?: number) =>
+    encodeCanvasToWebpMock(canvas, quality),
+}));
 
 const bytesOf = (text: string) => new TextEncoder().encode(text);
 const withBytes = (...values: number[]) => new Uint8Array(values);
@@ -295,5 +306,81 @@ describe("buildIco", () => {
 
   it("refuses to build an empty icon", () => {
     expect(() => buildIco([])).toThrow(/at least one/i);
+  });
+});
+
+describe("WebP encoding fallback", () => {
+  it("falls back to WASM WebP encoder when canvas.toBlob falls back to PNG (Safari/WebKit)", async () => {
+    encodeCanvasToWebpMock.mockClear();
+    const toBlob = vi.fn((callback: BlobCallback) => {
+      // Simulate Safari returning image/png instead of image/webp
+      callback(new Blob(["png-fallback"], { type: "image/png" }));
+    });
+    const close = vi.fn();
+    vi.stubGlobal("createImageBitmap", async () => ({ width: 320, height: 240, close }));
+    vi.stubGlobal("document", {
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => ({ fillRect() {}, drawImage() {} }),
+        toBlob,
+      }),
+    });
+
+    const settings: ConvertSettings = {
+      target: "webp",
+      quality: 0.85,
+      backdrop: null,
+      maxWidth: null,
+      maxHeight: null,
+      icoSizes: [16],
+      svgRenderSize: 512,
+    };
+
+    try {
+      const first = await convertImage(withBytes(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a), settings);
+      expect(first.type).toBe("image/webp");
+      expect(await first.text()).toBe("wasm-webp");
+      expect(encodeCanvasToWebpMock).toHaveBeenCalledTimes(1);
+      expect(encodeCanvasToWebpMock.mock.calls[0][1]).toBe(0.85);
+      expect(toBlob).toHaveBeenCalledTimes(1);
+
+      // Subsequent WebP encodes on the same document skip the wasted toBlob PNG pass
+      const second = await convertImage(withBytes(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a), settings);
+      expect(second.type).toBe("image/webp");
+      expect(encodeCanvasToWebpMock).toHaveBeenCalledTimes(2);
+      expect(toBlob).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("falls back to WASM WebP encoder when canvas.toBlob returns null for WebP", async () => {
+    encodeCanvasToWebpMock.mockClear();
+    const canvas = {
+      width: 100,
+      height: 100,
+      toBlob(callback: BlobCallback) {
+        callback(null);
+      },
+    } as unknown as HTMLCanvasElement;
+
+    const blob = await encodeCanvas(canvas, "image/webp", 0.7);
+    expect(blob.type).toBe("image/webp");
+    expect(encodeCanvasToWebpMock).toHaveBeenCalledWith(canvas, 0.7);
+  });
+
+  it("still throws for unsupported non-WebP mime types", async () => {
+    const canvas = {
+      width: 100,
+      height: 100,
+      toBlob(callback: BlobCallback) {
+        callback(new Blob(["png"], { type: "image/png" }));
+      },
+    } as unknown as HTMLCanvasElement;
+
+    await expect(encodeCanvas(canvas, "image/jpeg", 0.9)).rejects.toThrow(
+      "This browser cannot encode JPEG.",
+    );
   });
 });

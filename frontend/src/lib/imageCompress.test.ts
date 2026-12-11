@@ -9,6 +9,15 @@ import {
   type ImageCompressSettings,
 } from "@/lib/imageCompress";
 
+vi.mock("@/lib/webpEncoder", () => ({
+  encodeCanvasToWebp: vi.fn(
+    async (_canvas: HTMLCanvasElement, quality = 0.8) =>
+      new Blob([new Uint8Array(Math.max(1_000, Math.round(quality * 1_200_000)))], {
+        type: "image/webp",
+      }),
+  ),
+}));
+
 const withBytes = (...values: number[]) => new Uint8Array(values);
 const jpegHeader = (size = 128) => {
   const arr = new Uint8Array(size);
@@ -355,5 +364,42 @@ describe("resizeAndCompressImage", () => {
     await expect(
       resizeAndCompressImage(withBytes(0x00, 0x01, 0x02, 0x03), DEFAULT_COMPRESS_SETTINGS),
     ).rejects.toThrow(/not an image/i);
+  });
+
+  it("uses WebP WASM fallback in Resize & Compress when canvas.toBlob lacks WebP", async () => {
+    const close = vi.fn();
+    vi.stubGlobal("createImageBitmap", async () => ({ width: 2000, height: 1500, close }));
+    vi.stubGlobal("document", {
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => ({
+          imageSmoothingEnabled: true,
+          imageSmoothingQuality: "high",
+          fillStyle: "",
+          fillRect() {},
+          drawImage() {},
+          getImageData: () => ({
+            data: new Uint8ClampedArray([255, 255, 255, 0]),
+          }),
+        }),
+        toBlob(callback: BlobCallback, type: string) {
+          // Simulate Safari returning image/png for image/webp requests
+          callback(new Blob([new Uint8Array(900_000)], { type: type === "image/webp" ? "image/png" : type }));
+        },
+      }),
+    });
+
+    const outcome = await resizeAndCompressImage(pngHeader(2_500_000), {
+      ...DEFAULT_COMPRESS_SETTINGS,
+      sizePreset: "500kb",
+      outputFormat: "webp",
+    });
+
+    expect(outcome.outputFormat).toBe("webp");
+    expect(outcome.blob.type).toBe("image/webp");
+    expect(outcome.targetMet).toBe(true);
+    expect(outcome.blob.size).toBeLessThanOrEqual(500_000);
+    expect(close).toHaveBeenCalledTimes(1);
   });
 });

@@ -319,24 +319,50 @@ export const releaseCanvas = (canvas: HTMLCanvasElement): void => {
   canvas.height = 0;
 };
 
+// Cache native WebP toBlob support per document instance so browsers like
+// Safari don't wastefully re-encode an unused PNG on every subsequent image
+// or quality-search step, while test suites that stub document stay isolated.
+const nativeWebpSupport = new WeakMap<object, boolean>();
+
+const encodeViaWebpFallback = async (
+  canvas: HTMLCanvasElement,
+  quality?: number,
+): Promise<Blob> => {
+  const { encodeCanvasToWebp } = await import("@/lib/webpEncoder");
+  return encodeCanvasToWebp(canvas, quality);
+};
+
 export const encodeCanvas = async (
   canvas: HTMLCanvasElement,
   mime: string,
   quality?: number,
 ): Promise<Blob> => {
-  const blob = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (result) => (result ? resolve(result) : reject(new Error("Could not encode the image."))),
-      mime,
-      quality,
-    );
-  });
-  // toBlob falls back to PNG when it cannot encode the requested type, which
-  // would hand the user a .webp that is really a PNG. Refuse to ship that.
-  if (blob.type !== mime) {
-    throw new Error(`This browser cannot encode ${mime.replace("image/", "").toUpperCase()}.`);
+  const docKey = typeof document === "object" && document !== null ? document : null;
+  if (mime === "image/webp" && docKey && nativeWebpSupport.get(docKey) === false) {
+    return encodeViaWebpFallback(canvas, quality);
   }
-  return blob;
+
+  const blob = await new Promise<Blob | null>((resolve) => {
+    canvas.toBlob((result) => resolve(result), mime, quality);
+  });
+
+  if (blob && blob.type === mime) {
+    if (mime === "image/webp" && docKey) nativeWebpSupport.set(docKey, true);
+    return blob;
+  }
+
+  // toBlob falls back to PNG (or null) when the browser cannot encode the
+  // requested type. For WebP (unsupported in Safari / WebKit), fall back to
+  // the bundled libwebp WASM encoder instead of failing.
+  if (mime === "image/webp") {
+    if (docKey) nativeWebpSupport.set(docKey, false);
+    return encodeViaWebpFallback(canvas, quality);
+  }
+
+  if (!blob) {
+    throw new Error("Could not encode the image.");
+  }
+  throw new Error(`This browser cannot encode ${mime.replace("image/", "").toUpperCase()}.`);
 };
 
 const toIco = async (decoded: DecodedImage, settings: ConvertSettings): Promise<Blob> => {
@@ -352,9 +378,12 @@ const toIco = async (decoded: DecodedImage, settings: ConvertSettings): Promise<
       letterbox(decoded.width, decoded.height, size, size),
       settings.backdrop,
     );
-    const png = await encodeCanvas(canvas, "image/png");
-    releaseCanvas(canvas);
-    entries.push({ size, png: new Uint8Array(await png.arrayBuffer()) });
+    try {
+      const png = await encodeCanvas(canvas, "image/png");
+      entries.push({ size, png: new Uint8Array(await png.arrayBuffer()) });
+    } finally {
+      releaseCanvas(canvas);
+    }
   }
   return new Blob([buildIco(entries) as BlobPart], { type: "image/x-icon" });
 };
@@ -394,13 +423,15 @@ export const convertImage = async (
       { dx: 0, dy: 0, dw: width, dh: height },
       settings.backdrop,
     );
-    const blob = await encodeCanvas(
-      canvas,
-      MIME[settings.target],
-      settings.target === "png" ? undefined : settings.quality,
-    );
-    releaseCanvas(canvas);
-    return blob;
+    try {
+      return await encodeCanvas(
+        canvas,
+        MIME[settings.target],
+        settings.target === "png" ? undefined : settings.quality,
+      );
+    } finally {
+      releaseCanvas(canvas);
+    }
   } finally {
     decoded.close();
   }
