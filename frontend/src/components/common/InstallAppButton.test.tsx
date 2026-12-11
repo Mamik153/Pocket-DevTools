@@ -14,11 +14,18 @@ const mockHookState: {
   dismiss: vi.fn(),
 };
 
-vi.mock("@/hooks/usePwaInstall", () => ({
-  usePwaInstall: () => mockHookState,
-}));
+vi.mock("@/hooks/usePwaInstall", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/hooks/usePwaInstall")>();
+  return {
+    ...actual,
+    usePwaInstall: () => mockHookState,
+  };
+});
 
-import { InstallAppButton } from "@/components/common/InstallAppButton";
+import {
+  InstallAppButton,
+  MobileInstallActionButton,
+} from "@/components/common/InstallAppButton";
 
 beforeEach(() => {
   mockHookState.canShow = true;
@@ -29,17 +36,36 @@ describe("InstallAppButton", () => {
   it("renders nothing when running from webapp or dismissed (canShow=false)", () => {
     mockHookState.canShow = false;
     expect(renderToStaticMarkup(<InstallAppButton />)).toBe("");
+    expect(renderToStaticMarkup(<MobileInstallActionButton expanded />)).toBe("");
   });
 
-  it("renders a compact dismissable 'Install as app' pill when installable", () => {
+  it("renders desktop dismissable 'Install as app' pill and omits mobile floating button on home route", () => {
     const html = renderToStaticMarkup(<InstallAppButton isHomeRoute />);
     expect(html).toContain("Install as app");
     expect(html).toContain("Dismiss install prompt");
-    expect(html).toContain("bottom-[calc(4.5rem+env(safe-area-inset-bottom))]");
+    expect(html).toContain("hidden md:flex");
+    expect(html).not.toContain("bottom-10");
   });
 
-  it("positions cleanly above footer on tool routes", () => {
+  it("renders mobile action button on tool routes", () => {
     const html = renderToStaticMarkup(<InstallAppButton isHomeRoute={false} />);
+    expect(html).toContain("Install as app");
     expect(html).toContain("bottom-10");
+    expect(html).toContain("md:hidden");
+  });
+});
+
+describe("MobileInstallActionButton", () => {
+  it("shows only the circular install icon when collapsed (scrolling down)", () => {
+    const html = renderToStaticMarkup(<MobileInstallActionButton expanded={false} />);
+    expect(html).toContain('aria-label="Install"');
+    expect(html).toContain('data-expanded="false"');
+    expect(html).toMatch(/<span[^>]*aria-hidden="true"[^>]*>Install<\/span>/);
+  });
+
+  it("expands width to show the icon with 'Install' text when scrolling up", () => {
+    const html = renderToStaticMarkup(<MobileInstallActionButton expanded />);
+    expect(html).toContain('data-expanded="true"');
+    expect(html).toMatch(/<span[^>]*aria-hidden="false"[^>]*>Install<\/span>/);
   });
 });

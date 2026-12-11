@@ -4,6 +4,7 @@ import {
   INSTALL_DISMISSED_STORAGE_KEY,
   isRunningAsWebapp,
   readInstallDismissed,
+  resolveScrollExpanded,
   writeInstallDismissed,
 } from "@/hooks/usePwaInstall";
 
@@ -141,5 +142,43 @@ describe("dismiss persistence helpers", () => {
 
     expect(readInstallDismissed()).toBe(false);
     expect(() => writeInstallDismissed()).not.toThrow();
+  });
+});
+
+describe("resolveScrollExpanded", () => {
+  it("expands near the top of the page", () => {
+    expect(
+      resolveScrollExpanded({ currentExpanded: false, scrollTop: 0, prevScrollTop: 40 }),
+    ).toEqual({ expanded: true, nextPrevScrollTop: 0 });
+  });
+
+  it("collapses to icon-only as soon as the user starts scrolling down", () => {
+    expect(
+      resolveScrollExpanded({ currentExpanded: true, scrollTop: 4, prevScrollTop: 1 }),
+    ).toEqual({ expanded: false, nextPrevScrollTop: 4 });
+  });
+
+  it("expands to show 'Install' label when scrolling up", () => {
+    expect(
+      resolveScrollExpanded({ currentExpanded: false, scrollTop: 120, prevScrollTop: 130 }),
+    ).toEqual({ expanded: true, nextPrevScrollTop: 120 });
+  });
+
+  it("ignores tiny upward micro-jitter within the scroll-up threshold", () => {
+    expect(
+      resolveScrollExpanded({ currentExpanded: false, scrollTop: 98, prevScrollTop: 100 }),
+    ).toEqual({ expanded: false, nextPrevScrollTop: 100 });
+  });
+
+  it("keeps collapsed on bottom rubber-band overscroll", () => {
+    expect(
+      resolveScrollExpanded({
+        currentExpanded: false,
+        scrollTop: 900,
+        prevScrollTop: 910,
+        clientHeight: 600,
+        scrollHeight: 1500,
+      }),
+    ).toEqual({ expanded: false, nextPrevScrollTop: 900 });
   });
 });

@@ -15,8 +15,6 @@ export const resourceSections: ResourceSection[] = [
     description: "Libraries and inspiration for your next interface.",
     links: [
       { name: "shadcn/ui", href: "https://ui.shadcn.com/" },
-      { name: "Radix UI", href: "https://www.radix-ui.com/" },
-      { name: "MUI", href: "https://mui.com/" },
       { name: "Chakra UI", href: "https://chakra-ui.com/" },
       { name: "bencho.dev", href: "https://bencho.dev" },
       { name: "libraries.dev", href: "https://libraries.dev" },
@@ -26,6 +24,8 @@ export const resourceSections: ResourceSection[] = [
       { name: "Aceternity UI", href: "https://ui.aceternity.com" },
       { name: "Kokonut UI Pro", href: "https://kokonutui.pro" },
       { name: "Astryx", href: "https://astryx.atmeta.com" },
+      { name: "LiquidGlass", href: "https://liquidglass.onemorethink.dev/docs" },
+      { name: "Easy UI", href: "https://easyui.site" }
     ],
   },
   {

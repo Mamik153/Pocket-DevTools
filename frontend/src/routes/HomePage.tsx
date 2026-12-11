@@ -27,6 +27,8 @@ import {
   type FeaturedTheme,
 } from "@/components/home/FeaturedToolCard";
 import { useAppSound } from "@/components/layout/AppLayout";
+import { MobileInstallActionButton } from "@/components/common/InstallAppButton";
+import { useScrollExpand } from "@/hooks/usePwaInstall";
 import {
   Card,
   CardContent,
@@ -299,6 +301,8 @@ export function HomePage() {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("all");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [loadResourceIcons, setLoadResourceIcons] = useState(false);
+  const { expanded: isInstallExpanded, handleScroll: handleInstallScroll, reset: resetInstallExpand } =
+    useScrollExpand();
   const homeScrollRef = useRef<HTMLElement>(null);
   const resourcesSectionRef = useRef<HTMLElement>(null);
   const prevCategoryRef = useRef<CategoryFilter>(activeCategory);
@@ -314,7 +318,8 @@ export function HomePage() {
       homeScrollRef.current.scrollTop = 0;
     }
     setScrollTop(0);
-  }, [activeCategory]);
+    resetInstallExpand();
+  }, [activeCategory, resetInstallExpand]);
 
   useEffect(() => {
     if (loadResourceIcons || typeof IntersectionObserver === "undefined") {
@@ -578,7 +583,10 @@ export function HomePage() {
       <section
         ref={homeScrollRef}
         className="space-y-5 md:space-y-8 h-full overflow-y-auto px-0 md:px-10 pt-24 pb-24 md:pt-28 md:pb-12 hide-scrollbar"
-        onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
+        onScroll={(e) => {
+          setScrollTop(e.currentTarget.scrollTop);
+          handleInstallScroll(e.currentTarget);
+        }}
       >
         {/* Mobile Top Scrollable Category Pills (App Store style) */}
         <div className="md:hidden">
@@ -1023,47 +1031,51 @@ export function HomePage() {
         </p>
       </section>
 
-      {/* Mobile Floating Bottom Search Trigger Pill (compact width) */}
+      {/* Mobile Floating Bottom Search Trigger Pill + Action Install Button */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 md:hidden px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
-        <div className="pointer-events-auto mx-auto flex w-[min(12rem,calc(100vw-4rem))] items-center gap-1.5 rounded-full border border-white/75 bg-card/90 p-1 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.22)] backdrop-blur-2xl">
-          <button
-            type="button"
-            data-cuelume-tap=""
-            aria-label="Open tool search"
-            onClick={() => setIsSearchOpen(true)}
-            className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-background/70 px-3 text-left text-sm text-muted-foreground transition-colors active:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
-          >
-            <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span className={cn("truncate", searchQuery && "text-foreground font-medium")}>
-              {searchQuery || "Search tools..."}
-            </span>
-          </button>
-
-          {searchQuery ? (
+        <div className="mx-auto flex max-w-md items-center justify-center gap-2">
+          <div className="pointer-events-auto flex min-w-0 flex-1 max-w-[12rem] items-center gap-1.5 rounded-full border border-white/75 bg-card/90 p-1 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.22)] backdrop-blur-2xl">
             <button
               type="button"
-              aria-label="Clear active search"
-              onClick={() => setSearchQuery("")}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/75 text-muted-foreground hover:text-foreground"
+              data-cuelume-tap=""
+              aria-label="Open tool search"
+              onClick={() => setIsSearchOpen(true)}
+              className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-background/70 px-3 text-left text-sm text-muted-foreground transition-colors active:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span className={cn("truncate", searchQuery && "text-foreground font-medium")}>
+                {searchQuery || "Search tools..."}
+              </span>
             </button>
-          ) : null}
 
-          <button
-            type="button"
-            data-cuelume-toggle=""
-            aria-label={`Turn sound ${soundEnabled ? "off" : "on"}`}
-            aria-pressed={soundEnabled}
-            onClick={toggleSound}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/75 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {soundEnabled ? (
-              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-          </button>
+            {searchQuery ? (
+              <button
+                type="button"
+                aria-label="Clear active search"
+                onClick={() => setSearchQuery("")}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/75 text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+
+            <button
+              type="button"
+              data-cuelume-toggle=""
+              aria-label={`Turn sound ${soundEnabled ? "off" : "on"}`}
+              aria-pressed={soundEnabled}
+              onClick={toggleSound}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/75 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          <MobileInstallActionButton expanded={isInstallExpanded} />
         </div>
       </div>
 
