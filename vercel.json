@@ -4,9 +4,20 @@
   "installCommand": "cd frontend && npm install",
   "buildCommand": "cd frontend && npm run build",
   "outputDirectory": "frontend/dist",
+  "headers": [
+    {
+      "source": "/.well-known/ard.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        }
+      ]
+    }
+  ],
   "rewrites": [
     {
-      "source": "/((?!api(?:$|/)|s(?:$|/)).*)",
+      "source": "/((?!api(?:$|/)|s(?:$|/)|\\.well-known(?:$|/)).*)",
       "destination": "/index.html"
     }
   ]

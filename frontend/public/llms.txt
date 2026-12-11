@@ -1,31 +1,66 @@
 # Pocket DevTools
 
-> Pocket DevTools is a slick, focused set of everyday devtools.
+> Pocket DevTools is a slick, focused suite of 100% client-side developer, PDF, image, media, and utility tools that run directly in your browser.
 
-Base URL: https://pocketdevtools.app
-Sitemap: https://pocketdevtools.app/sitemap.xml
-Full index: https://pocketdevtools.app/llms-full.txt
+Public pages only with no authentication required. Prefer canonical URLs from `<link rel="canonical">`.
 
-## Keywords
-devtools, pocket, slick, json, regex, base64, url shortener, jwt, uuid, password generator, prompt improver, markdown to pdf
+## Overview
 
-## Crawl Notes
-- Public pages only. No authentication required.
-- Prefer canonical URLs from `<link rel="canonical">`.
-- Primary content is rendered HTML and route-specific metadata.
+- [Pocket DevTools Home](https://pocketdevtools.app/): Directory for all Pocket DevTools utilities.
+- [Full LLM Index](https://pocketdevtools.app/llms-full.txt): Extended tool index with purposes and keywords.
+- [XML Sitemap](https://pocketdevtools.app/sitemap.xml): Complete list of indexable routes.
 
-## Pages
-- https://pocketdevtools.app/
-- https://pocketdevtools.app/markdown-to-pdf
-- https://pocketdevtools.app/json-compare
-- https://pocketdevtools.app/json-beautifier
-- https://pocketdevtools.app/json-to-toon
-- https://pocketdevtools.app/prompt-improver
-- https://pocketdevtools.app/url-encoder-decoder
-- https://pocketdevtools.app/url-shortener
-- https://pocketdevtools.app/jwt-decode
-- https://pocketdevtools.app/uuid-generator
-- https://pocketdevtools.app/password-generator
-- https://pocketdevtools.app/base64
-- https://pocketdevtools.app/regex-tester
-- https://pocketdevtools.app/timestamp-converter
+## Core Developer & AI Tools
+
+- [Markdown to PDF](https://pocketdevtools.app/markdown-to-pdf): Write markdown, preview it live, and export a print-ready PDF.
+- [JSON Toolkit](https://pocketdevtools.app/json-compare): Compare, beautify, scaffold, and convert JSON with malformed-line debugging.
+- [Prompt Improver](https://pocketdevtools.app/prompt-improver): Tailor rough prompts into copy-ready briefs for Claude Code, Codex, Cursor, o3, Gemini, and Midjourney.
+- [Regex Tester](https://pocketdevtools.app/regex-tester): Test regex patterns with flags and inspect exact matches.
+- [URL Encoder/Decoder](https://pocketdevtools.app/url-encoder-decoder): Convert URL strings between encoded and decoded formats.
+- [Base64 Encoder/Decoder](https://pocketdevtools.app/base64): Convert text to Base64 and decode Base64 back to UTF-8 text.
+- [JWT Decode](https://pocketdevtools.app/jwt-decode): Decode JWT headers and payload claims for quick inspection.
+- [UUID Generator](https://pocketdevtools.app/uuid-generator): Generate single or batch UUIDs for testing and identifiers.
+- [Password Generator](https://pocketdevtools.app/password-generator): Generate strong passwords with toggles for symbols, numbers, and advanced rules.
+- [Timestamp Converter](https://pocketdevtools.app/timestamp-converter): Convert between epoch values and local date-time strings.
+
+## PDF, Document & Media Tools
+
+- [PDF Toolkit](https://pocketdevtools.app/pdf-toolkit): Redact PII, sign, fill, encrypt, watermark, edit metadata, merge, compress, and convert handwriting or PDFs in your browser.
+- [DOCX Converter](https://pocketdevtools.app/docx-converter): Convert Word documents to PDF or Markdown without uploading a file.
+- [Invoice, Receipt & Resume](https://pocketdevtools.app/document-builder): Fill out clean invoice, receipt, and resume templates and export to print or vector PDF.
+- [Image Toolkit](https://pocketdevtools.app/image-converter): Convert between JPEG, PNG, WebP & ICO, resize dimensions, and compress under 2 MB, 1 MB, or 500 KB.
+- [Audio Converter](https://pocketdevtools.app/audio-converter): Convert audio files between MP3, M4A, WAV, OGG, and FLAC formats on your device.
+- [Audio & Video Trimmer](https://pocketdevtools.app/media-trimmer): Cut audio or video clips, mute audio tracks, and adjust playback speed right in your browser.
+
+## Calculators & Utilities
+
+- [QR & Barcode Generator](https://pocketdevtools.app/qr-barcode-generator): Create custom-colored QR codes for links, Wi-Fi cards, vCards, UPI, and retail barcodes.
+- [Split-Bill & Tip Calculator](https://pocketdevtools.app/bill-splitter): Divide group expenses, taxes, and tips cleanly—either equally or item by item.
+- [Loan, EMI & Compound Interest](https://pocketdevtools.app/loan-emi-calculator): Estimate monthly loan payments, prepayment savings, and compound investment growth over time.
+
+## Optional
+
+- [JSON Beautifier](https://pocketdevtools.app/json-beautifier): Alias route that opens JSON Toolkit in beautify mode.
+- [JSON to TOON](https://pocketdevtools.app/json-to-toon): Alias route that opens JSON Toolkit in TOON mode.
+- [URL Shortener](https://pocketdevtools.app/url-shortener): Create server-backed short links with persistent history and click counts.
+- [Merge PDFs](https://pocketdevtools.app/pdf-toolkit/merge-pdf): Combine several PDFs into one in your browser.
+- [Split PDF](https://pocketdevtools.app/pdf-toolkit/split-pdf): Split PDFs by page ranges, intervals, file size, bookmarks, or down the middle.
+- [Auto-Redact PII](https://pocketdevtools.app/pdf-toolkit/redact-pdf): Detect Aadhaar, PAN, cards, emails, IFSC, hidden metadata, and invisible text.
+- [Sign PDF](https://pocketdevtools.app/pdf-toolkit/sign-pdf): Draw, type, or photograph your signature and place it anywhere on a PDF.
+- [Fill PDF](https://pocketdevtools.app/pdf-toolkit/fill-pdf): Fill interactive PDF forms and flatten answers.
+- [Encrypt PDF](https://pocketdevtools.app/pdf-toolkit/encrypt-pdf): Add open password protection and granular PDF permissions.
+- [Unlock PDF](https://pocketdevtools.app/pdf-toolkit/unlock-pdf): Remove a known password or copy/print restrictions from a PDF.
+- [Add Watermark to PDF](https://pocketdevtools.app/pdf-toolkit/watermark-pdf): Stamp custom text watermarks with patterns, angles, opacity, and colours.
+- [Edit PDF Metadata](https://pocketdevtools.app/pdf-toolkit/edit-metadata): View, edit, or scrub hidden PDF properties and XMP metadata.
+- [Compress PDF](https://pocketdevtools.app/pdf-toolkit/compress-pdf): Shrink PDF file sizes losslessly or by rasterising scanned pages.
+- [PDF to Image](https://pocketdevtools.app/pdf-toolkit/pdf-to-image): Convert PDF pages into PNG or JPEG images individually or as a ZIP.
+- [Image to PDF](https://pocketdevtools.app/pdf-toolkit/image-to-pdf): Combine JPEG, PNG, GIF, BMP, or WebP images into a single PDF.
+- [Text to Handwriting](https://pocketdevtools.app/pdf-toolkit/text-to-handwriting): Convert typed text or PDFs into realistic handwritten pages.
+- [Handwriting to PDF](https://pocketdevtools.app/pdf-toolkit/handwriting-to-pdf): Read handwritten PDFs or photos into typed PDFs or clean scans.
+- [Image Resize & Compress](https://pocketdevtools.app/image-converter/resize-compress): Compress images under 2 MB, 1 MB, or 500 KB or resize by pixels and percentage.
+- [Convert Image to JPEG](https://pocketdevtools.app/image-converter/to-jpeg): Turn PNG, WebP, AVIF, GIF, BMP, or SVG images into JPEG.
+- [Convert Image to PNG](https://pocketdevtools.app/image-converter/to-png): Turn JPEG, WebP, AVIF, GIF, BMP, or SVG images into PNG.
+- [Convert Image to WebP](https://pocketdevtools.app/image-converter/to-webp): Turn JPEG, PNG, AVIF, GIF, BMP, or SVG images into WebP.
+- [Convert Image to ICO](https://pocketdevtools.app/image-converter/to-ico): Build a multi-size favicon.ico from any image.
+- [Convert DOCX to PDF](https://pocketdevtools.app/docx-converter/to-pdf): Turn a Word document into a PDF keeping layout and page breaks.
+- [Convert DOCX to Markdown](https://pocketdevtools.app/docx-converter/to-markdown): Turn a Word document into structured Markdown with images.

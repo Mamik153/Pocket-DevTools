@@ -660,10 +660,12 @@ export function HomePage() {
 
         {/* Mobile App Store Experience */}
         <div className="md:hidden space-y-12">
+          <h1 className="sr-only">Pocket DevTools — Slick everyday devtools for creators</h1>
           {isDefaultMobileDiscover ? (
             <>
               {/* Featured Horizontal Carousel */}
-              <section aria-label="Featured tools" className="space-y-2">
+              <section aria-labelledby="featured-tools-heading" className="space-y-2">
+                <h2 id="featured-tools-heading" className="sr-only">Featured Tools</h2>
                 <div className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory hide-scrollbar px-4 scroll-px-4 scroll-fade-x">
                   {featuredTools.map((item, idx) => (
                     <div
@@ -803,7 +805,7 @@ export function HomePage() {
           ) : (
             <div className="mx-4 text-center py-10 space-y-3 bg-card/75 rounded-3xl border border-border/60 p-6 backdrop-blur-sm">
               <EmptyStateIllustration className="w-28 h-28 mx-auto" />
-              <h3 className="text-base font-semibold">No tools found</h3>
+              <h2 className="text-base font-semibold">No tools found</h2>
               <p className="text-xs text-muted-foreground">
                 No devtool matches "{searchQuery}". Try another keyword or clear filters.
               </p>
@@ -829,7 +831,7 @@ export function HomePage() {
           ) : (
             <div className="max-w-md mx-auto text-center py-12 space-y-3 bg-card/60 rounded-3xl border border-border/60 p-6 backdrop-blur-sm">
               <EmptyStateIllustration className="w-36 h-36 mx-auto" />
-              <h3 className="text-lg font-semibold">No tools found</h3>
+              <h2 className="text-lg font-semibold">No tools found</h2>
               <p className="text-sm text-muted-foreground">
                 No devtool matches "{searchQuery}". Try searching for another keyword or clear filters.
               </p>
@@ -936,7 +938,7 @@ export function HomePage() {
                         <Icon className="h-4.5 w-4.5 md:h-5 md:w-5" aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <CardTitle className="text-sm md:text-base font-semibold text-foreground">{resource.title}</CardTitle>
+                        <CardTitle as="h3" className="text-sm md:text-base font-semibold text-foreground">{resource.title}</CardTitle>
                         <p className="mt-0.5 text-[11px] md:text-xs text-muted-foreground">{resource.links.length} resources</p>
                       </div>
                     </div>
@@ -1103,12 +1105,12 @@ export function HomePage() {
                       {/* Suggested > (Horizontal App Store columns peeking right) */}
                       <section aria-labelledby="search-suggested-heading" className="space-y-2.5">
                         <div className="flex items-center gap-1 px-4">
-                          <h3
+                          <h2
                             id="search-suggested-heading"
                             className="text-[19px] font-bold tracking-tight text-foreground"
                           >
                             Suggested
-                          </h3>
+                          </h2>
                           <ChevronRight className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
                         </div>
 
@@ -1137,12 +1139,12 @@ export function HomePage() {
                       {/* Browse > (2-column gradient category cards) */}
                       <section aria-labelledby="search-browse-heading" className="space-y-3 px-4">
                         <div className="flex items-center gap-1">
-                          <h3
+                          <h2
                             id="search-browse-heading"
                             className="text-[19px] font-bold tracking-tight text-foreground"
                           >
                             Browse
-                          </h3>
+                          </h2>
                           <ChevronRight className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
                         </div>
 
@@ -1215,9 +1217,9 @@ export function HomePage() {
                   ) : drawerMatchedTools.length > 0 ? (
                     <section aria-label="Search results" className="space-y-3 px-4">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-[18px] font-bold tracking-tight text-foreground">
+                        <h2 className="text-[18px] font-bold tracking-tight text-foreground">
                           Matches
-                        </h3>
+                        </h2>
                         <span className="rounded-full bg-secondary/80 px-2.5 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
                           {drawerMatchedTools.length}
                         </span>
@@ -1244,7 +1246,7 @@ export function HomePage() {
                   ) : (
                     <div className="mx-4 text-center py-12 space-y-3 bg-card/75 rounded-3xl border border-border/60 p-6">
                       <EmptyStateIllustration className="w-28 h-28 mx-auto" />
-                      <h3 className="text-base font-semibold">No tools found</h3>
+                      <h2 className="text-base font-semibold">No tools found</h2>
                       <p className="text-xs text-muted-foreground">
                         No devtool matches "{searchQuery}". Try another keyword.
                       </p>

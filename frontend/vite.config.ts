@@ -7,6 +7,9 @@ const srcPath = path.resolve(process.cwd(), "./src");
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    sourcemap: true,
+  },
   optimizeDeps: {
     exclude: ["@ffmpeg/ffmpeg"],
   },

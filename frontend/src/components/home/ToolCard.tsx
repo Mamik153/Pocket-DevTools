@@ -175,6 +175,7 @@ export function ToolCard({
               ) : null}
             </div>
             <CardTitle
+              as={isMobile ? "h3" : "h2"}
               className={cn(
                 "font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary",
                 isMobile ? "text-[15px] leading-snug" : "text-lg",

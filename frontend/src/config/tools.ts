@@ -361,11 +361,11 @@ export const tools: ToolDefinition[] = [
   {
     id: "prompt-improver",
     name: "Prompt Improver",
-    description: "Refine rough prompts into clearer, structured instructions.",
+    description: "Tailor rough prompts into copy-ready briefs for Claude Code, Codex, Cursor, o3, Gemini, and Midjourney.",
     path: "/prompt-improver",
     ctaLabel: "Open",
-    metaDescription: "Refine AI prompts into clearer, structured instructions. Improve clarity and structure in seconds.",
-    metaKeywords: ["prompt engineering", "ai prompt", "prompt improve", "llm prompt"],
+    metaDescription: "Improve AI prompts for Claude Code, Codex, Cursor, o3, Gemini, and Midjourney with scope locks, diagnostics, and zero-fluff formatting.",
+    metaKeywords: ["prompt engineering", "ai prompt", "prompt improve", "claude code prompt", "cursor prompt", "llm prompt"],
   },
   {
     id: "url-encoder-decoder",
