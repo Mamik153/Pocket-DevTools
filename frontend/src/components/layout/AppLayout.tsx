@@ -5,6 +5,7 @@ import { setEnabled, unlock } from "cuelume";
 import { SeoManager } from "@/components/seo/SeoManager";
 import { cn } from "@/lib/utils";
 import { FloatingWidgets } from "@/components/widgets/FloatingWidgets";
+import { InstallAppButton } from "@/components/common/InstallAppButton";
 
 interface AppSoundContextValue {
   soundEnabled: boolean;
@@ -112,6 +113,7 @@ export function AppLayout() {
         </div>
 
         <FloatingWidgets />
+        <InstallAppButton isHomeRoute={isHomeRoute} />
       </div>
     </AppSoundContext.Provider>
   );
