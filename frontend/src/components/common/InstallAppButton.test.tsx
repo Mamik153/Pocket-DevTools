@@ -26,6 +26,7 @@ import {
   InstallAppButton,
   MobileInstallActionButton,
 } from "@/components/common/InstallAppButton";
+import { MobileBottomDrawer } from "@/components/ui/mobile-drawer";
 
 beforeEach(() => {
   mockHookState.canShow = true;
@@ -67,5 +68,27 @@ describe("MobileInstallActionButton", () => {
     const html = renderToStaticMarkup(<MobileInstallActionButton expanded />);
     expect(html).toContain('data-expanded="true"');
     expect(html).toMatch(/<span[^>]*aria-hidden="false"[^>]*>Install<\/span>/);
+  });
+
+  it("wires Safari manual install modal when installMode is safari-ios", () => {
+    mockHookState.installMode = "safari-ios";
+    const html = renderToStaticMarkup(<MobileInstallActionButton expanded />);
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).not.toContain("absolute bottom-full");
+  });
+
+  it("omits the header cross button on MobileBottomDrawer when showCloseButton=false", () => {
+    const html = renderToStaticMarkup(
+      <MobileBottomDrawer
+        open
+        onClose={() => {}}
+        title="Install Pocket DevTools"
+        showCloseButton={false}
+      >
+        <p>Steps</p>
+      </MobileBottomDrawer>,
+    );
+    expect(html).toContain("Install Pocket DevTools");
+    expect(html).not.toContain("Close Install Pocket DevTools");
   });
 });

@@ -160,6 +160,7 @@ interface MobileBottomDrawerProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  showCloseButton?: boolean;
   children: ReactNode;
   className?: string;
 }
@@ -169,6 +170,7 @@ export function MobileBottomDrawer({
   onClose,
   title,
   subtitle,
+  showCloseButton = true,
   children,
   className,
 }: MobileBottomDrawerProps) {
@@ -237,9 +239,9 @@ export function MobileBottomDrawer({
             {/* Drag handle */}
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" aria-hidden="true" />
 
-            {/* Centered AirPods-style title + circular close button */}
+            {/* Centered AirPods-style title + optional circular close button */}
             <div className="relative mb-4 flex items-center justify-center">
-              <div className="text-center px-9">
+              <div className={cn("text-center", showCloseButton && "px-9")}>
                 <h2 className="text-lg font-bold tracking-tight text-foreground">
                   {title}
                 </h2>
@@ -247,15 +249,17 @@ export function MobileBottomDrawer({
                   <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
                 ) : null}
               </div>
-              <button
-                type="button"
-                data-cuelume-toggle=""
-                onClick={onClose}
-                aria-label={`Close ${title}`}
-                className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-secondary/85 text-muted-foreground transition-transform active:scale-90 hover:text-foreground"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
+              {showCloseButton ? (
+                <button
+                  type="button"
+                  data-cuelume-toggle=""
+                  onClick={onClose}
+                  aria-label={`Close ${title}`}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-secondary/85 text-muted-foreground transition-transform active:scale-90 hover:text-foreground"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              ) : null}
             </div>
 
             <div
