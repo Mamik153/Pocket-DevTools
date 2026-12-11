@@ -6,6 +6,7 @@ import ardJson from "../../public/.well-known/ard.json";
 import vercelConfig from "../../../vercel.json";
 import viteConfigRaw from "../../vite.config.ts?raw";
 import indexHtml from "../../index.html?raw";
+import manifestRaw from "../../public/manifest.webmanifest?raw";
 
 function readIndexCss(): string {
   const proc = (
@@ -97,5 +98,41 @@ describe("Lighthouse & accessibility compliance", () => {
     expect(indexHtml).toContain('rel="preconnect" href="https://fonts.googleapis.com"');
     expect(indexHtml).toContain('media="print"');
     expect(indexHtml).toContain('href="/logo-96.webp"');
+  });
+
+  it("provides a valid PWA manifest, icons, and service worker", () => {
+    const manifest = JSON.parse(manifestRaw) as {
+      name: string;
+      short_name: string;
+      start_url: string;
+      display: string;
+      icons: Array<{ src: string; sizes: string; type: string; purpose?: string }>;
+    };
+
+    expect(manifest.name).toBe("Pocket DevTools");
+    expect(manifest.start_url).toBe("/");
+    expect(manifest.display).toBe("standalone");
+    expect(manifest.icons.some((icon) => icon.sizes === "192x192" && icon.purpose === "any")).toBe(true);
+    expect(manifest.icons.some((icon) => icon.sizes === "512x512" && icon.purpose === "any")).toBe(true);
+    expect(manifest.icons.some((icon) => icon.sizes === "512x512" && icon.purpose === "maskable")).toBe(true);
+
+    expect(indexHtml).toContain('rel="manifest" href="/manifest.webmanifest"');
+    expect(indexHtml).toContain('rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"');
+
+    const proc = (
+      globalThis as unknown as {
+        process: {
+          getBuiltinModule: (id: string) => {
+            existsSync: (path: URL) => boolean;
+          };
+        };
+      }
+    ).process;
+    const fs = proc.getBuiltinModule("node:fs");
+    expect(fs.existsSync(new URL("../../public/sw.js", import.meta.url))).toBe(true);
+    expect(fs.existsSync(new URL("../../public/apple-touch-icon.png", import.meta.url))).toBe(true);
+    for (const icon of manifest.icons) {
+      expect(fs.existsSync(new URL(`../../public${icon.src}`, import.meta.url))).toBe(true);
+    }
   });
 });

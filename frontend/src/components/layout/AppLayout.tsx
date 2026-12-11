@@ -5,6 +5,8 @@ import { setEnabled, unlock } from "cuelume";
 import { SeoManager } from "@/components/seo/SeoManager";
 import { cn } from "@/lib/utils";
 import { FloatingWidgets } from "@/components/widgets/FloatingWidgets";
+import { InstallAppButton } from "@/components/common/InstallAppButton";
+import { PwaInstallProvider } from "@/hooks/usePwaInstall";
 
 interface AppSoundContextValue {
   soundEnabled: boolean;
@@ -55,7 +57,8 @@ export function AppLayout() {
   };
 
   return (
-    <AppSoundContext.Provider value={{ soundEnabled, toggleSound }}>
+    <PwaInstallProvider>
+      <AppSoundContext.Provider value={{ soundEnabled, toggleSound }}>
       <div className="relative h-dvh bg-background text-foreground overflow-hidden p-1.5 sm:p-2 md:p-3">
         <SeoManager />
         {/* Ambient background glow mesh */}
@@ -112,7 +115,9 @@ export function AppLayout() {
         </div>
 
         <FloatingWidgets />
+        <InstallAppButton isHomeRoute={isHomeRoute} scrollContainerRef={mainRef} />
       </div>
     </AppSoundContext.Provider>
+    </PwaInstallProvider>
   );
 }
