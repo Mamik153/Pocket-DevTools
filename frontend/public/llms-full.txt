@@ -1,73 +1,117 @@
 # Pocket DevTools - Full LLM Index
 
-Base URL: https://pocketdevtools.app
+> Extended directory of Pocket DevTools client-side utilities, routes, and keywords.
 
-## Homepage
-- URL: https://pocketdevtools.app/
-- Purpose: Directory for all Pocket DevTools pages.
-- Keywords: devtools, pocket devtools, slick developer tools
+- [Pocket DevTools Home](https://pocketdevtools.app/): Directory for all Pocket DevTools pages.
+- [Compact LLM Index](https://pocketdevtools.app/llms.txt): Concise llms.txt overview.
+- [XML Sitemap](https://pocketdevtools.app/sitemap.xml): Full sitemap of routes.
 
 ## Markdown to PDF
-- URL: https://pocketdevtools.app/markdown-to-pdf
+- [Markdown to PDF](https://pocketdevtools.app/markdown-to-pdf)
 - Purpose: Write markdown, preview it live, and export a print-ready PDF.
 - Keywords: markdown to pdf, md to pdf, markdown preview, export markdown, devtools
 
+## PDF Toolkit
+- [PDF Toolkit](https://pocketdevtools.app/pdf-toolkit)
+- Purpose: Redact PII, sign, fill, encrypt, watermark, edit metadata, merge, compress, and convert handwriting or PDFs in your browser.
+- Keywords: merge pdf, split pdf, redact pdf, sign pdf, fill pdf, encrypt pdf, watermark pdf, pdf metadata, compress pdf, text to handwriting, handwriting to pdf
+
+## DOCX Converter
+- [DOCX Converter](https://pocketdevtools.app/docx-converter)
+- Purpose: Convert Word documents to PDF or Markdown without uploading a file.
+- Keywords: docx to pdf, word to pdf, docx to markdown, word to markdown, devtools
+
+## Invoice, Receipt & Resume
+- [Invoice, Receipt & Resume](https://pocketdevtools.app/document-builder)
+- Purpose: Fill out clean invoice, receipt, and resume templates and export to print or vector PDF.
+- Keywords: invoice generator, receipt maker, resume builder, pdf invoice, devtools
+
+## Image Toolkit
+- [Image Toolkit](https://pocketdevtools.app/image-converter)
+- Purpose: Convert between JPEG, PNG, WebP & ICO, resize dimensions, and compress under 2 MB, 1 MB, or 500 KB.
+- Keywords: image converter, image compressor, resize image, png to jpg, webp converter, favicon generator
+
+## Audio Converter
+- [Audio Converter](https://pocketdevtools.app/audio-converter)
+- Purpose: Convert audio files between MP3, M4A, WAV, OGG, and FLAC formats on your device.
+- Keywords: audio converter, mp3 converter, m4a to mp3, wav converter, devtools
+
+## Audio & Video Trimmer
+- [Audio & Video Trimmer](https://pocketdevtools.app/media-trimmer)
+- Purpose: Cut audio or video clips, mute audio tracks, and adjust playback speed right in your browser.
+- Keywords: video trimmer, audio trimmer, change video speed, mute video, devtools
+
 ## JSON Toolkit
-- URL: https://pocketdevtools.app/json-compare
+- [JSON Toolkit](https://pocketdevtools.app/json-compare)
 - Purpose: One-shot JSON utility for compare, beautify/minify, TOON conversion, malformed-line debugging, and scaffolding.
 - Keywords: json toolkit, json compare, json beautifier, json scaffold, devtools
 
 ## JSON Beautifier (Alias)
-- URL: https://pocketdevtools.app/json-beautifier
+- [JSON Beautifier](https://pocketdevtools.app/json-beautifier)
 - Purpose: Alias route that opens JSON Toolkit in beautify mode.
 - Keywords: json formatter, json validator, devtools
 
 ## JSON to TOON (Alias)
-- URL: https://pocketdevtools.app/json-to-toon
+- [JSON to TOON](https://pocketdevtools.app/json-to-toon)
 - Purpose: Alias route that opens JSON Toolkit in TOON mode.
 - Keywords: json conversion, toon format, devtools
 
 ## Prompt Improver
-- URL: https://pocketdevtools.app/prompt-improver
-- Purpose: Rewrite rough prompts into clearer, structured instructions.
-- Keywords: prompt engineering, ai prompts, devtools
+- [Prompt Improver](https://pocketdevtools.app/prompt-improver)
+- Purpose: Rewrite rough ideas or existing prompts into tool-specific, copy-ready briefs for Claude Code, Codex, Cursor, o3, Gemini, Midjourney, and other AI agents with anti-pattern diagnostics.
+- Keywords: prompt engineering, ai prompts, claude code, cursor, codex, devtools
 
 ## URL Encoder Decoder
-- URL: https://pocketdevtools.app/url-encoder-decoder
+- [URL Encoder/Decoder](https://pocketdevtools.app/url-encoder-decoder)
 - Purpose: Encode and decode URL strings.
 - Keywords: url encode, url decode, devtools
 
 ## URL Shortener
-- URL: https://pocketdevtools.app/url-shortener
+- [URL Shortener](https://pocketdevtools.app/url-shortener)
 - Purpose: Generate short links and track basic click metrics.
 - Keywords: url shortener, short links, devtools
 
 ## JWT Decode
-- URL: https://pocketdevtools.app/jwt-decode
+- [JWT Decode](https://pocketdevtools.app/jwt-decode)
 - Purpose: Decode JWT headers and payload claims.
 - Keywords: jwt decoder, token inspection, devtools
 
 ## UUID Generator
-- URL: https://pocketdevtools.app/uuid-generator
+- [UUID Generator](https://pocketdevtools.app/uuid-generator)
 - Purpose: Generate single or batch UUIDs.
 - Keywords: uuid generator, identifiers, devtools
 
 ## Password Generator
-- URL: https://pocketdevtools.app/password-generator
+- [Password Generator](https://pocketdevtools.app/password-generator)
 - Purpose: Generate strong passwords with configurable rules.
 - Keywords: password generator, security tools, devtools
 
 ## Base64 Encoder Decoder
-- URL: https://pocketdevtools.app/base64
+- [Base64 Encoder/Decoder](https://pocketdevtools.app/base64)
 - Purpose: Convert text to and from Base64.
 - Keywords: base64 encode, base64 decode, devtools
 
 ## Regex Tester
-- URL: https://pocketdevtools.app/regex-tester
+- [Regex Tester](https://pocketdevtools.app/regex-tester)
 - Purpose: Test regex patterns with flags and review matches.
 - Keywords: regex tester, regular expressions, devtools
 
 ## Timestamp Converter
-- URL: https://pocketdevtools.app/timestamp-converter
+- [Timestamp Converter](https://pocketdevtools.app/timestamp-converter)
 - Purpose: Convert between epoch timestamps and human dates.
 - Keywords: unix timestamp, epoch converter, devtools
+
+## QR & Barcode Generator
+- [QR & Barcode Generator](https://pocketdevtools.app/qr-barcode-generator)
+- Purpose: Create custom-colored QR codes for links, Wi-Fi cards, vCards, UPI, and retail barcodes.
+- Keywords: qr code generator, wifi qr code, barcode generator, ean13 generator
+
+## Split-Bill & Tip Calculator
+- [Split-Bill & Tip Calculator](https://pocketdevtools.app/bill-splitter)
+- Purpose: Divide group expenses, taxes, and tips cleanly—either equally or item by item.
+- Keywords: bill splitter, tip calculator, split bill, receipt split
+
+## Loan, EMI & Compound Interest
+- [Loan, EMI & Compound Interest](https://pocketdevtools.app/loan-emi-calculator)
+- Purpose: Estimate monthly loan payments, prepayment savings, and compound investment growth over time.
+- Keywords: emi calculator, loan calculator, compound interest calculator, amortization schedule

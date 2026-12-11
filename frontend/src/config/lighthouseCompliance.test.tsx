@@ -1,0 +1,92 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { CardTitle } from "@/components/ui/card";
+import llmsTxt from "../../public/llms.txt?raw";
+import ardJson from "../../public/.well-known/ard.json";
+import vercelConfig from "../../../vercel.json";
+import viteConfigRaw from "../../vite.config.ts?raw";
+
+function readIndexCss(): string {
+  const proc = (
+    globalThis as unknown as {
+      process: {
+        getBuiltinModule: (id: string) => {
+          readFileSync: (path: URL, encoding: string) => string;
+        };
+      };
+    }
+  ).process;
+  return proc.getBuiltinModule("node:fs").readFileSync(new URL("../index.css", import.meta.url), "utf8");
+}
+
+function parseHslVar(css: string, name: string): [number, number, number] {
+  const match = css.match(new RegExp(`--${name}:\\s*([\\d.]+)\\s+([\\d.]+)%\\s+([\\d.]+)%`));
+  if (!match) {
+    throw new Error(`Missing CSS custom property --${name}`);
+  }
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+  const sat = s / 100;
+  const light = l / 100;
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = sat * Math.min(light, 1 - light);
+  const f = (n: number) => light - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [255 * f(0), 255 * f(8), 255 * f(4)];
+}
+
+function relativeLuminance([r, g, b]: [number, number, number]): number {
+  const channels = [r, g, b].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(hslA: [number, number, number], hslB: [number, number, number]): number {
+  const lumA = relativeLuminance(hslToRgb(...hslA));
+  const lumB = relativeLuminance(hslToRgb(...hslB));
+  return (Math.max(lumA, lumB) + 0.05) / (Math.min(lumA, lumB) + 0.05);
+}
+
+describe("Lighthouse & accessibility compliance", () => {
+  it("formats public/llms.txt with an H1 heading and Markdown links", () => {
+    expect(llmsTxt).toMatch(/^# .+/m);
+    const links = llmsTxt.match(/\[[^\]]+\]\(https?:\/\/[^)\s]+\)/g) ?? [];
+    expect(links.length).toBeGreaterThan(0);
+  });
+
+  it("provides a valid ARD manifest and excludes .well-known from SPA rewrites", () => {
+    expect(Array.isArray(ardJson.entries)).toBe(true);
+
+    const spaRewrite = new RegExp(`^${vercelConfig.rewrites[0].source}$`);
+    expect(spaRewrite.test("/")).toBe(true);
+    expect(spaRewrite.test("/markdown-to-pdf")).toBe(true);
+    expect(spaRewrite.test("/.well-known/ard.json")).toBe(false);
+  });
+
+  it("enables production source maps in vite.config.ts", () => {
+    expect(viteConfigRaw).toMatch(/sourcemap:\s*true/);
+  });
+
+  it("meets WCAG AA (>= 4.5:1) contrast for muted-foreground and primary tokens", () => {
+    const indexCss = readIndexCss();
+    const bg = parseHslVar(indexCss, "background");
+    const card = parseHslVar(indexCss, "card");
+    const secondary = parseHslVar(indexCss, "secondary");
+    const mutedFg = parseHslVar(indexCss, "muted-foreground");
+    const primary = parseHslVar(indexCss, "primary");
+
+    expect(contrastRatio(mutedFg, bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(mutedFg, card)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(mutedFg, secondary)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(primary, bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(primary, secondary)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("renders CardTitle as h2 by default and allows explicit heading level overrides", () => {
+    expect(renderToStaticMarkup(<CardTitle>Default Card</CardTitle>)).toMatch(/^<h2\b/);
+    expect(renderToStaticMarkup(<CardTitle as="h3">Nested Card</CardTitle>)).toMatch(/^<h3\b/);
+  });
+});

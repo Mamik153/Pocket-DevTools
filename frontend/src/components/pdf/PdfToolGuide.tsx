@@ -15,6 +15,7 @@ export function PdfToolGuide({ slug }: PdfToolGuideProps) {
       className="space-y-8 border-t border-border/60 pt-8 pb-4"
     >
       {/* 3 Feature Highlight Cards */}
+      <h2 className="sr-only">Key Highlights</h2>
       <div className="grid gap-4 md:grid-cols-3 stagger-list">
         {guide.highlights.map((item) => (
           <div
