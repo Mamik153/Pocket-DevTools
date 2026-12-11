@@ -11,6 +11,7 @@ import {
   Image as ImageIcon,
   Layers,
   LayoutGrid,
+  Monitor,
   Search,
   Shield,
   Sparkles,
@@ -565,9 +566,9 @@ export function HomePage() {
             </span>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 mr-2">
             <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-medium text-primary">
-              <Sparkles className="h-3.5 w-3.5" />
+              <Monitor className="h-3.5 w-3.5" />
               100% Client Side
             </span>
           </div>
@@ -651,7 +652,7 @@ export function HomePage() {
         <div className="hidden md:block space-y-4 max-w-7xl w-full mx-auto">
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-900" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600 z-1" />
               <input
                 type="text"
                 data-cuelume-type=""
@@ -1024,7 +1025,7 @@ export function HomePage() {
 
       {/* Mobile Floating Bottom Search Trigger Pill (compact width) */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 md:hidden px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
-        <div className="pointer-events-auto mx-auto flex w-[min(17rem,calc(100vw-4rem))] items-center gap-1.5 rounded-full border border-white/75 bg-card/90 p-1 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.22)] backdrop-blur-2xl">
+        <div className="pointer-events-auto mx-auto flex w-[min(12rem,calc(100vw-4rem))] items-center gap-1.5 rounded-full border border-white/75 bg-card/90 p-1 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.22)] backdrop-blur-2xl">
           <button
             type="button"
             data-cuelume-tap=""
