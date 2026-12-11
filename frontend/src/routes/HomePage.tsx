@@ -237,10 +237,12 @@ function ResourceIconBox({
   name,
   href,
   tone,
+  enabled = false,
 }: {
   name: string;
   href: string;
   tone: ToolAccentTone;
+  enabled?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const host = useMemo(() => {
@@ -251,9 +253,10 @@ function ResourceIconBox({
     }
   }, [href]);
 
-  const faviconUrl = host
-    ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`
-    : "";
+  const faviconUrl =
+    enabled && host
+      ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`
+      : "";
 
   if (!faviconUrl || failed) {
     return (
@@ -294,16 +297,42 @@ export function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("all");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [loadResourceIcons, setLoadResourceIcons] = useState(false);
   const homeScrollRef = useRef<HTMLElement>(null);
+  const resourcesSectionRef = useRef<HTMLElement>(null);
+  const prevCategoryRef = useRef<CategoryFilter>(activeCategory);
   const searchDrawerBodyRef = useRef<HTMLDivElement>(null);
   const drawerSearchInputRef = useRef<HTMLInputElement>(null);
 
-  useLayoutEffect(() => {
-    if (homeScrollRef.current) {
-      homeScrollRef.current.scrollTop = 0;
-      setScrollTop(0);
+  useEffect(() => {
+    if (prevCategoryRef.current === activeCategory) {
+      return;
     }
+    prevCategoryRef.current = activeCategory;
+    if (homeScrollRef.current && homeScrollRef.current.scrollTop !== 0) {
+      homeScrollRef.current.scrollTop = 0;
+    }
+    setScrollTop(0);
   }, [activeCategory]);
+
+  useEffect(() => {
+    if (loadResourceIcons || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const target = resourcesSectionRef.current;
+    if (!target) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setLoadResourceIcons(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "120px" },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [loadResourceIcons]);
 
   useLayoutEffect(() => {
     if (!isSearchOpen) return;
@@ -468,7 +497,7 @@ export function HomePage() {
         >
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/5 p-0.5">
             <img
-              src="/logo.png"
+              src="/logo-96.webp"
               alt="Pocket DevTools logo"
               width={20}
               height={20}
@@ -503,7 +532,7 @@ export function HomePage() {
               transition={scrollTween}
             >
               <motion.img
-                src="/logo.png"
+                src="/logo-96.webp"
                 alt="Pocket DevTools logo"
                 width={36}
                 height={36}
@@ -847,7 +876,7 @@ export function HomePage() {
         </div>
 
         {/* Resources Section */}
-        <section aria-labelledby="resources-heading" className="space-y-3 md:space-y-5 max-w-7xl w-full mx-auto pb-2 md:pb-10 pt-1 md:pt-4">
+        <section ref={resourcesSectionRef} aria-labelledby="resources-heading" className="space-y-3 md:space-y-5 max-w-7xl w-full mx-auto pb-2 md:pb-10 pt-1 md:pt-4">
           <div className="space-y-1 px-4 md:px-0">
             <h2 id="resources-heading" className="text-[19px] md:text-2xl font-bold md:font-semibold tracking-tight text-foreground">
               Hand-picked Resources
@@ -898,7 +927,7 @@ export function HomePage() {
                             className="group flex h-full min-h-[82px] flex-col justify-between rounded-2xl border border-border/75 bg-card/90 p-3 shadow-xs transition-all active:scale-[0.97] hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <ResourceIconBox name={link.name} href={link.href} tone={tone} />
+                              <ResourceIconBox name={link.name} href={link.href} tone={tone} enabled={loadResourceIcons} />
                               <ArrowUpRight
                                 className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-primary"
                                 aria-hidden="true"
@@ -959,6 +988,7 @@ export function HomePage() {
                                 name={link.name}
                                 href={link.href}
                                 tone={resourceTones[resource.title]}
+                                enabled={loadResourceIcons}
                               />
                               <span className="min-w-0">
                                 <span className="block break-words text-xs md:text-sm font-medium group-hover:text-primary group-focus-visible:text-primary">{link.name}</span>

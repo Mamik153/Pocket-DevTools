@@ -3,8 +3,42 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 var srcPath = path.resolve(process.cwd(), "./src");
+/** Inline entry stylesheets into index.html to eliminate render-blocking CSS requests. */
+function inlineEntryCssPlugin() {
+    return {
+        name: "inline-entry-css",
+        apply: "build",
+        enforce: "post",
+        generateBundle: function (_options, bundle) {
+            var htmlAsset = bundle["index.html"];
+            if (!htmlAsset || htmlAsset.type !== "asset" || typeof htmlAsset.source !== "string") {
+                return;
+            }
+            var html = htmlAsset.source;
+            var _loop_1 = function (fileName, chunk) {
+                if (!fileName.endsWith(".css") || chunk.type !== "asset")
+                    return "continue";
+                var cssText = typeof chunk.source === "string"
+                    ? chunk.source
+                    : new TextDecoder().decode(chunk.source);
+                var escapedHref = fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                var linkRegex = new RegExp("<link\\b[^>]*href=\"/".concat(escapedHref, "\"[^>]*>"), "i");
+                var match = html.match(linkRegex);
+                if (match && /rel=["']stylesheet["']/i.test(match[0])) {
+                    html = html.replace(linkRegex, function () { return "<style>".concat(cssText, "</style>"); });
+                    delete bundle[fileName];
+                }
+            };
+            for (var _i = 0, _a = Object.entries(bundle); _i < _a.length; _i++) {
+                var _b = _a[_i], fileName = _b[0], chunk = _b[1];
+                _loop_1(fileName, chunk);
+            }
+            htmlAsset.source = html;
+        },
+    };
+}
 export default defineConfig({
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), inlineEntryCssPlugin()],
     build: {
         sourcemap: true,
     },

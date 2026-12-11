@@ -5,6 +5,7 @@ import llmsTxt from "../../public/llms.txt?raw";
 import ardJson from "../../public/.well-known/ard.json";
 import vercelConfig from "../../../vercel.json";
 import viteConfigRaw from "../../vite.config.ts?raw";
+import indexHtml from "../../index.html?raw";
 
 function readIndexCss(): string {
   const proc = (
@@ -88,5 +89,13 @@ describe("Lighthouse & accessibility compliance", () => {
   it("renders CardTitle as h2 by default and allows explicit heading level overrides", () => {
     expect(renderToStaticMarkup(<CardTitle>Default Card</CardTitle>)).toMatch(/^<h2\b/);
     expect(renderToStaticMarkup(<CardTitle as="h3">Nested Card</CardTitle>)).toMatch(/^<h3\b/);
+  });
+
+  it("avoids render-blocking Google Fonts @import and preloads WebP logo", () => {
+    const indexCss = readIndexCss();
+    expect(indexCss).not.toMatch(/@import\s+url\(["']https:\/\/fonts\.googleapis\.com/);
+    expect(indexHtml).toContain('rel="preconnect" href="https://fonts.googleapis.com"');
+    expect(indexHtml).toContain('media="print"');
+    expect(indexHtml).toContain('href="/logo-96.webp"');
   });
 });

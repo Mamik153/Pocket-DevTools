@@ -29,6 +29,44 @@ import { cn } from "@/lib/utils";
 
 const BASE_CURRENCY = "INR";
 const REFRESH_INTERVAL_MS = 60 * 60 * 1000;
+const FX_CACHE_STORAGE_KEY = "pdt_fx_inr_v1";
+
+function readCachedFxSnapshot(): CurrencySnapshot | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(FX_CACHE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as {
+      rates?: CurrencySnapshot["rates"];
+      updatedAtMs?: number;
+      cachedAtMs?: number;
+    };
+    if (!parsed.rates || typeof parsed.cachedAtMs !== "number") return null;
+    if (Date.now() - parsed.cachedAtMs > REFRESH_INTERVAL_MS) return null;
+    return {
+      rates: parsed.rates,
+      updatedAt: typeof parsed.updatedAtMs === "number" ? new Date(parsed.updatedAtMs) : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedFxSnapshot(snapshot: CurrencySnapshot): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      FX_CACHE_STORAGE_KEY,
+      JSON.stringify({
+        rates: snapshot.rates,
+        updatedAtMs: snapshot.updatedAt?.getTime() ?? null,
+        cachedAtMs: Date.now(),
+      }),
+    );
+  } catch {
+    // Ignore storage quota or private browsing errors
+  }
+}
 
 const TARGET_CURRENCIES = [
   { code: "USD", label: "US Dollar" },
@@ -112,8 +150,8 @@ function formatTimeInZone(date: Date, timeZone: string) {
 
 export function FloatingWidgets() {
   const [now, setNow] = useState(() => new Date());
-  const [snapshot, setSnapshot] = useState<CurrencySnapshot | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [snapshot, setSnapshot] = useState<CurrencySnapshot | null>(() => readCachedFxSnapshot());
+  const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isCurrencyMinimized, setIsCurrencyMinimized] = useState(true);
@@ -156,13 +194,15 @@ export function FloatingWidgets() {
         }
       }
 
-      setSnapshot({
+      const nextSnapshot: CurrencySnapshot = {
         rates: nextRates,
         updatedAt:
           typeof data.time_last_update_unix === "number"
             ? new Date(data.time_last_update_unix * 1000)
             : new Date(),
-      });
+      };
+      setSnapshot(nextSnapshot);
+      writeCachedFxSnapshot(nextSnapshot);
     } catch (err) {
       console.error(err);
       setSnapshot(null);
@@ -176,8 +216,16 @@ export function FloatingWidgets() {
     }
   }, []);
 
+  const isCurrencyOpen = !isCurrencyMinimized || mobilePanel === "currency";
+  const isClockOpen = !isClockMinimized || mobilePanel === "clock";
+
   useEffect(() => {
-    void fetchRates(true);
+    if (!isCurrencyOpen) {
+      return;
+    }
+    if (!snapshot) {
+      void fetchRates(true);
+    }
     const refreshTimer = window.setInterval(() => {
       void fetchRates(false);
     }, REFRESH_INTERVAL_MS);
@@ -185,9 +233,15 @@ export function FloatingWidgets() {
     return () => {
       window.clearInterval(refreshTimer);
     };
-  }, [fetchRates]);
+  }, [fetchRates, isCurrencyOpen, snapshot]);
 
   useEffect(() => {
+    const isDesktop =
+      typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches;
+    if (!isClockOpen && !isDesktop) {
+      return;
+    }
+
     const clockTimer = window.setInterval(() => {
       setNow(new Date());
     }, 1000);
@@ -195,7 +249,7 @@ export function FloatingWidgets() {
     return () => {
       window.clearInterval(clockTimer);
     };
-  }, []);
+  }, [isClockOpen]);
 
   const updatedAtLabel = useMemo(() => {
     if (!snapshot?.updatedAt) {
@@ -595,8 +649,7 @@ export function FloatingWidgets() {
   return (
     <>
       {/* Desktop: top-right stacked floating pills/cards */}
-      <motion.aside
-        layout
+      <aside
         data-cuelume-theme="bubble"
         className="pointer-events-none fixed right-6 top-6 z-30 hidden md:flex w-[min(22rem,calc(100vw-2rem))] flex-col items-end gap-3"
       >
@@ -604,11 +657,15 @@ export function FloatingWidgets() {
           {isCurrencyMinimized ? (
             <motion.div
               key="currency-pill"
-              layout
               initial={{ opacity: 0, scale: 0.92, y: -8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: -8 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
+              onMouseEnter={() => {
+                if (!snapshot && !isLoading && !error) {
+                  void fetchRates(true);
+                }
+              }}
               className="pointer-events-auto inline-flex max-w-full items-center gap-3 rounded-full border border-blue-600/25 bg-gradient-to-r from-card via-card to-blue-100/60 px-3 py-2 shadow-lg shadow-blue-900/10 backdrop-blur-sm"
             >
               <div className="flex items-center gap-1.5 truncate text-xs">
@@ -619,7 +676,9 @@ export function FloatingWidgets() {
                   <span className="font-mono">
                     {error
                       ? "Rates unavailable"
-                      : `${selectedEntry.foreignAmount || "0"} ${selectedCurrency.code} = ${selectedEntry.inrAmount || "--"} INR`}
+                      : snapshot
+                        ? `${selectedEntry.foreignAmount || "0"} ${selectedCurrency.code} = ${selectedEntry.inrAmount || "--"} INR`
+                        : "INR Converter"}
                   </span>
                 )}
               </div>
@@ -637,7 +696,6 @@ export function FloatingWidgets() {
           ) : (
             <motion.div
               key="currency-card"
-              layout
               initial={{ opacity: 0, scale: 0.96, y: -10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: -10 }}
@@ -653,7 +711,6 @@ export function FloatingWidgets() {
           {isClockMinimized ? (
             <motion.div
               key="clock-pill"
-              layout
               initial={{ opacity: 0, scale: 0.92, y: -8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: -8 }}
@@ -678,7 +735,6 @@ export function FloatingWidgets() {
           ) : (
             <motion.div
               key="clock-card"
-              layout
               initial={{ opacity: 0, scale: 0.96, y: -10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: -10 }}
@@ -689,7 +745,7 @@ export function FloatingWidgets() {
             </motion.div>
           )}
         </AnimatePresence>
-      </motion.aside>
+      </aside>
 
       {/* Mobile: compact non-overlapping top-right quick utility triggers aligned with Dynamic Island & Back pill */}
       <div

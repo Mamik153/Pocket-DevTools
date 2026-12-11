@@ -1,4 +1,4 @@
-import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "@tanstack/react-router";
 import { Volume2, VolumeX } from "lucide-react";
 import { setEnabled, unlock } from "cuelume";
@@ -25,12 +25,18 @@ export function AppLayout() {
   const location = useLocation();
   const isHomeRoute = location.pathname === "/";
   const mainRef = useRef<HTMLElement>(null);
+  const prevRouteRef = useRef(`${location.pathname}${location.searchStr}`);
 
-  useLayoutEffect(() => {
-    if (mainRef.current) {
+  useEffect(() => {
+    const currentRoute = `${location.pathname}${location.searchStr}`;
+    if (prevRouteRef.current === currentRoute) {
+      return;
+    }
+    prevRouteRef.current = currentRoute;
+    if (mainRef.current && mainRef.current.scrollTop !== 0) {
       mainRef.current.scrollTop = 0;
     }
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && (window.scrollX !== 0 || window.scrollY !== 0)) {
       window.scrollTo(0, 0);
     }
   }, [location.pathname, location.searchStr]);
