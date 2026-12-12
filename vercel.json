@@ -53,7 +53,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!api(?:$|/)|s(?:$|/)|\\.well-known(?:$|/)).*)",
+      "source": "/((?!api(?:$|/)|s(?:$|/)|\\.well-known(?:$|/)|assets(?:$|/)|fonts(?:$|/)|icons(?:$|/)|pdfjs(?:$|/)).*)",
       "destination": "/index.html"
     }
   ]
