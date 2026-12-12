@@ -3,7 +3,9 @@ import { lazy, Suspense } from "react";
 import type { ComponentType } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { RouteSkeleton } from "@/components/ui/skeleton";
+import { ErrorPage, RootErrorPage } from "@/routes/ErrorPage";
 import { HomePage } from "@/routes/HomePage";
+import { NotFoundPage } from "@/routes/NotFoundPage";
 
 const MarkdownToPdfPage = lazy(() =>
   import("@/routes/MarkdownToPdfPage").then((module) => ({
@@ -190,18 +192,12 @@ function withLazySuspense(PageComponent: ComponentType) {
   };
 }
 
-function NotFoundPage() {
-  return (
-    <section className="space-y-3 py-8">
-      <h1 className="text-2xl font-semibold">Page not found</h1>
-      <p className="text-muted-foreground">Use the navigation to return to one of the tools.</p>
-    </section>
-  );
-}
+const RenderNotFoundPage = () => <NotFoundPage />;
 
 const rootRoute = createRootRoute({
   component: AppLayout,
-  notFoundComponent: NotFoundPage
+  notFoundComponent: RenderNotFoundPage,
+  errorComponent: RootErrorPage,
 });
 
 const homeRoute = createRoute({
@@ -580,7 +576,9 @@ const routeTree = rootRoute.addChildren([
 
 export const router = createRouter({
   routeTree,
-  defaultPreload: "intent"
+  defaultPreload: "intent",
+  defaultNotFoundComponent: RenderNotFoundPage,
+  defaultErrorComponent: ErrorPage,
 });
 
 declare module "@tanstack/react-router" {

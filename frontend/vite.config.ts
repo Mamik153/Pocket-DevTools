@@ -5,12 +5,28 @@ import path from "node:path";
 
 const srcPath = path.resolve(process.cwd(), "./src");
 
-/** Inline entry stylesheets into index.html to eliminate render-blocking CSS requests. */
+/**
+ * Inline entry stylesheets into index.html to eliminate render-blocking CSS requests
+ * while keeping the CSS assets in the bundle and teaching Vite's preload helper to
+ * recognize already-inlined stylesheets so lazy chunks never fail preloading them.
+ */
 function inlineEntryCssPlugin(): Plugin {
   return {
     name: "inline-entry-css",
     apply: "build",
     enforce: "post",
+    transform(code, id) {
+      if (!id.includes("preload-helper")) return null;
+      const marker = 'const isCss = dep.endsWith(".css");';
+      if (!code.includes(marker)) return null;
+      return {
+        code: code.replace(
+          marker,
+          `${marker}\n\t\t\tif (isCss && (document.querySelector(\`style[data-vite-inlined-href="\${dep}"]\`) || (dep.startsWith("http") && document.querySelector(\`style[data-vite-inlined-href="\${new URL(dep).pathname}"]\`)))) return;`,
+        ),
+        map: null,
+      };
+    },
     generateBundle(_options, bundle) {
       const htmlAsset = bundle["index.html"];
       if (!htmlAsset || htmlAsset.type !== "asset" || typeof htmlAsset.source !== "string") {
@@ -30,8 +46,12 @@ function inlineEntryCssPlugin(): Plugin {
         );
         const match = html.match(linkRegex);
         if (match && /rel=["']stylesheet["']/i.test(match[0])) {
-          html = html.replace(linkRegex, () => `<style>${cssText}</style>`);
-          delete bundle[fileName];
+          html = html.replace(
+            linkRegex,
+            () => `<style data-vite-inlined-href="/${fileName}">${cssText}</style>`,
+          );
+          // Keep the emitted CSS asset in the bundle as a safety net so any
+          // cached chunk or external preload request still resolves with text/css.
         }
       }
       htmlAsset.source = html;

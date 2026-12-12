@@ -59,17 +59,24 @@ describe("Lighthouse & accessibility compliance", () => {
     expect(links.length).toBeGreaterThan(0);
   });
 
-  it("provides a valid ARD manifest and excludes .well-known from SPA rewrites", () => {
+  it("provides a valid ARD manifest and excludes .well-known and static asset dirs from SPA rewrites", () => {
     expect(Array.isArray(ardJson.entries)).toBe(true);
 
     const spaRewrite = new RegExp(`^${vercelConfig.rewrites[0].source}$`);
     expect(spaRewrite.test("/")).toBe(true);
     expect(spaRewrite.test("/markdown-to-pdf")).toBe(true);
+    expect(spaRewrite.test("/pdf-toolkit/compress-pdf")).toBe(true);
     expect(spaRewrite.test("/.well-known/ard.json")).toBe(false);
+    expect(spaRewrite.test("/assets/index-BUmRdlXt.css")).toBe(false);
+    expect(spaRewrite.test("/fonts/Caveat.ttf")).toBe(false);
+    expect(spaRewrite.test("/icons/icon-192.png")).toBe(false);
+    expect(spaRewrite.test("/pdfjs/cmaps/test")).toBe(false);
   });
 
-  it("enables production source maps in vite.config.ts", () => {
+  it("enables production source maps and preserves CSS assets when inlining entry CSS", () => {
     expect(viteConfigRaw).toMatch(/sourcemap:\s*true/);
+    expect(viteConfigRaw).toContain("data-vite-inlined-href");
+    expect(viteConfigRaw).not.toMatch(/delete\s+bundle\[fileName\]/);
   });
 
   it("meets WCAG AA (>= 4.5:1) contrast for muted-foreground and primary tokens", () => {
