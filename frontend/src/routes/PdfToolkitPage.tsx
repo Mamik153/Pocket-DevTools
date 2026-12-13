@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState, type ComponentType } from "react";
+import { useFileToolActivity } from "@/hooks/useFileToolActivity";
+import { lazy, Suspense, type ComponentType } from "react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { PdfToolGuide } from "@/components/pdf/PdfToolGuide";
 import { PdfToolkit } from "@/components/pdf/PdfToolkit";
@@ -30,7 +31,7 @@ interface PdfSubRouteProps {
 }
 
 function PdfSubRoutePage({ slug, title, description, Panel }: PdfSubRouteProps) {
-  const [isActive, setIsActive] = useState(false);
+  const [isActive, setIsActive] = useFileToolActivity(`/pdf-toolkit/${slug}`);
 
   return (
     <ToolPageLayout

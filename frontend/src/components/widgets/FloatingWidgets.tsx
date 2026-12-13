@@ -1,3 +1,4 @@
+import { trackToolOpened, trackToolUsed } from "@/lib/analytics";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowRightLeft,
@@ -162,6 +163,11 @@ export function FloatingWidgets({ hideShortcuts = false }: { hideShortcuts?: boo
   const [currencyAmounts, setCurrencyAmounts] = useState<BilateralAmounts>(() =>
     createInitialBilateralAmounts(),
   );
+
+  const openWidget = (tool: "inr-conversion" | "world-clock") => {
+    trackToolOpened(tool);
+    trackToolUsed(tool);
+  };
 
   const fetchRates = useCallback(async (initialLoad: boolean) => {
     if (initialLoad) {
@@ -688,7 +694,10 @@ export function FloatingWidgets({ hideShortcuts = false }: { hideShortcuts?: boo
                 type="button"
                 data-cuelume-toggle=""
                 className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-border/70 bg-background/70 hover:bg-secondary/60"
-                onClick={() => setIsCurrencyMinimized(false)}
+                onClick={() => {
+                  openWidget("inr-conversion");
+                  setIsCurrencyMinimized(false);
+                }}
                 aria-label="Expand currency widget"
               >
                 <ChevronDown className="h-3.5 w-3.5" />
@@ -727,7 +736,10 @@ export function FloatingWidgets({ hideShortcuts = false }: { hideShortcuts?: boo
                 type="button"
                 data-cuelume-toggle=""
                 className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-border/70 bg-background/70 hover:bg-secondary/60"
-                onClick={() => setIsClockMinimized(false)}
+                onClick={() => {
+                  openWidget("world-clock");
+                  setIsClockMinimized(false);
+                }}
                 aria-label="Expand world clock widget"
               >
                 <ChevronDown className="h-3.5 w-3.5" />
@@ -757,9 +769,10 @@ export function FloatingWidgets({ hideShortcuts = false }: { hideShortcuts?: boo
         <button
           type="button"
           data-cuelume-toggle=""
-          onClick={() =>
-            setMobilePanel((curr) => (curr === "currency" ? null : "currency"))
-          }
+          onClick={() => {
+            if (mobilePanel !== "currency") openWidget("inr-conversion");
+            setMobilePanel(mobilePanel === "currency" ? null : "currency");
+          }}
           aria-label="Toggle INR conversion widget"
           aria-expanded={mobilePanel === "currency"}
           className={cn(
@@ -775,9 +788,10 @@ export function FloatingWidgets({ hideShortcuts = false }: { hideShortcuts?: boo
         <button
           type="button"
           data-cuelume-toggle=""
-          onClick={() =>
-            setMobilePanel((curr) => (curr === "clock" ? null : "clock"))
-          }
+          onClick={() => {
+            if (mobilePanel !== "clock") openWidget("world-clock");
+            setMobilePanel(mobilePanel === "clock" ? null : "clock");
+          }}
           aria-label="Toggle world clock widget"
           aria-expanded={mobilePanel === "clock"}
           className={cn(

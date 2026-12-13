@@ -1,3 +1,4 @@
+import { trackToolUsed } from "@/lib/analytics";
 import { useState } from "react";
 import { Binary, ChevronRight } from "lucide-react";
 import { CipherOutputBox } from "@/components/common/CipherOutput";
@@ -36,6 +37,7 @@ export function Base64Page() {
     setOutput(encodeUtf8ToBase64(input));
     setError(null);
     setStatusText("Encrypting");
+    if (input.trim()) trackToolUsed("base64");
     setRevealKey((k) => k + 1);
     if (isMobileViewport()) setIsResultDrawerOpen(true);
   };
@@ -45,6 +47,7 @@ export function Base64Page() {
       setOutput(decodeBase64ToUtf8(input.trim()));
       setError(null);
       setStatusText("Decrypting");
+      if (input.trim()) trackToolUsed("base64");
       setRevealKey((k) => k + 1);
       if (isMobileViewport()) setIsResultDrawerOpen(true);
     } catch {

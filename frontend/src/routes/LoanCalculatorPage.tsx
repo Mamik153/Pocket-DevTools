@@ -1,3 +1,4 @@
+import { trackToolOpened, trackToolUsed } from "@/lib/analytics";
 import { CurrencySelect } from "@/components/common/CurrencySelect";
 import { ChoiceCards } from "@/components/ui/choice-cards";
 import { useMemo, useState } from "react";
@@ -135,6 +136,9 @@ export function LoanCalculatorPage() {
   });
 
   const switchMode = (next: CalcMode, forMobile = false) => {
+    if (forMobile || next !== mode) {
+      trackToolOpened(next === "loan" ? "loan-emi-calculator" : "compound-interest");
+    }
     setMode(next);
     if (next === "loan") {
       setLoanChartAnimKey((k) => k + 1);
@@ -244,7 +248,7 @@ export function LoanCalculatorPage() {
       : compoundResult.yearlyBreakdown[compoundResult.yearlyBreakdown.length - 1];
 
   const renderLoanSection = () => (
-    <div className="space-y-5">
+    <div className="space-y-5" onChangeCapture={() => trackToolUsed("loan-emi-calculator")}>
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Loan Inputs */}
         <Card className="border-border/80 bg-card/90 shadow-sm lg:col-span-6">
@@ -614,7 +618,7 @@ export function LoanCalculatorPage() {
   );
 
   const renderCompoundSection = () => (
-    <div className="space-y-5">
+    <div className="space-y-5" onChangeCapture={() => trackToolUsed("compound-interest")}>
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Compound Inputs */}
         <Card className="border-border/80 bg-card/90 shadow-sm lg:col-span-5">

@@ -1,5 +1,6 @@
+import { trackToolOpened, trackToolUsed } from "@/lib/analytics";
 import { ChoiceCards } from "@/components/ui/choice-cards";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { play } from "cuelume";
 import {
@@ -270,7 +271,17 @@ export function QrBarcodePage() {
   const activeStudio: StudioMode =
     mobileOpenOption === "barcode" ? "barcode" : mobileOpenOption ? "qr" : studio;
 
+  const [editedStudio, setEditedStudio] = useState<StudioMode | null>(null);
+  const hasOutput = Boolean(activeStudio === "qr" ? qrGeneration.svg : barcodeGeneration.svg);
+  useEffect(() => {
+    if (editedStudio === activeStudio && hasOutput) {
+      trackToolUsed(`${activeStudio}-generator`);
+      setEditedStudio(null);
+    }
+  }, [editedStudio, activeStudio, hasOutput]);
+
   const openMobileOption = (opt: MobileCodeOptionId) => {
+    trackToolOpened(opt === "barcode" ? "barcode-generator" : "qr-generator");
     if (opt === "barcode") {
       setStudio("barcode");
     } else {
@@ -286,6 +297,7 @@ export function QrBarcodePage() {
   const downloadSvg = () => {
     const svg = activeStudio === "qr" ? qrGeneration.svg : barcodeGeneration.svg;
     if (!svg) return;
+    trackToolUsed(`${activeStudio}-generator`);
     const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
     downloadBlob(
       blob,
@@ -295,6 +307,7 @@ export function QrBarcodePage() {
   };
 
   const downloadPng = () => {
+    if (hasOutput) trackToolUsed(`${activeStudio}-generator`);
     if (activeStudio === "qr") {
       if (!qrGeneration.svg) return;
       exportSvgToPng(qrGeneration.svg, exportSize, exportSize, `qr-${qrType}.png`);
@@ -315,6 +328,7 @@ export function QrBarcodePage() {
     const value = activeStudio === "qr" ? qrPayload : barcodeValue;
     try {
       await navigator.clipboard.writeText(value);
+      trackToolUsed(`${activeStudio}-generator`);
       setCopiedPayload(true);
       play("success", { emphasis: "subtle" });
       window.setTimeout(() => setCopiedPayload(false), 1800);
@@ -415,7 +429,7 @@ export function QrBarcodePage() {
   );
 
   const renderControls = (targetStudio: StudioMode) => (
-    <div className="space-y-4">
+    <div className="space-y-4" onChangeCapture={() => setEditedStudio(targetStudio)}>
       {targetStudio === "qr" ? (
         <Card className="border-border/80 bg-card/90 shadow-sm">
           <CardHeader className="pb-3">
@@ -908,7 +922,10 @@ export function QrBarcodePage() {
                 role="tab"
                 aria-selected={active}
                 data-cuelume-select=""
-                onClick={() => setStudio(tab.id)}
+                onClick={() => {
+                  if (tab.id !== studio) trackToolOpened(`${tab.id}-generator`);
+                  setStudio(tab.id);
+                }}
                 className={cn(
                   "relative inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors",
                   active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",

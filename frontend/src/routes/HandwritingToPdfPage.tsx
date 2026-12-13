@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useFileToolActivity } from "@/hooks/useFileToolActivity";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { HandwritingToPdfTool } from "@/components/pdf/HandwritingToPdfTool";
 import { PdfToolGuide } from "@/components/pdf/PdfToolGuide";
 
 export function HandwritingToPdfPage() {
-  const [isActive, setIsActive] = useState(false);
+  const [isActive, setIsActive] = useFileToolActivity("/pdf-toolkit/handwriting-to-pdf");
 
   return (
     <ToolPageLayout

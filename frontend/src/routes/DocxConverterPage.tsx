@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useFileToolActivity } from "@/hooks/useFileToolActivity";
+import { useEffect, useRef } from "react";
 import { ToolLinks } from "@/components/home/ToolCard";
 import { ShieldCheck } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
@@ -52,7 +53,7 @@ export function DocxConverterIndex() {
 
 function DocxRoute({ mode }: { mode: DocxMode }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [hasDocument, setHasDocument] = useState(false);
+  const [hasDocument, setHasDocument] = useFileToolActivity(`/docx-converter/${mode.slug}`);
 
   // Arriving here unmounts the card that was clicked, dropping focus to <body>
   // and sending the next Tab to the top of the document. Move it deliberately.

@@ -1,3 +1,4 @@
+import { trackToolOpened, trackToolUsed } from "@/lib/analytics";
 import { CurrencySelect } from "@/components/common/CurrencySelect";
 import { ChoiceCards } from "@/components/ui/choice-cards";
 import { useMemo, useState } from "react";
@@ -181,6 +182,7 @@ export function BillSplitterPage() {
 
   const removePerson = (id: string) => {
     if (people.length <= 1) return;
+    trackToolUsed("bill-itemized");
     setPeople((prev) => prev.filter((p) => p.id !== id));
     setItems((prev) =>
       prev.map((item) => ({
@@ -192,6 +194,7 @@ export function BillSplitterPage() {
   };
 
   const addItem = () => {
+    trackToolUsed("bill-itemized");
     const id = `i-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     setItems((prev) => [
       ...prev,
@@ -207,10 +210,12 @@ export function BillSplitterPage() {
   };
 
   const updateItem = (id: string, patch: Partial<BillLineItem>) => {
+    trackToolUsed("bill-itemized");
     setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)));
   };
 
   const toggleItemAssignee = (itemId: string, personId: string) => {
+    trackToolUsed("bill-itemized");
     setItems((prev) =>
       prev.map((item) => {
         if (item.id !== itemId) return item;
@@ -227,6 +232,7 @@ export function BillSplitterPage() {
   };
 
   const removeItem = (id: string) => {
+    trackToolUsed("bill-itemized");
     setItems((prev) => prev.filter((item) => item.id !== id));
     play("close", { emphasis: "subtle" });
   };
@@ -416,7 +422,7 @@ export function BillSplitterPage() {
   );
 
   const renderInputs = (targetMode: SplitMode) => (
-    <div className="space-y-4">
+    <div className="space-y-4" onChangeCapture={() => trackToolUsed(`bill-${targetMode}`)}>
       {targetMode === "equal" ? (
         <Card className="border-border/80 bg-card/90 shadow-sm">
           <CardHeader className="pb-3">
@@ -439,7 +445,10 @@ export function BillSplitterPage() {
                   description: `${CURRENCIES[currency].symbol}${amount} before tax`,
                   icon: <Icon size={20} />,
                   selected: parsedSubtotal === amount,
-                  onSelect: () => setSubtotalInput(String(amount)),
+                  onSelect: () => {
+                    trackToolUsed("bill-equal");
+                    setSubtotalInput(String(amount));
+                  },
                 }))}
               />
               <label htmlFor={`bill-subtotal-${targetMode}`} className="block text-sm font-medium">
@@ -472,7 +481,10 @@ export function BillSplitterPage() {
                   size="icon"
                   aria-label="Decrease people count"
                   className="h-11 w-11 rounded-full"
-                  onClick={() => setPeopleCount((c) => Math.max(1, c - 1))}
+                  onClick={() => {
+                    trackToolUsed("bill-equal");
+                    setPeopleCount((c) => Math.max(1, c - 1));
+                  }}
                   disabled={peopleCount <= 1}
                 >
                   <Minus className="h-4 w-4" />
@@ -506,7 +518,10 @@ export function BillSplitterPage() {
                   size="icon"
                   aria-label="Increase people count"
                   className="h-11 w-11 rounded-full"
-                  onClick={() => setPeopleCount((c) => Math.min(50, c + 1))}
+                  onClick={() => {
+                    trackToolUsed("bill-equal");
+                    setPeopleCount((c) => Math.min(50, c + 1));
+                  }}
                 >
                   <Plus className="h-4 w-4" />
                 </Button>
@@ -710,7 +725,10 @@ export function BillSplitterPage() {
                 description: pct ? `Add ${formatCurrencyValue((activeSubtotal + (tipOnTax ? activeTax : 0)) * pct / 100, currency)}` : "Skip the tip",
                 icon: <Percent size={20} />,
                 selected: tipPercent === pct,
-                onSelect: () => setTipPercent(pct),
+                onSelect: () => {
+                  trackToolUsed(`bill-${targetMode}`);
+                  setTipPercent(pct);
+                },
               }))}
             />
             <input
@@ -803,7 +821,8 @@ export function BillSplitterPage() {
             heading="Choose Split Method"
             options={SPLIT_OPTIONS}
             onSelect={(id) => {
-              setMode(id);
+              trackToolOpened(`bill-${id}`);
+            setMode(id);
               setMobileOpenMode(id);
             }}
           />
@@ -826,7 +845,10 @@ export function BillSplitterPage() {
                   role="tab"
                   aria-selected={active}
                   data-cuelume-select=""
-                  onClick={() => setMode(tab.id)}
+                  onClick={() => {
+                    if (tab.id !== mode) trackToolOpened(`bill-${tab.id}`);
+                    setMode(tab.id);
+                  }}
                   className={cn(
                     "relative inline-flex h-10 items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold transition-colors lg:px-4",
                     active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",

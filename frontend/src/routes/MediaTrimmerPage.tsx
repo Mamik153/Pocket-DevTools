@@ -1,3 +1,4 @@
+import { trackToolUsed } from "@/lib/analytics";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { play } from "cuelume";
@@ -194,6 +195,11 @@ export function MediaTrimmerPage() {
     },
     [makeUrl, revokeAllUrls],
   );
+
+  const acceptFile = (file: File) => {
+    loadFile(file);
+    trackToolUsed("media-trimmer");
+  };
 
   const loadSampleClip = () => {
     const wavBytes = createSampleSynthWav(6);
@@ -457,7 +463,7 @@ export function MediaTrimmerPage() {
                 onDrop={(e) => {
                   e.preventDefault();
                   const file = e.dataTransfer.files[0];
-                  if (file) loadFile(file);
+                  if (file) acceptFile(file);
                 }}
                 className="flex min-h-48 w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-secondary/25 p-6 text-center transition hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
@@ -1078,7 +1084,7 @@ export function MediaTrimmerPage() {
           className="sr-only"
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) loadFile(file);
+            if (file) acceptFile(file);
           }}
         />
       </div>

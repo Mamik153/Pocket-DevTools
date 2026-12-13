@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useFileToolActivity } from "@/hooks/useFileToolActivity";
+import { useEffect, useRef } from "react";
 import { ToolLinks } from "@/components/home/ToolCard";
 import { ShieldCheck } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
@@ -86,7 +87,7 @@ export const ToIcoPage = () => <ImageConvertRoute mode={IMAGE_MODES[3]} />;
 
 function ImageConvertRoute({ mode }: { mode: ImageMode }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [hasFiles, setHasFiles] = useState(false);
+  const [hasFiles, setHasFiles] = useFileToolActivity(`/image-converter/to-${mode.target}`);
 
   // Arriving here unmounts the card that was clicked, which drops focus to
   // <body> and sends the next Tab to the top of the document. Move it

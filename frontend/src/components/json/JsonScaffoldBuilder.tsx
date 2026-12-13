@@ -1,3 +1,4 @@
+import { trackToolUsed } from "@/lib/analytics";
 import { useMemo, useState } from "react";
 import { Check, Copy, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -156,12 +157,18 @@ export function JsonScaffoldBuilder({ onInsertLeft, onInsertRight }: JsonScaffol
 
   const previewJson = useMemo(() => scaffoldToPrettyJson(rootNode), [rootNode]);
 
+  const editRoot = (update: (root: ScaffoldNode) => ScaffoldNode) => {
+    trackToolUsed("json-scaffold");
+    setRootNode(update);
+  };
+
   const handleReset = () => {
     setRootNode(createInitialScaffold());
   };
 
   const handleCopy = async () => {
     if (!previewJson) return;
+    trackToolUsed("json-scaffold");
     await navigator.clipboard.writeText(previewJson);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
@@ -189,13 +196,13 @@ export function JsonScaffoldBuilder({ onInsertLeft, onInsertRight }: JsonScaffol
             node={rootNode}
             isRoot
             onNodeTypeChange={(id, type) =>
-              setRootNode((previous) => updateScaffoldNodeType(previous, id, type))
+              editRoot((previous) => updateScaffoldNodeType(previous, id, type))
             }
             onNodeKeyChange={(id, key) =>
-              setRootNode((previous) => updateScaffoldNodeKey(previous, id, key))
+              editRoot((previous) => updateScaffoldNodeKey(previous, id, key))
             }
-            onAddChild={(id) => setRootNode((previous) => addScaffoldChild(previous, id))}
-            onRemove={(id) => setRootNode((previous) => removeScaffoldNode(previous, id))}
+            onAddChild={(id) => editRoot((previous) => addScaffoldChild(previous, id))}
+            onRemove={(id) => editRoot((previous) => removeScaffoldNode(previous, id))}
           />
         </CardContent>
       </Card>
