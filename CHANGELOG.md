@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.3] - 2026-12-14
+
+### Added
+
+- **Desktop home** now features a 3D toolbox with shortcuts to Image Toolkit, Prompt Improver, QR & Barcode Generator and Loan & EMI Calculator. The animations respect your device’s reduced motion setting.
+- **Markdown to PDF** highlights the passage being read aloud and scrolls the preview to keep it in view without moving the editor.
+
+### Changed
+
+- **Home** now introduces “Everyday tools for everyone” and shows the number of available tools and categories.
+- **Hand-picked Resources** now uses distinct 3D icons for UI Components, AI Frameworks, Online Compilers and Reading Material on mobile and desktop.
+- **Markdown read-aloud** now defaults to 1.15× speed. The time estimate adjusts to the selected speed, and the mobile player gives the section title and progress separate lines.
+
 ## [0.4.2] - 2026-12-13
 
 ### Added

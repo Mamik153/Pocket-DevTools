@@ -335,7 +335,7 @@ export function MarkdownToPdfPage() {
                   setShareNotice(null);
                 }}
                 placeholder="Paste markdown..."
-                className="mt-1 h-56 lg:h-90 font-mono text-base md:text-sm"
+                className="mt-1 h-56 lg:h-[90%] font-mono text-base md:text-sm"
                 aria-label="Markdown input"
               />
 
@@ -354,7 +354,10 @@ export function MarkdownToPdfPage() {
                     </Button>
                     <MarkdownTtsButton
                       tts={tts}
-                      onActivate={openTtsPlayer}
+                      onActivate={() => {
+                        openTtsPlayer();
+                        if (tts.status !== "playing") setIsPreviewOnly(true);
+                      }}
                       className="lg:hidden"
                     />
                     <Button
@@ -495,6 +498,7 @@ export function MarkdownToPdfPage() {
               <div ref={previewRef} className="p-4 md:p-6">
                 <MarkdownPreview
                   markdown={markdown || "_Nothing to render yet._"}
+                  activeSources={tts.activeSources}
                 />
               </div>
             </CardContent>
@@ -546,6 +550,7 @@ export function MarkdownToPdfPage() {
         >
           <MarkdownPreview
             markdown={markdown || "_Nothing to render yet._"}
+            activeSources={tts.activeSources}
           />
         </div>
       </MobileFullScreenDrawer>

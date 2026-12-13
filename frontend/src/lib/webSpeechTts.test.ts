@@ -13,6 +13,7 @@ function createChunk(index: number, text: string, sectionIndex = 0): TtsChunk {
     index,
     sectionIndex,
     sectionTitle: `Section ${sectionIndex + 1}`,
+    sources: [{ line: index + 1, charIndex: 0 }],
     kind: "text",
     text,
   };
@@ -99,6 +100,41 @@ function createFakeSpeechHarness() {
 describe("webSpeechTts", () => {
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("follows word boundaries only in the active utterance and clears positions on navigation", () => {
+    const harness = createFakeSpeechHarness();
+    const states: WebSpeechControllerState[] = [];
+    const controller = new WebSpeechQueueController({
+      adapter: harness.adapter,
+      onStateChange: (state) => states.push(state),
+    });
+    const first = createChunk(0, "First line. Second line.");
+    first.sources.push({ line: 3, charIndex: 12 });
+    controller.setChunks([first, createChunk(1, "Next.")]);
+    controller.play();
+    harness.startUtterance(0);
+    const word = (index: number, charIndex: number) =>
+      harness.spoken[index].onboundary?.({ name: "word", charIndex } as SpeechSynthesisEvent);
+    word(0, 0);
+    word(0, 6);
+    word(1, 0);
+    expect(states.map((state) => state.sourceLine)).toEqual([undefined, 1]);
+    controller.pause();
+    word(0, 12);
+    expect(states[states.length - 1].sourceLine).toBe(1);
+    controller.resume();
+    word(0, 12);
+    expect(states[states.length - 1].sourceLine).toBe(3);
+    harness.finishUtterance(0);
+    word(0, 18);
+    expect(states[states.length - 1].sourceLine).toBeUndefined();
+    word(1, 0);
+    expect(states[states.length - 1].sourceLine).toBe(2);
+    controller.previous();
+    word(1, 0);
+    expect(states[states.length - 1].sourceLine).toBeUndefined();
+    controller.dispose();
   });
 
   it("pre-queues next chunk on start and advances smoothly without gaps", () => {
@@ -232,7 +268,7 @@ describe("webSpeechTts", () => {
     const voiceA = { voiceURI: "voice-a", name: "Voice A", lang: "en-US" } as SpeechSynthesisVoice;
     controller.setChunks([createChunk(0, "Alpha."), createChunk(1, "Beta.")]);
     controller.play();
-    expect(harness.spoken[0].rate).toBe(1);
+    expect(harness.spoken[0].rate).toBe(1.15);
 
     controller.setRate(1.5);
     expect(harness.spoken).toHaveLength(2);

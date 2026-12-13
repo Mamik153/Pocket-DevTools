@@ -7,6 +7,44 @@ import {
 } from "./markdownTts";
 
 describe("markdownTts", () => {
+  describe("spoken positions in Preview", () => {
+    it("maps repeated text and heading punctuation to the original lines and utterance offsets", () => {
+      const markdown = [
+        "---", "title: hidden", "---", "", "[link]: https://example.com", "",
+        "# Start", "", "**Same.**", "", "Same.", "", "> Quote.",
+      ].join("\r\n");
+      const { chunks } = prepareMarkdownForTts(markdown);
+      expect(chunks[0].text).toBe("Start. Same. Same. Quote.");
+      expect(chunks[0].sources).toEqual([
+        { line: 7, charIndex: 0 },
+        { line: 9, charIndex: 7 },
+        { line: 11, charIndex: 13 },
+        { line: 13, charIndex: 19 },
+      ]);
+    });
+
+    it("retains list items, table rows, and nested Markdown across chunk boundaries", () => {
+      const markdown = [
+        "- First", "- Second", "", "| Name |", "| --- |", "| Lucy |", "| Ana |", "",
+        "```md", "# Example", "", "Paragraph.", "```",
+      ].join("\n");
+      const { chunks } = prepareMarkdownForTts(markdown, { maxChunkChars: 900 });
+      expect(chunks.flatMap((chunk) => chunk.sources.map(({ line }) => line)))
+        .toEqual([1, 2, 4, 6, 7, 9, 10, 12]);
+      expect(chunks.every((chunk) => chunk.sources.length <= 4)).toBe(true);
+      expect(chunks.every((chunk) => chunk.sources[0].charIndex === 0)).toBe(true);
+    });
+
+    it("advances through a single tall block across utterances", () => {
+      const { chunks } = prepareMarkdownForTts("a".repeat(150), { maxChunkChars: 60 });
+      expect(chunks.map(({ sources }) => sources[0])).toEqual([
+        { line: 1, charIndex: 0, startFraction: 0, endFraction: 0.4 },
+        { line: 1, charIndex: 0, startFraction: 0.4, endFraction: 0.8 },
+        { line: 1, charIndex: 0, startFraction: 0.8, endFraction: 1 },
+      ]);
+    });
+  });
+
   describe("headings and document structure", () => {
     it("strips ATX and Setext heading markers without speaking # or ===", () => {
       const md = [

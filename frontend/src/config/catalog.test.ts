@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { categoryFor, categories, searchTools } from "./catalog";
+import { resourceSections } from "./resources";
 import { actionIconIds, toolIconSrc } from "./toolVisuals";
 import { tools } from "./tools";
 
@@ -11,10 +12,11 @@ describe("tool catalog", () => {
     expect(categories.flatMap(({ ids }) => [...ids]).sort()).toEqual(visible.sort());
   });
 
-  it("provides a distinct WebP for every tool, action and category", () => {
+  it("provides a distinct WebP for every tool, action, category and resource section", () => {
     const ids = [
       ...tools.map(({ id }) => id),
       ...actionIconIds,
+      ...resourceSections.map(({ icon }) => icon),
       "category-all",
       ...categories.map(({ id }) => `category-${id}` as const),
     ] as const;

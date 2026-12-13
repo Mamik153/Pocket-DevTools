@@ -29,9 +29,9 @@ export const SITE_URL = normalizeSiteUrl(rawSiteUrl);
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.png`;
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
-export const DEFAULT_OG_IMAGE_ALT = "Pocket DevTools – Slick everyday devtools for developers.";
+export const DEFAULT_OG_IMAGE_ALT = "Pocket DevTools – Everyday tools for everyone.";
 export const DEFAULT_DESCRIPTION =
-  "Pocket DevTools is a slick collection of everyday devtools for formatting, debugging, and shipping faster.";
+  "Merge PDFs, resize photos, split bills, create QR codes and more with Pocket DevTools, right in your browser.";
 export const DEFAULT_KEYWORDS = [
   "devtools",
   "pocket devtools",
@@ -63,9 +63,8 @@ export interface SeoMeta {
 }
 
 const homePage: PageSettings = {
-  title: `${SITE_NAME} | Slick Everyday Devtools`,
-  description:
-    "Pocket DevTools bundles slick utilities for JSON, regex, URLs, prompts, markdown, and more in one place.",
+  title: `${SITE_NAME} | Everyday Tools for Everyone`,
+  description: DEFAULT_DESCRIPTION,
   keywords: [...DEFAULT_KEYWORDS, "developer productivity", "online devtools"],
 };
 
