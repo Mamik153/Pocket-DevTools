@@ -1,3 +1,4 @@
+import { trackToolUsed } from "@/lib/analytics";
 import { ChoiceCards } from "@/components/ui/choice-cards";
 import { useMemo, useState } from "react";
 import { ChevronRight, KeyRound, FileJson, ShieldCheck } from "lucide-react";
@@ -69,6 +70,7 @@ export function JwtDecodePage() {
     setHeader(parsed.header);
     setPayload(parsed.payload);
     setError(parsed.error);
+    if (openDrawerOnMobile && !parsed.error) trackToolUsed("jwt-decode");
     setRevealKey((k) => k + 1);
     if (openDrawerOnMobile && !parsed.error && isMobileViewport()) {
       setIsResultDrawerOpen(true);

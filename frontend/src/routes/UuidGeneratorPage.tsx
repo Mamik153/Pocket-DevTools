@@ -1,3 +1,4 @@
+import { trackToolUsed } from "@/lib/analytics";
 import { useMemo, useState } from "react";
 import { Check, ChevronRight, Copy, Fingerprint, RefreshCw } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
@@ -114,6 +115,7 @@ export function UuidGeneratorPage() {
   }, [countInput]);
 
   const generate = () => {
+    trackToolUsed("uuid-generator");
     setUuids(Array.from({ length: parsedCount }, () => createUuid()));
     setCopied(false);
     setCopiedRowIdx(null);
@@ -123,6 +125,7 @@ export function UuidGeneratorPage() {
   };
 
   const generateSingle = () => {
+    trackToolUsed("uuid-generator");
     setCountInput("1");
     setUuids([createUuid()]);
     setCopied(false);
@@ -134,6 +137,7 @@ export function UuidGeneratorPage() {
 
   const copyAll = async () => {
     await navigator.clipboard.writeText(uuids.join("\n"));
+    trackToolUsed("uuid-generator");
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
   };
@@ -142,6 +146,7 @@ export function UuidGeneratorPage() {
     const value = uuids[idx];
     if (!value) return;
     await navigator.clipboard.writeText(value);
+    trackToolUsed("uuid-generator");
     setCopiedRowIdx(idx);
     window.setTimeout(() => setCopiedRowIdx((cur) => (cur === idx ? null : cur)), 1400);
   };

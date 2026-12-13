@@ -1,3 +1,4 @@
+import { trackToolUsed } from "@/lib/analytics";
 import { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, Link2Off } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
@@ -72,6 +73,7 @@ export function UrlShortenerPage() {
   }, []);
 
   const onShorten = async () => {
+    if (longUrlInput.trim()) trackToolUsed("url-shortener");
     setIsSubmitting(true);
     try {
       const response = await fetch(`${API_BASE_URL}/api/short-links`, {

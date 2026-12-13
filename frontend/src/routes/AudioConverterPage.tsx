@@ -1,3 +1,4 @@
+import { trackToolUsed } from "@/lib/analytics";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
@@ -226,6 +227,7 @@ export function AudioConverterPage() {
     clearUrls();
     sourceUrlRef.current = makeUrl(file);
     setSource(file);
+    trackToolUsed("audio-converter");
     setOutput(null);
     setPlayer(null);
     setExpanded(false);

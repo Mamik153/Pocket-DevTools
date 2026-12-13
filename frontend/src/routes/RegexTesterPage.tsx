@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { trackToolUsed } from "@/lib/analytics";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronRight, ScanSearch } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,6 +16,7 @@ export function RegexTesterPage() {
   const [text, setText] = useState(SAMPLE_TEXT);
   const [isMatchesDrawerOpen, setIsMatchesDrawerOpen] = useState(false);
 
+  const [edited, setEdited] = useState(false);
   const result = useMemo(() => {
     try {
       const regex = new RegExp(pattern, flags);
@@ -50,12 +52,16 @@ export function RegexTesterPage() {
     }
   }, [flags, pattern, text]);
 
+  useEffect(() => {
+    if (edited && !result.error) trackToolUsed("regex-tester");
+  }, [edited, result.error]);
+
   return (
     <ToolPageLayout
       title="Regex Tester"
       description="Try regular expressions against sample text and inspect exact match positions."
     >
-      <section className="grid min-w-0 gap-4 lg:grid-cols-12">
+      <section className="grid min-w-0 gap-4 lg:grid-cols-12" onChangeCapture={() => setEdited(true)}>
         <Card className="lg:col-span-7">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

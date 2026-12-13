@@ -1,7 +1,9 @@
 # Pocket DevTools (Formerly Markdown TTS Studio)
 
-Pocket DevTools is a browser-first, multi-tool developer and productivity workspace.  
+Pocket DevTools is a browser-first, multi-tool developer and productivity workspace.
 It started as a markdown-to-speech app and evolved into a privacy-focused client-side suite covering Markdown to PDF (with built-in Web Speech API TTS), PDF & DOCX workflows, image/audio/video tools, finance calculators, and developer utilities.
+
+>Note: The official hosted demo uses privacy-friendly cookie-free analytics to see which tools are most popular. Self-hosted instances have Umami tracking disabled by default.
 
 ## Major Shift
 
@@ -163,7 +165,7 @@ curl http://localhost:8000/health
 - **Loan, EMI & Compound Interest** (`/loan-emi-calculator`)
 - **Downloader** (`/downloader`, hidden from home until `COBALT_API_URL` is configured)
 
-Tool catalog: `frontend/src/config/tools.ts`  
+Tool catalog: `frontend/src/config/tools.ts`
 Routes: `frontend/src/router.tsx`
 
 ## Markdown to PDF & Web Speech TTS Flow

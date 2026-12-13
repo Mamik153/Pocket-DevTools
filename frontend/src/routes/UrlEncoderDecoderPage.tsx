@@ -1,3 +1,4 @@
+import { trackToolUsed } from "@/lib/analytics";
 import { useState } from "react";
 import { ChevronRight, Link2 } from "lucide-react";
 import { CipherOutputBox } from "@/components/common/CipherOutput";
@@ -21,6 +22,7 @@ export function UrlEncoderDecoderPage() {
     setOutput(encodeURIComponent(input));
     setError(null);
     setStatusText("Encrypting");
+    if (input.trim()) trackToolUsed("url-encoder-decoder");
     setRevealKey((k) => k + 1);
     if (isMobileViewport()) setIsResultDrawerOpen(true);
   };
@@ -30,6 +32,7 @@ export function UrlEncoderDecoderPage() {
       setOutput(decodeURIComponent(input));
       setError(null);
       setStatusText("Decrypting");
+      if (input.trim()) trackToolUsed("url-encoder-decoder");
       setRevealKey((k) => k + 1);
       if (isMobileViewport()) setIsResultDrawerOpen(true);
     } catch {

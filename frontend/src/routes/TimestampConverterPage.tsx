@@ -1,3 +1,4 @@
+import { trackToolUsed } from "@/lib/analytics";
 import { useMemo, useState } from "react";
 import { CalendarIcon, Check, Clock3, Copy } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
@@ -81,6 +82,7 @@ export function TimestampConverterPage() {
     setTimeInput(toTimeInputValue(date));
     setSelectedDate(localDateOnly);
     setEpochError(null);
+    trackToolUsed("timestamp-converter");
   };
 
   const convertDateToEpoch = () => {
@@ -95,6 +97,7 @@ export function TimestampConverterPage() {
     setEpochInput(ms.toString());
     setConvertedEpoch(ms);
     setDateError(null);
+    trackToolUsed("timestamp-converter");
   };
 
   return (

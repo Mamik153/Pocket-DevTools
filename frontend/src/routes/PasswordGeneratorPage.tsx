@@ -1,3 +1,4 @@
+import { trackToolUsed } from "@/lib/analytics";
 import { useMemo, useState } from "react";
 import { Check, ChevronRight, Copy, KeyRound, RefreshCw } from "lucide-react";
 import { CipherOutputBox } from "@/components/common/CipherOutput";
@@ -254,6 +255,7 @@ export function PasswordGeneratorPage() {
   const generate = () => {
     const result = buildPassword(length, selectedSets, options);
     setPassword(result.password);
+    if (!result.error) trackToolUsed("password-generator");
     setError(result.error);
     setCopied(false);
     setSpinCount((c) => c + 1);
@@ -267,6 +269,7 @@ export function PasswordGeneratorPage() {
     if (!password) return;
     try {
       await navigator.clipboard.writeText(password);
+      trackToolUsed("password-generator");
       setCopied(true);
     } catch {
       setError("Copy failed. Please copy manually.");

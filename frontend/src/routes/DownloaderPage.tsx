@@ -1,3 +1,4 @@
+import { trackToolUsed } from "@/lib/analytics";
 import { useMemo, useState } from "react";
 import { Check, Copy, Download, Expand, ExternalLink, X } from "lucide-react";
 import { ImagePreviewDialog, type PreviewableImage } from "@/components/image/ImagePreviewDialog";
@@ -139,6 +140,7 @@ export function DownloaderPage() {
   const onSubmit = async () => {
     if (!url.trim() || isSubmitting) return;
     setIsSubmitting(true);
+    trackToolUsed("downloader");
     setResult(null);
     setPreviewIdx(null);
     setCopiedUrl(false);

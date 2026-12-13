@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useFileToolActivity } from "@/hooks/useFileToolActivity";
 import { ShieldCheck } from "lucide-react";
 import { ImageCompressPanel } from "@/components/image/ImageCompressPanel";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 
 export function ImageResizeCompressPage() {
-  const [hasFiles, setHasFiles] = useState(false);
+  const [hasFiles, setHasFiles] = useFileToolActivity("/image-converter/resize-compress");
 
   return (
     <ToolPageLayout

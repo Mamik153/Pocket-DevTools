@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.2] - 2026-12-13
+
+### Added
+
+- **Optional Umami Cloud analytics** tracks page views and tool openings separately from usage across desktop and mobile. Each tool counts once per browser tab session after a meaningful interaction. Analytics excludes tool inputs, URL queries and fragments, and stays off by default for self-hosted installations.
+
 ## [0.4.1] - 2026-12-13
 
 ### Fixed
@@ -16,38 +22,82 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.4.0] - 2026-12-13
 
-### Added
+Changes are grouped by Git author date. The frontend version stayed at 0.3.0 until the 0.4.0 bump on December 13.
 
-- **PDF Toolkit** now includes 14 tools. Split PDFs by page range, interval, file size or bookmark. Extract selected pages, separate two-page scans, or preview and reorder individual pages before merging.
-- **PDF editing** supports filling forms, placing signatures, adding watermarks, setting passwords and permissions, and editing or clearing metadata. Auto-Redact PII flags sensitive information for review before export.
-- **Image and handwriting workflows** combine images into a PDF, turn text or PDF content into handwriting, and convert handwritten scans into cleaned or retyped PDFs.
-- **DOCX Converter** exports Word documents to PDF or Markdown, including images and tables.
-- **Image Toolkit** converts batches to JPEG, PNG, WebP or multi-size ICO files. Resize by dimensions or percentage, target a file size, and compare previews before downloading.
-- **Audio Converter** converts between MP3, M4A, WAV, OGG and FLAC in the browser. **Audio & Video Trimmer** cuts clips, mutes tracks and adjusts playback speed.
-- **Markdown to PDF** can read documents aloud using the browser’s speech engine. The floating player offers section navigation, voice and speed controls, and an option to skip code blocks.
-- **Finance tools** split bills equally or by item with tax and tips, estimate monthly loan payments and prepayment savings, and project compound growth.
-- **QR & Barcode Generator** creates codes for links, Wi-Fi networks, contacts and UPI payments, plus retail barcodes.
-- **Document Builder** provides invoice, receipt and resume templates with live previews, printing and PDF export.
-- **App installation** is available in supported browsers, with guided steps for Safari and a floating install button at the bottom right of mobile tool pages.
+### 2026-12-13
+
+- **Home and tool pages** gained 3D tool icons, preset cards with descriptions, and search for longer option lists. Text areas now scroll internally at a fixed height.
+- **Mobile PDF tools** hide long guides to keep the workspace in view.
+
+### 2026-12-12
+
 - **Error and page-not-found screens** offer ways to retry, reload or return to the tool directory.
 
-### Changed
+### 2026-12-11
 
-- **Home** groups tools by category and adds search, featured carousels, 3D tool icons and optional sound feedback.
-- **Mobile tools** use full-screen drawers for multi-step tasks and results. Preset cards show icons and descriptions, horizontal lists fade at the edges, and longer option lists support search. Text areas keep a fixed height and scroll internally.
-- **Prompt Improver** tailors prompts to the selected AI tool and task. Six presets cover bug fixes, refactoring, architecture reviews, launch announcements, image prompts and prompt repair.
-- **PDF Toolkit** replaces the original four tabs with a launcher and a dedicated URL for each tool. Mobile pages omit the long feature guides.
-- **Markdown PDF export** improves page breaks, code wrapping, Mermaid diagrams and repeated table headers. A fallback print frame handles blocked pop-ups.
-- **URL Shortener** remains available at `/url-shortener` but is hidden from the home page.
-- **Project structure** moves the Python backend to `backend(legacy)/`. The sitemap now draws its URLs from the tool registry.
+- **App installation** became available in supported browsers, with guided steps for Safari and a floating install button on mobile tool pages.
+- **Prompt Improver** gained suggestions tailored to the selected AI tool and task. Six presets cover bug fixes, refactoring, architecture reviews, launch announcements, image prompts and prompt repair.
+- **WebP export** gained a fallback encoder for browsers without native support.
 
-### Fixed
+### 2026-12-05
 
-- PDF rendering loads fonts, character maps and WebAssembly assets from the same origin. Locked files are detected before compression or image conversion, and switching tools mid-render releases temporary previews.
-- Single-file drop zones now use only the first file and warn when extra files are dropped.
-- Word tables now convert to Markdown tables instead of raw HTML.
-- Browsers without native WebP encoding use a fallback encoder.
-- Mobile pages and drawers reset their scroll position when opened. Narrow screens keep toolbars, image previews and download controls in view.
+- **Markdown to PDF** gained browser-based text-to-speech with a floating player, section navigation, voice and speed controls, and an option to skip code blocks.
+- **Markdown PDF export** improved page breaks, code wrapping, Mermaid diagrams and repeated table headers. A fallback print frame handles blocked pop-ups.
+- **Project structure** moved the Python backend to `backend(legacy)/`.
+
+### 2026-12-03
+
+- **Split PDF** brought the PDF Toolkit to 14 tools. Split by page range, interval, file size or bookmark, extract selected pages, or separate two-page scans.
+
+### 2026-12-02
+
+- **Image Resize & Compress** joined the format converters in the Image Toolkit. Resize by dimensions or percentage, target a file size and compare previews before downloading.
+
+### 2026-12-01
+
+- **Bill Splitter** divides bills equally or by item with tax and tips. **Loan & EMI Calculator** estimates monthly payments, prepayment savings and compound growth.
+- **QR & Barcode Generator** creates codes for links, Wi-Fi networks, contacts and UPI payments, plus retail barcodes.
+- **Document Builder** provides invoice, receipt and resume templates with live previews, printing and PDF export.
+- **Audio & Video Trimmer** cuts clips, mutes tracks and adjusts playback speed.
+- **Merge PDFs** gained a preview for reordering individual pages before merging.
+- **Home** gained featured carousels and a sound toggle. Horizontal lists fade at the edges to indicate more content.
+- **Mobile tools** gained full-screen drawers and loading placeholders. Pages and drawers reset their scroll position when opened. Narrow screens keep toolbars, image previews and download controls in view.
+
+### 2026-11-30
+
+- **PDF Toolkit** gained a dedicated URL for each tool, form filling, signatures, watermarks, password protection, permissions and metadata editing. Auto-Redact PII flags sensitive information for review before export.
+- **Handwriting tools** turn text or PDF content into handwriting and convert handwritten scans into cleaned or retyped PDFs.
+- **Sound feedback** was added to inputs and tool controls.
+- **URL Shortener** was hidden from the home page while `/url-shortener` remained available.
+- **Image previews** gained an expanded view for inspecting results.
+
+### 2026-11-11
+
+- **Audio Converter** converts between MP3, M4A, WAV, OGG and FLAC in the browser.
+
+### 2026-11-03
+
+- **Image conversion** gained live file size previews.
+
+### 2026-08-17
+
+- **DOCX Converter** exports Word documents to PDF or Markdown, including images and tables. Word tables render as Markdown tables instead of raw HTML.
+
+### 2026-08-16
+
+- **Image Converter** added batch conversion to JPEG, PNG, WebP and multi-size ICO files.
+- **Sitemap generation** now uses the tool registry. The Downloader card was hidden pending deployment of its download service.
+
+### 2026-08-14
+
+- **Home** gained tool search, category filters and animated tool cards.
+
+### 2026-08-12
+
+- **PDF Toolkit** replaced its four tabs with a launcher and added Image to PDF for combining images into one document.
+- **PDF rendering** began loading fonts, character maps and WebAssembly assets from the same origin. Locked PDFs are detected before compression or image conversion, and switching tools mid-render releases temporary previews.
+- **Single-file drop zones** use only the first file and warn when extra files are dropped.
+- **Downloader** gained a dedicated page and a proxy for download requests.
 
 ## [0.3.0] - 2026-08-12
 

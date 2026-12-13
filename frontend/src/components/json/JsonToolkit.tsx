@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { trackToolOpened, trackToolUsed } from "@/lib/analytics";
+import { useEffect, useMemo, useState } from "react";
 import { play } from "cuelume";
 import { Check, ChevronRight, Copy, Split } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
@@ -45,6 +46,13 @@ const RIGHT_SAMPLE = `{
     "new_ui": true
   }
 }`;
+
+const JSON_TOOLS = {
+  compare: "json-compare",
+  beautify: "json-beautifier",
+  toon: "json-to-toon",
+  scaffold: "json-scaffold",
+} as const;
 
 const JSON_OPTIONS: MobileOptionItem<JsonToolkitMode>[] = [
   {
@@ -105,6 +113,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
   const [isToonDrawerOpen, setIsToonDrawerOpen] = useState(false);
   const [mobileOpenMode, setMobileOpenMode] = useState<JsonToolkitMode | null>(null);
 
+  const [toonEdited, setToonEdited] = useState(false);
   const leftValidation = useMemo(() => validateJson(leftInput), [leftInput]);
   const rightValidation = useMemo(() => validateJson(rightInput), [rightInput]);
 
@@ -130,12 +139,19 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
     return convertJsonValueToToon(sourceValidation.value);
   }, [toonSource, leftValidation, rightValidation]);
 
-  const handleSetMode = (nextMode: JsonToolkitMode) => {
+  useEffect(() => {
+    if (toonEdited && toonResult) trackToolUsed("json-to-toon");
+  }, [toonEdited, toonResult]);
+
+  const handleSetMode = (nextMode: JsonToolkitMode, mobile = false) => {
+    if (mobile || nextMode !== mode) trackToolOpened(JSON_TOOLS[nextMode]);
+    setToonEdited(false);
     setMode(nextMode);
     setToolMessage(null);
   };
 
   const handleLoadSample = () => {
+    setToonEdited(false);
     setLeftInput(LEFT_SAMPLE);
     setRightInput(RIGHT_SAMPLE);
     setComparePressed(false);
@@ -144,6 +160,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
 
   const copyText = async (key: string, text: string) => {
     if (!text) return;
+    if (mode === "toon") trackToolUsed("json-to-toon");
     await navigator.clipboard.writeText(text);
     setCopiedKey(key);
     window.setTimeout(() => setCopiedKey((curr) => (curr === key ? null : curr)), 1600);
@@ -153,6 +170,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
     target: JsonPaneTarget,
     action: "beautify" | "minify",
   ) => {
+    trackToolUsed("json-beautifier");
     const currentInput = sideInput(target, leftInput, rightInput);
     const result =
       action === "beautify"
@@ -181,6 +199,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
   };
 
   const insertScaffold = (target: JsonPaneTarget, json: string) => {
+    trackToolUsed("json-scaffold");
     if (target === "left") {
       setLeftInput(json);
     } else {
@@ -259,7 +278,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
   };
 
   const openMobileMode = (nextMode: JsonToolkitMode) => {
-    handleSetMode(nextMode);
+    handleSetMode(nextMode, true);
     setMobileOpenMode(nextMode);
   };
 
@@ -346,6 +365,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
                   ariaLabel="TOON source JSON"
                   value={toonSource === "left" ? leftInput : rightInput}
                   onChange={(next) => {
+                    setToonEdited(true);
                     if (toonSource === "left") setLeftInput(next);
                     else setRightInput(next);
                     setToolMessage(null);
@@ -468,6 +488,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
               <Button
                 size="sm"
                 onClick={() => {
+                  trackToolUsed("json-compare");
                   setComparePressed(true);
                   setToolMessage(null);
                   if (isMobileViewport()) setIsCompareDrawerOpen(true);
@@ -492,6 +513,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
             <Button
               size="sm"
               onClick={() => {
+                trackToolUsed("json-compare");
                 setComparePressed(true);
                 setToolMessage(null);
                 setIsCompareDrawerOpen(true);

@@ -1,3 +1,4 @@
+import { trackToolOpened, trackToolUsed } from "@/lib/analytics";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -129,8 +130,13 @@ export function MarkdownToPdfPage() {
   const tts = useMarkdownTts(markdown);
   const showTtsPlayer = isTtsPlayerOpen || tts.status !== "idle";
   const openTtsPlayer = useCallback(() => {
+    if (!showTtsPlayer) trackToolOpened("markdown-tts");
     setIsTtsPlayerOpen(true);
-  }, []);
+  }, [showTtsPlayer]);
+
+  useEffect(() => {
+    if (tts.status === "playing") trackToolUsed("markdown-tts");
+  }, [tts.status]);
 
   const trackEvent = useCallback(async (name: ShareEventName) => {
     try {
@@ -270,6 +276,7 @@ export function MarkdownToPdfPage() {
 
     setExportError(null);
     setIsExportingPdf(true);
+    trackToolUsed("markdown-to-pdf");
 
     try {
       await exportMarkdownPreviewToPdf(previewNode, markdown);
@@ -324,6 +331,7 @@ export function MarkdownToPdfPage() {
                 value={markdown}
                 onChange={(event) => {
                   setMarkdown(event.target.value);
+                  trackToolUsed("markdown-to-pdf");
                   setShareNotice(null);
                 }}
                 placeholder="Paste markdown..."

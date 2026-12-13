@@ -1,3 +1,4 @@
+import { trackToolOpened, trackToolUsed } from "@/lib/analytics";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { play } from "cuelume";
@@ -156,6 +157,7 @@ export function DocumentBuilderPage() {
   };
 
   const handleDesktopKindChange = (next: DocumentKind) => {
+    if (next !== kind) trackToolOpened(`document-${next}`);
     setKind(next);
     if (next === "receipt") {
       setReceiptAnimKey((k) => k + 1);
@@ -191,6 +193,7 @@ export function DocumentBuilderPage() {
     if (!node) return;
 
     setExportError(null);
+    trackToolUsed(`document-${effectiveKind}`);
     setIsExporting(true);
     play("loading", { emphasis: "subtle" });
 
@@ -241,7 +244,7 @@ export function DocumentBuilderPage() {
   };
 
   const renderFormEditor = (targetKind: DocumentKind) => (
-    <div className="space-y-4">
+    <div className="space-y-4" onChangeCapture={() => trackToolUsed(`document-${targetKind}`)}>
       {/* Template Style & Accent Card */}
       <Card className="border-border/80 bg-card/90 shadow-sm">
         <CardHeader className="pb-3 flex-row items-center justify-between gap-2">
@@ -1157,6 +1160,7 @@ export function DocumentBuilderPage() {
           heading="Choose a Template"
           options={DOC_OPTIONS}
           onSelect={(selected) => {
+            trackToolOpened(`document-${selected}`);
             setKind(selected);
             setMobileOpenKind(selected);
             if (selected === "receipt") {

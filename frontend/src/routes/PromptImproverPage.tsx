@@ -1,3 +1,4 @@
+import { trackToolUsed } from "@/lib/analytics";
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -164,10 +165,12 @@ export function PromptImproverPage() {
       return;
     }
     setError(null);
+    trackToolUsed("prompt-improver");
     if (isMobileViewport()) setIsOutputDrawerOpen(true);
   };
 
   const onCopyPrompt = async () => {
+    if (effectiveInput.rawPrompt.trim()) trackToolUsed("prompt-improver");
     if (!outputText) return;
     try {
       await navigator.clipboard.writeText(outputText);
