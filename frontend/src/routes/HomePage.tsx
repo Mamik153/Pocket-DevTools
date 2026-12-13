@@ -21,12 +21,12 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import { ToolCard, type ToolAccentTone } from "@/components/home/ToolCard";
+import { ToolCard } from "@/components/home/ToolCard";
 import {
   FeaturedToolCard,
   type FeaturedTheme,
 } from "@/components/home/FeaturedToolCard";
-import { useAppSound } from "@/components/layout/AppLayout";
+import { useAppSound, useHomeState } from "@/components/layout/AppLayout";
 import { MobileInstallActionButton } from "@/components/common/InstallAppButton";
 import { useScrollExpand } from "@/hooks/usePwaInstall";
 import {
@@ -45,7 +45,8 @@ import {
 } from "@/components/ui/select";
 import { HeroDeveloperIllustration, EmptyStateIllustration } from "@/components/ui/illustrations";
 import { resourceSections, type ResourceSection } from "@/config/resources";
-import { SQUIRCLE_GRADIENTS, toolIcons } from "@/config/toolVisuals";
+import { iconTints, type ToolAccentTone } from "@/config/toolVisuals";
+import { categories, categoryFor, searchTools, type Category } from "@/config/catalog";
 import { tools } from "@/config/tools";
 import type { ToolId, ToolDefinition } from "@/config/tools";
 import { cn } from "@/lib/utils";
@@ -56,94 +57,18 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const SCROLL_THRESHOLD = 40;
 
-type CategoryFilter = "all" | "pdf" | "media" | "finance" | "code" | "security" | "utils";
+type CategoryFilter = "all" | Category["id"];
 
-interface ToolSectionConfig {
-  id: Exclude<CategoryFilter, "all">;
-  title: string;
-  shortLabel: string;
-  icon: LucideIcon;
-  tone: ToolAccentTone;
-  pillIconBg: string;
-  browseGradient: string;
-  matches: (tool: ToolDefinition) => boolean;
-}
+const sectionStyles = {
+  docs: { shortLabel: "PDF & Docs", icon: FileStack, pillIconBg: iconTints.blue, browseGradient: "from-sky-50 to-blue-100/70 border-blue-200/70" },
+  media: { shortLabel: "Media", icon: ImageIcon, pillIconBg: iconTints.orange, browseGradient: "from-amber-50 to-orange-100/70 border-orange-200/70" },
+  code: { shortLabel: "Code & AI", icon: Braces, pillIconBg: iconTints.violet, browseGradient: "from-violet-50 to-purple-100/70 border-violet-200/70" },
+  finance: { shortLabel: "Finance", icon: Calculator, pillIconBg: iconTints.emerald, browseGradient: "from-teal-50 to-emerald-100/70 border-teal-200/70" },
+  security: { shortLabel: "Security", icon: Shield, pillIconBg: iconTints.emerald, browseGradient: "from-emerald-50 to-teal-100/70 border-emerald-200/70" },
+  web: { shortLabel: "Utilities", icon: Wrench, pillIconBg: iconTints.sky, browseGradient: "from-cyan-50 to-sky-100/70 border-sky-200/70" },
+};
 
-const TOOL_SECTIONS: ToolSectionConfig[] = [
-  {
-    id: "pdf",
-    title: "PDF & Docs",
-    shortLabel: "PDF & Docs",
-    icon: FileStack,
-    tone: "blue",
-    pillIconBg: "bg-blue-500 text-white",
-    browseGradient: "from-sky-400/25 via-blue-500/20 to-indigo-500/25 border-blue-400/30",
-    matches: (tool) =>
-      tool.id.includes("pdf") ||
-      tool.id.includes("markdown") ||
-      tool.id.includes("docx") ||
-      tool.id === "document-builder",
-  },
-  {
-    id: "media",
-    title: "Audio, Video & Image",
-    shortLabel: "Media",
-    icon: ImageIcon,
-    tone: "orange",
-    pillIconBg: "bg-orange-500 text-white",
-    browseGradient: "from-amber-400/25 via-orange-400/20 to-rose-400/25 border-orange-400/30",
-    matches: (tool) =>
-      tool.id.includes("image") || tool.id.includes("audio") || tool.id === "media-trimmer",
-  },
-  {
-    id: "finance",
-    title: "Finance & Calc",
-    shortLabel: "Finance",
-    icon: Calculator,
-    tone: "emerald",
-    pillIconBg: "bg-teal-500 text-white",
-    browseGradient: "from-emerald-400/25 via-teal-400/20 to-sky-400/25 border-teal-400/30",
-    matches: (tool) =>
-      tool.id === "bill-splitter" || tool.id === "loan-emi-calculator",
-  },
-  {
-    id: "code",
-    title: "Code & AI",
-    shortLabel: "Code & AI",
-    icon: Braces,
-    tone: "violet",
-    pillIconBg: "bg-violet-500 text-white",
-    browseGradient: "from-violet-400/25 via-purple-500/20 to-indigo-500/25 border-violet-400/30",
-    matches: (tool) =>
-      tool.id.includes("json") || tool.id.includes("prompt") || tool.id.includes("regex"),
-  },
-  {
-    id: "security",
-    title: "Security & IDs",
-    shortLabel: "Security",
-    icon: Shield,
-    tone: "emerald",
-    pillIconBg: "bg-emerald-500 text-white",
-    browseGradient: "from-emerald-400/25 via-teal-400/20 to-cyan-500/25 border-emerald-400/30",
-    matches: (tool) =>
-      tool.id.includes("jwt") || tool.id.includes("password") || tool.id.includes("uuid"),
-  },
-  {
-    id: "utils",
-    title: "Web, QR & Time",
-    shortLabel: "Utilities",
-    icon: Wrench,
-    tone: "sky",
-    pillIconBg: "bg-sky-500 text-white",
-    browseGradient: "from-cyan-400/25 via-sky-400/20 to-blue-500/25 border-sky-400/30",
-    matches: (tool) =>
-      tool.id.includes("url") ||
-      tool.id.includes("base64") ||
-      tool.id.includes("timestamp") ||
-      tool.id.includes("downloader") ||
-      tool.id === "qr-barcode-generator",
-  },
-];
+const TOOL_SECTIONS = categories.map((section) => ({ ...section, ...sectionStyles[section.id] }));
 
 const CATEGORY_FILTERS: Array<{
   id: CategoryFilter;
@@ -179,33 +104,33 @@ const FEATURED_ITEMS: Array<{
     id: "pdf-toolkit",
     eyebrow: "FEATURED",
     tagline: "Organise, redact & sign documents",
-    subtitle: "Merge, PII Redact, Sign, Encrypt",
+    subtitle: "Merge, sign, redact",
     theme: "pdf",
   },
   {
     id: "markdown-to-pdf",
     eyebrow: "FEATURED",
     tagline: "Live preview to print-ready PDF",
-    subtitle: "Tables, Diagrams & Code Export",
+    subtitle: "Tables and code",
     theme: "markdown",
   },
   {
     id: "image-converter",
     eyebrow: "EDITOR'S PICK",
     tagline: "Convert, resize & compress locally",
-    subtitle: "JPEG, PNG, WebP, ICO & Size Target",
+    subtitle: "Convert and resize",
     theme: "image",
   },
   {
     id: "json-compare",
     eyebrow: "DEVELOPER SUITE",
     tagline: "Diff, beautify & scaffold payloads",
-    subtitle: "Line-level error diagnostics",
+    subtitle: "Check for errors",
     theme: "json",
   },
 ];
 
-const TOP_PICK_IDS: ToolId[] = ["markdown-to-pdf", "pdf-toolkit", "json-compare"];
+const TOP_PICK_IDS: ToolId[] = ["qr-barcode-generator", "password-generator", "timestamp-converter"];
 const SUGGESTED_IDS: ToolId[] = [
   "pdf-toolkit",
   "markdown-to-pdf",
@@ -214,13 +139,6 @@ const SUGGESTED_IDS: ToolId[] = [
   "password-generator",
   "jwt-decode",
 ];
-
-function getToolSection(tool: ToolDefinition): ToolSectionConfig {
-  return (
-    TOOL_SECTIONS.find((section) => section.matches(tool)) ??
-    TOOL_SECTIONS[TOOL_SECTIONS.length - 1]
-  );
-}
 
 const resourceIcons: Record<ResourceSection["title"], LucideIcon> = {
   "UI Components": Layers,
@@ -266,7 +184,7 @@ function ResourceIconBox({
       <span
         className={cn(
           "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-[11px] font-bold shadow-2xs",
-          SQUIRCLE_GRADIENTS[tone],
+          iconTints[tone],
         )}
       >
         {name.slice(0, 2).toUpperCase()}
@@ -296,20 +214,38 @@ function ResourceIconBox({
 export function HomePage() {
   const prefersReducedMotion = useReducedMotion();
   const { soundEnabled, toggleSound } = useAppSound();
-  const [scrollTop, setScrollTop] = useState(0);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState<CategoryFilter>("all");
+  const home = useHomeState();
+  const [scrollTop, setScrollTop] = useState(home.current.scroll);
+  const [searchQuery, setSearchQuery] = useState(home.current.query);
+  const [activeCategory, setActiveCategory] = useState<CategoryFilter>(home.current.category);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [loadResourceIcons, setLoadResourceIcons] = useState(false);
   const { expanded: isInstallExpanded, handleScroll: handleInstallScroll, reset: resetInstallExpand } =
     useScrollExpand();
   const homeScrollRef = useRef<HTMLElement>(null);
+  const filtersRef = useRef<HTMLDivElement>(null);
   const resourcesSectionRef = useRef<HTMLElement>(null);
   const prevCategoryRef = useRef<CategoryFilter>(activeCategory);
   const searchDrawerBodyRef = useRef<HTMLDivElement>(null);
   const drawerSearchInputRef = useRef<HTMLInputElement>(null);
 
+  useLayoutEffect(() => {
+    const body = homeScrollRef.current!;
+    body.scrollTop = home.current.scroll;
+    return () => { home.current.scroll = body.scrollTop; };
+  }, [home]);
+
   useEffect(() => {
+    home.current.category = activeCategory;
+    home.current.query = searchQuery;
+  }, [home, activeCategory, searchQuery]);
+
+  useEffect(() => {
+    const selected = filtersRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (selected && filtersRef.current) {
+      const row = filtersRef.current;
+      row.scrollLeft = selected.offsetLeft - row.offsetLeft - 16;
+    }
     if (prevCategoryRef.current === activeCategory) {
       return;
     }
@@ -430,46 +366,21 @@ export function HomePage() {
     return [suggested.slice(0, 3), suggested.slice(3, 6)].filter((col) => col.length > 0);
   }, [homeTools]);
 
-  const filteredTools = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    return homeTools.filter((tool) => {
-      const matchesSearch =
-        query === "" ||
-        tool.name.toLowerCase().includes(query) ||
-        tool.description.toLowerCase().includes(query) ||
-        Boolean(tool.metaKeywords?.some((kw) => kw.toLowerCase().includes(query)));
+  const drawerMatchedTools = useMemo(
+    () => searchQuery.trim() ? searchTools(searchQuery) : [],
+    [searchQuery],
+  );
 
-      if (!matchesSearch) return false;
-      if (activeCategory === "all") return true;
-
-      return getToolSection(tool).id === activeCategory;
-    });
-  }, [homeTools, searchQuery, activeCategory]);
-
-  const drawerMatchedTools = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return [];
-    return homeTools.filter(
-      (tool) =>
-        tool.name.toLowerCase().includes(query) ||
-        tool.description.toLowerCase().includes(query) ||
-        Boolean(tool.metaKeywords?.some((kw) => kw.toLowerCase().includes(query))),
-    );
-  }, [homeTools, searchQuery]);
-
-  const sectionedMobileTools = useMemo(() => {
-    const sectionsToShow =
-      activeCategory === "all"
-        ? TOOL_SECTIONS
-        : TOOL_SECTIONS.filter((section) => section.id === activeCategory);
-
-    return sectionsToShow
+  const groupedTools = useMemo(() => {
+    const results = searchQuery.trim() ? drawerMatchedTools : homeTools;
+    return TOOL_SECTIONS
+      .filter((section) => activeCategory === "all" || section.id === activeCategory)
       .map((section) => ({
         section,
-        items: filteredTools.filter((tool) => getToolSection(tool).id === section.id),
+        items: results.filter((tool) => categoryFor(tool).id === section.id),
       }))
-      .filter((group) => group.items.length > 0);
-  }, [filteredTools, activeCategory]);
+      .filter(({ items }) => items.length);
+  }, [homeTools, activeCategory, drawerMatchedTools, searchQuery]);
 
   const isDefaultMobileDiscover = activeCategory === "all" && searchQuery.trim() === "";
 
@@ -491,7 +402,7 @@ export function HomePage() {
         }}
         transition={{ type: "spring", stiffness: 340, damping: 26 }}
         className={cn(
-          "fixed left-1/2 top-3 z-30 -translate-x-1/2 md:hidden rounded-full border border-white/70 bg-card/90 px-3.5 py-1.5 shadow-glass backdrop-blur-xl",
+          "fixed left-2 min-[460px]:left-1/2 top-3 z-30 min-[460px]:-translate-x-1/2 md:hidden rounded-full border border-white/70 bg-card/90 px-3.5 py-1.5 shadow-glass backdrop-blur-xl",
           isScrolledDown ? "pointer-events-none" : "pointer-events-auto",
         )}
       >
@@ -522,7 +433,7 @@ export function HomePage() {
         animate={headerAnimate}
         transition={headerTransition}
         style={{ transformOrigin: "50% 50%" }}
-        className="hidden md:block fixed left-1/2 top-3 z-30 w-full -translate-x-1/2 rounded-full border border-white/60 bg-card/80 shadow-glass backdrop-blur-xl overflow-hidden px-4 py-2.5"
+        className="hidden md:block fixed left-4 xl:left-1/2 top-3 z-30 w-[calc(100%-16rem)] xl:w-full xl:-translate-x-1/2 rounded-full border border-white/60 bg-card/80 shadow-glass backdrop-blur-xl overflow-hidden px-4 py-2.5"
       >
         <div className="flex items-center justify-between">
           <Link
@@ -553,7 +464,8 @@ export function HomePage() {
             <span>
               <motion.span
                 className="block font-semibold tracking-tight text-foreground"
-                animate={{ fontSize: isMinimized ? "0.938rem" : "1.062rem" }}
+                initial={false}
+                animate={{ fontSize: isMinimized ? 15 : 17 }}
                 transition={scrollTween}
               >
                 Pocket DevTools
@@ -582,7 +494,7 @@ export function HomePage() {
 
       <section
         ref={homeScrollRef}
-        className="space-y-5 md:space-y-8 h-full overflow-y-auto px-0 md:px-10 pt-24 pb-24 md:pt-28 md:pb-12 hide-scrollbar"
+        className="space-y-5 md:space-y-8 h-full overflow-y-auto px-0 md:px-10 pt-20 pb-24 md:pt-28 md:pb-12 hide-scrollbar"
         onScroll={(e) => {
           setScrollTop(e.currentTarget.scrollTop);
           handleInstallScroll(e.currentTarget);
@@ -591,9 +503,10 @@ export function HomePage() {
         {/* Mobile Top Scrollable Category Pills (App Store style) */}
         <div className="md:hidden">
           <div
+            ref={filtersRef}
             role="tablist"
             aria-label="Filter tools by section"
-            className="flex items-center gap-2 mb-8 overflow-x-auto hide-scrollbar px-4 scroll-px-4 py-1 scroll-fade-x"
+            className="flex items-center gap-2 mb-4 overflow-x-auto hide-scrollbar px-4 scroll-px-4 py-1 scroll-fade-x"
           >
             {CATEGORY_FILTERS.map((filter) => {
               const isActive = activeCategory === filter.id;
@@ -607,7 +520,7 @@ export function HomePage() {
                   data-cuelume-tap=""
                   onClick={() => setActiveCategory(filter.id)}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border pl-1.5 pr-3.5 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "inline-flex shrink-0 items-center min-h-11 gap-2 whitespace-nowrap rounded-full border pl-1.5 pr-3.5 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isActive
                       ? "border-primary/40 bg-primary/10 text-primary shadow-xs"
                       : "border-border/70 bg-card/90 text-foreground hover:bg-secondary/60",
@@ -668,6 +581,7 @@ export function HomePage() {
                 placeholder="Search tools (e.g. PDF, JSON, Password)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search tools"
                 className="w-full rounded-2xl border border-border/80 bg-card/80 py-2.5 pl-10 pr-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 backdrop-blur-sm transition-all shadow-xs"
               />
             </div>
@@ -697,7 +611,7 @@ export function HomePage() {
         </div>
 
         {/* Mobile App Store Experience */}
-        <div className="md:hidden space-y-12">
+        <div className="md:hidden space-y-8">
           <h1 className="sr-only">Pocket DevTools — Slick everyday devtools for creators</h1>
           {isDefaultMobileDiscover ? (
             <>
@@ -712,7 +626,6 @@ export function HomePage() {
                     >
                       <FeaturedToolCard
                         tool={item.tool}
-                        icon={toolIcons[item.tool.id]}
                         eyebrow={item.eyebrow}
                         tagline={item.tagline}
                         subtitle={item.subtitle}
@@ -726,30 +639,16 @@ export function HomePage() {
 
               {/* Top Picks App Store List */}
               <section aria-labelledby="top-picks-heading" className="px-4 space-y-2">
-                <div className="flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => setActiveCategory("pdf")}
-                    className="inline-flex items-center gap-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
-                  >
-                    <h2
-                      id="top-picks-heading"
-                      className="text-[19px] font-bold tracking-tight text-foreground"
-                    >
-                      Top Tools This Week
-                    </h2>
-                    <ChevronRight className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-                  </button>
-                </div>
+                <h2 id="top-picks-heading" className="text-[19px] font-bold tracking-tight text-foreground">
+                  Everyday Essentials
+                </h2>
 
                 <div className="rounded-2xl border border-border/70 bg-card/90 px-3.5 py-1 shadow-xs">
                   {topPickTools.map((tool, idx) => (
                     <ToolCard
                       key={tool.id}
                       tool={tool}
-                      icon={toolIcons[tool.id]}
                       variant="row"
-                      tone={getToolSection(tool).tone}
                       showDivider={idx < topPickTools.length - 1}
                     />
                   ))}
@@ -757,7 +656,7 @@ export function HomePage() {
               </section>
 
               {/* Grouped Horizontal Card Stacks */}
-              {sectionedMobileTools.map(({ section, items }) => (
+              {groupedTools.map(({ section, items }) => (
                 <section
                   key={section.id}
                   aria-labelledby={`section-${section.id}`}
@@ -793,10 +692,8 @@ export function HomePage() {
                       >
                         <ToolCard
                           tool={tool}
-                          icon={toolIcons[tool.id]}
                           index={idx}
                           variant="mobile"
-                          tone={section.tone}
                           categoryLabel={section.shortLabel}
                         />
                       </div>
@@ -805,9 +702,9 @@ export function HomePage() {
                 </section>
               ))}
             </>
-          ) : sectionedMobileTools.length > 0 ? (
+          ) : groupedTools.length > 0 ? (
             <div className="space-y-5 px-4">
-              {sectionedMobileTools.map(({ section, items }) => (
+              {groupedTools.map(({ section, items }) => (
                 <section
                   key={section.id}
                   aria-labelledby={`filtered-section-${section.id}`}
@@ -830,9 +727,7 @@ export function HomePage() {
                       <ToolCard
                         key={tool.id}
                         tool={tool}
-                        icon={toolIcons[tool.id]}
                         variant="row"
-                        tone={section.tone}
                         showDivider={idx < items.length - 1}
                       />
                     ))}
@@ -860,10 +755,19 @@ export function HomePage() {
 
         {/* Desktop: Tools Grid */}
         <div className="hidden md:block">
-          {filteredTools.length > 0 ? (
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3 max-w-7xl w-full mx-auto">
-              {filteredTools.map((tool, idx) => (
-                <ToolCard key={tool.id} tool={tool} icon={toolIcons[tool.id]} index={idx} />
+          {groupedTools.length > 0 ? (
+            <div className="mx-auto max-w-7xl space-y-9">
+              {groupedTools.map(({ section, items }) => (
+                <section key={section.id} className="space-y-4">
+                  <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                    {section.title}
+                  </h2>
+                  <div className={cn("grid gap-5 md:grid-cols-2", items.length === 4 ? "xl:grid-cols-4" : "xl:grid-cols-3")}>
+                    {items.map((tool, idx) => (
+                      <ToolCard key={tool.id} tool={tool} index={idx} />
+                    ))}
+                  </div>
+                </section>
               ))}
             </div>
           ) : (
@@ -907,7 +811,7 @@ export function HomePage() {
                       <span
                         className={cn(
                           "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br shadow-2xs",
-                          SQUIRCLE_GRADIENTS[tone],
+                          iconTints[tone],
                         )}
                       >
                         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1032,19 +936,19 @@ export function HomePage() {
       </section>
 
       {/* Mobile Floating Bottom Search Trigger Pill + Action Install Button */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 md:hidden px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 md:hidden px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
         <div className="mx-auto flex max-w-md items-center justify-center gap-2">
-          <div className="pointer-events-auto flex min-w-0 flex-1 max-w-[12rem] items-center gap-1.5 rounded-full border border-white/75 bg-card/90 p-1 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.22)] backdrop-blur-2xl">
+          <div className="pointer-events-auto flex min-w-0 flex-1 max-w-[14rem] items-center gap-1.5 rounded-full border border-white/75 bg-card/90 p-1 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.22)] backdrop-blur-2xl">
             <button
               type="button"
               data-cuelume-tap=""
               aria-label="Open tool search"
               onClick={() => setIsSearchOpen(true)}
-              className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-background/70 px-3 text-left text-sm text-muted-foreground transition-colors active:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+              className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-background/70 px-3 text-left text-sm text-muted-foreground transition-colors active:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
             >
               <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className={cn("truncate", searchQuery && "text-foreground font-medium")}>
-                {searchQuery || "Search tools..."}
+                {searchQuery || "Search tools"}
               </span>
             </button>
 
@@ -1053,7 +957,7 @@ export function HomePage() {
                 type="button"
                 aria-label="Clear active search"
                 onClick={() => setSearchQuery("")}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/75 text-muted-foreground hover:text-foreground"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/75 text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -1065,7 +969,7 @@ export function HomePage() {
               aria-label={`Turn sound ${soundEnabled ? "off" : "on"}`}
               aria-pressed={soundEnabled}
               onClick={toggleSound}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/75 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/75 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {soundEnabled ? (
                 <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1109,7 +1013,10 @@ export function HomePage() {
                       aria-label="Search devtools"
                       placeholder="Tools, PDFs, JSON, Security..."
                       value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onChange={(e) => {
+                        setActiveCategory("all");
+                        setSearchQuery(e.target.value);
+                      }}
                       className="h-11 w-full rounded-full border border-border/70 bg-secondary/70 pl-10 pr-10 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/25"
                     />
                     {searchQuery ? (
@@ -1167,9 +1074,7 @@ export function HomePage() {
                                 <ToolCard
                                   key={tool.id}
                                   tool={tool}
-                                  icon={toolIcons[tool.id]}
                                   variant="row"
-                                  tone={getToolSection(tool).tone}
                                   showDivider={rowIdx < column.length - 1}
                                   onSelect={() => setIsSearchOpen(false)}
                                 />
@@ -1195,7 +1100,7 @@ export function HomePage() {
                           {TOOL_SECTIONS.map((section) => {
                             const SectionIcon = section.icon;
                             const sectionCount = homeTools.filter(
-                              (tool) => getToolSection(tool).id === section.id,
+                              (tool) => categoryFor(tool).id === section.id,
                             ).length;
                             return (
                               <button
@@ -1269,16 +1174,14 @@ export function HomePage() {
                       </div>
 
                       {/* 2-item grid for matched items */}
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-2 gap-3 max-[360px]:grid-cols-1">
                         {drawerMatchedTools.map((tool) => {
-                          const section = getToolSection(tool);
+                          const section = sectionStyles[categoryFor(tool).id];
                           return (
                             <ToolCard
                               key={tool.id}
                               tool={tool}
-                              icon={toolIcons[tool.id]}
                               variant="grid"
-                              tone={section.tone}
                               categoryLabel={section.shortLabel}
                               onSelect={() => setIsSearchOpen(false)}
                             />

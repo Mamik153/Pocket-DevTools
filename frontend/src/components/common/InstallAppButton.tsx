@@ -1,8 +1,8 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState } from "react";
 import { Download, Share, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { MobileBottomDrawer } from "@/components/ui/mobile-drawer";
-import { usePwaInstall, useScrollExpand, type InstallMode } from "@/hooks/usePwaInstall";
+import { usePwaInstall, type InstallMode } from "@/hooks/usePwaInstall";
 import { cn } from "@/lib/utils";
 
 function SafariInstallSteps({
@@ -229,21 +229,10 @@ export function MobileInstallActionButton({
   );
 }
 
-export function InstallAppButton({
-  isHomeRoute = false,
-  scrollContainerRef,
-}: {
-  isHomeRoute?: boolean;
-  scrollContainerRef?: RefObject<HTMLElement | null>;
-}) {
+export function InstallAppButton() {
   const { canShow, installMode, promptInstall, dismiss } = usePwaInstall();
-  const { expanded: mobileExpanded, reset: resetMobileExpand } = useScrollExpand(scrollContainerRef);
   const [showSafariGuide, setShowSafariGuide] = useState(false);
   const prefersReducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    resetMobileExpand();
-  }, [isHomeRoute, resetMobileExpand]);
 
   useEffect(() => {
     if (!canShow) {
@@ -321,16 +310,6 @@ export function InstallAppButton({
           </button>
         </motion.div>
       </div>
-
-      {/* Mobile tool routes: same action-button style at bottom-right (HomePage renders it next to Search) */}
-      {!isHomeRoute ? (
-        <div
-          data-cuelume-theme="bubble"
-          className="fixed bottom-10 sm:bottom-11 right-3.5 sm:right-4 z-30 md:hidden"
-        >
-          <MobileInstallActionButton className="mb-3" expanded={mobileExpanded} />
-        </div>
-      ) : null}
     </>
   );
 }

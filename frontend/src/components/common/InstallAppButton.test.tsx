@@ -40,18 +40,18 @@ describe("InstallAppButton", () => {
     expect(renderToStaticMarkup(<MobileInstallActionButton expanded />)).toBe("");
   });
 
-  it("renders desktop dismissable 'Install as app' pill and omits mobile floating button on home route", () => {
-    const html = renderToStaticMarkup(<InstallAppButton isHomeRoute />);
+  it("renders desktop dismissable 'Install as app' pill without a floating mobile button", () => {
+    const html = renderToStaticMarkup(<InstallAppButton />);
     expect(html).toContain("Install as app");
     expect(html).toContain("Dismiss install prompt");
     expect(html).toContain("hidden md:flex");
     expect(html).not.toContain("bottom-10");
   });
 
-  it("renders mobile action button on tool routes", () => {
-    const html = renderToStaticMarkup(<InstallAppButton isHomeRoute={false} />);
-    expect(html).toContain("Install as app");
-    expect(html).toContain("bottom-10");
+  it("supports an inline mobile action without covering tool content", () => {
+    const html = renderToStaticMarkup(<MobileInstallActionButton expanded={false} className="md:hidden" />);
+    expect(html).toContain('aria-label="Install"');
+    expect(html).not.toContain("bottom-10");
     expect(html).toContain("md:hidden");
   });
 });

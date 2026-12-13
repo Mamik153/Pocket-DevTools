@@ -750,7 +750,7 @@ export function FloatingWidgets() {
       {/* Mobile: compact non-overlapping top-right quick utility triggers aligned with Dynamic Island & Back pill */}
       <div
         data-cuelume-theme="bubble"
-        className="fixed right-3.5 sm:right-4 top-[19px] sm:top-[21px] z-30 flex md:hidden items-center gap-1 rounded-full border border-white/60 bg-card/85 p-1 shadow-glass backdrop-blur-xl"
+        className="fixed right-3.5 sm:right-4 top-[calc(1.1875rem+env(safe-area-inset-top))] sm:top-[calc(1.3125rem+env(safe-area-inset-top))] z-30 flex md:hidden items-center gap-1 rounded-full border border-white/60 bg-card/85 p-1 shadow-glass backdrop-blur-xl"
       >
         <button
           type="button"

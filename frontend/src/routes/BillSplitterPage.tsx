@@ -17,7 +17,7 @@ import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
+import { MobileReviewDrawer } from "@/components/ui/mobile-review-drawer";
 import { MobileOptionList, type MobileOptionItem } from "@/components/ui/mobile-option-list";
 import { NumberInput } from "@/components/ui/number-input";
 import {
@@ -918,35 +918,23 @@ export function BillSplitterPage() {
       </div>
 
       {/* Mobile Full-Screen Section Drawer */}
-      <MobileFullScreenDrawer
+      <MobileReviewDrawer
         open={mobileOpenMode !== null}
         onClose={() => {
           setMobileOpenMode(null);
           play("navigate", { direction: "back", emphasis: "subtle" });
         }}
         title={mobileOpenMode === "equal" ? "Quick Equal Split" : "By Item Split"}
-        backLabel="Split Bill"
-        rightAction={
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => void copySummary()}
-            className="h-8 rounded-full px-3 text-xs"
-          >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied ? "Copied" : "Copy"}
-          </Button>
-        }
+        nextLabel="Review split"
+        reviewTitle="Bill summary"
+        review={mobileOpenMode && (
+          <Card>
+            <CardContent className="p-4">{renderSummaryPanel(mobileOpenMode)}</CardContent>
+          </Card>
+        )}
       >
-        {mobileOpenMode ? (
-          <div className="space-y-4">
-            <Card className="border-primary/25 bg-card/95 shadow-sm">
-              <CardContent className="p-4">{renderSummaryPanel(mobileOpenMode)}</CardContent>
-            </Card>
-            {renderInputs(mobileOpenMode)}
-          </div>
-        ) : null}
-      </MobileFullScreenDrawer>
+        {mobileOpenMode && renderInputs(mobileOpenMode)}
+      </MobileReviewDrawer>
     </ToolPageLayout>
   );
 }

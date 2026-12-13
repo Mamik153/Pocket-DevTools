@@ -1,5 +1,6 @@
-import { Link } from "@tanstack/react-router";
-import type { LucideIcon } from "lucide-react";
+import { Link, useLocation } from "@tanstack/react-router";
+import { ToolIcon } from "./ToolIcon";
+import { byId, captions } from "@/config/catalog";
 import {
   Card,
   CardContent,
@@ -8,41 +9,42 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { SQUIRCLE_GRADIENTS, type ToolAccentTone } from "@/config/toolVisuals";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { ToolDefinition } from "@/config/tools";
+import type { ToolDefinition, ToolId } from "@/config/tools";
 import { motion, useReducedMotion } from "framer-motion";
 
-export type { ToolAccentTone };
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    toolOrigin?: string;
+  }
+}
 
 interface ToolCardProps {
   tool: ToolDefinition;
-  icon: LucideIcon;
   index?: number;
   variant?: "default" | "mobile" | "row" | "grid";
   categoryLabel?: string;
-  tone?: ToolAccentTone;
   showDivider?: boolean;
   onSelect?: () => void;
 }
 
 export function ToolCard({
   tool,
-  icon: Icon,
   index = 0,
   variant = "default",
   categoryLabel,
-  tone = "blue",
   showDivider = false,
   onSelect,
 }: ToolCardProps) {
   const prefersReducedMotion = useReducedMotion();
+  const origin = useLocation({ select: (location) => location.pathname });
 
   if (variant === "row") {
     return (
       <Link
         to={tool.path}
+        state={{ toolOrigin: origin }}
         onClick={onSelect}
         data-cuelume-navigate=""
         className="group block rounded-2xl transition-colors active:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -53,21 +55,14 @@ export function ToolCard({
             showDivider && "border-b border-border/50",
           )}
         >
-          <div
-            className={cn(
-              "flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-br shadow-sm transition-transform duration-150 group-active:scale-95",
-              SQUIRCLE_GRADIENTS[tone],
-            )}
-          >
-            <Icon className="h-5 w-5" aria-hidden="true" />
-          </div>
+          <ToolIcon id={tool.id} className="size-12" />
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-semibold tracking-tight text-foreground group-hover:text-primary">
+            <p className="text-[15px] font-semibold tracking-tight text-foreground group-hover:text-primary">
               {tool.name}
             </p>
-            <p className="truncate text-xs text-muted-foreground">
-              {tool.description}
+            <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">
+              {captions[tool.id] ?? tool.description}
             </p>
           </div>
 
@@ -83,6 +78,7 @@ export function ToolCard({
     return (
       <Link
         to={tool.path}
+        state={{ toolOrigin: origin }}
         onClick={onSelect}
         data-cuelume-navigate=""
         className="group block h-full"
@@ -90,14 +86,7 @@ export function ToolCard({
         <Card className="flex h-full flex-col justify-between rounded-2xl border-border/70 bg-card/90 p-3.5 shadow-xs transition-all duration-150 active:scale-[0.97] hover:border-primary/40">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <div
-                className={cn(
-                  "flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-br shadow-sm",
-                  SQUIRCLE_GRADIENTS[tone],
-                )}
-              >
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </div>
+              <ToolIcon id={tool.id} />
               <span className="rounded-full bg-secondary/90 px-3 py-1 text-[11px] font-bold text-primary">
                 {tool.ctaLabel}
               </span>
@@ -107,7 +96,7 @@ export function ToolCard({
                 {tool.name}
               </h3>
               <p className="mt-1 text-[11px] leading-snug text-muted-foreground line-clamp-2">
-                {tool.description}
+                {captions[tool.id] ?? tool.description}
               </p>
             </div>
           </div>
@@ -126,6 +115,7 @@ export function ToolCard({
   return (
     <Link
       to={tool.path}
+      state={{ toolOrigin: origin }}
       onClick={onSelect}
       data-cuelume-navigate=""
       className="block h-full"
@@ -153,20 +143,7 @@ export function ToolCard({
 
           <CardHeader className={cn(isMobile ? "p-3.5 pb-2" : "p-5 pb-3")}>
             <div className="flex items-center justify-between gap-2 mb-1.5">
-              {isMobile ? (
-                <div
-                  className={cn(
-                    "flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-br shadow-sm transition-transform duration-200 group-hover:scale-105",
-                    SQUIRCLE_GRADIENTS[tone],
-                  )}
-                >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </div>
-              ) : (
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/15 via-blue-500/10 to-violet-500/10 text-primary border border-primary/20 shadow-xs transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </div>
-              )}
+              <ToolIcon id={tool.id} className={isMobile ? "size-11" : "size-10"} />
 
               {isMobile ? (
                 <span className="rounded-full bg-secondary/90 px-3.5 py-1 text-xs font-bold text-primary">
@@ -175,7 +152,7 @@ export function ToolCard({
               ) : null}
             </div>
             <CardTitle
-              as={isMobile ? "h3" : "h2"}
+              as="h3"
               className={cn(
                 "font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary",
                 isMobile ? "text-[15px] leading-snug" : "text-lg",
@@ -189,7 +166,7 @@ export function ToolCard({
                 isMobile ? "text-xs leading-relaxed line-clamp-2" : "text-sm leading-relaxed",
               )}
             >
-              {tool.description}
+              {isMobile ? captions[tool.id] ?? tool.description : tool.description}
             </CardDescription>
           </CardHeader>
 
@@ -206,7 +183,7 @@ export function ToolCard({
             </CardFooter>
           ) : (
             <CardFooter className="p-5 pt-0 flex justify-end">
-              <Button
+              <span
                 className={cn(
                   buttonVariants({ variant: "gradient", size: "default" }),
                   "w-full sm:w-auto gap-1.5 shadow-sm group-hover:shadow-glow transition-all duration-200",
@@ -214,11 +191,21 @@ export function ToolCard({
               >
                 <span>{tool.ctaLabel}</span>
                 <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
-              </Button>
+              </span>
             </CardFooter>
           )}
         </Card>
       </motion.div>
     </Link>
+  );
+}
+
+export function ToolLinks({ ids }: { ids: readonly ToolId[] }) {
+  return (
+    <div className="grid gap-4 rounded-2xl border border-border/70 bg-card/90 px-3.5 py-1 shadow-xs max-md:gap-0 md:grid-cols-2 md:gap-x-8 md:px-5">
+      {ids.map((id, index) => (
+        <ToolCard key={id} tool={byId(id)} variant="row" showDivider={index < ids.length - 1} />
+      ))}
+    </div>
   );
 }

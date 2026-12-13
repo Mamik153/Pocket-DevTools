@@ -29,6 +29,23 @@
   font-display: swap;
 }
 
+@media (max-width: 767px) {
+  .app-shell {
+    padding-top: calc(0.375rem + env(safe-area-inset-top));
+    padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));
+  }
+  .tool-page [data-expanded="false"] {
+    color: var(--color-primary);
+    background: var(--color-card);
+    border-color: var(--color-border);
+    box-shadow: none;
+  }
+  :is(.tool-page, [role="dialog"]) :is(input:not([type="range"], [type="checkbox"], [type="color"]), textarea, select) {
+    font-size: max(16px, 1rem);
+  }
+  :is(.tool-page, [role="dialog"]) button[role="combobox"] { min-height: 44px; }
+}
+
 /* Tailwind has no built-in variant for this preference. Used by translucent
    surfaces so they fall back to solid for users who ask for less transparency. */
 @custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));

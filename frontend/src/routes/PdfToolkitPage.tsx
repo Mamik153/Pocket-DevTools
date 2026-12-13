@@ -9,9 +9,7 @@ export function PdfToolkitPage() {
   return (
     <ToolPageLayout
       title="PDF Toolkit"
-      description="Redact PII, sign, fill & lock forms, encrypt, watermark, edit metadata, merge, compress, and convert handwriting or images. Every file stays in your browser."
-      // ToolPageLayout defaults to overflow-hidden; without this the page clips
-      // instead of scrolling. Same opt-in JsonToolkit and PromptImprover use.
+      description="Choose an action for your PDF. Your files stay in this browser."
       shouldScroll
       className="max-w-7xl mx-auto w-full"
     >

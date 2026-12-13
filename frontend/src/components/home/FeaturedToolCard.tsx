@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { LucideIcon } from "lucide-react";
+import { ToolIcon } from "./ToolIcon";
 import { motion, useReducedMotion } from "framer-motion";
 import type { ToolDefinition } from "@/config/tools";
 import { cn } from "@/lib/utils";
@@ -8,7 +8,6 @@ export type FeaturedTheme = "pdf" | "markdown" | "image" | "json";
 
 interface FeaturedToolCardProps {
   tool: ToolDefinition;
-  icon: LucideIcon;
   tagline: string;
   subtitle: string;
   theme: FeaturedTheme;
@@ -20,33 +19,23 @@ const THEME_STYLES: Record<
   FeaturedTheme,
   {
     bg: string;
-    iconBg: string;
-    iconColor: string;
     footerBg: string;
   }
 > = {
   pdf: {
     bg: "bg-gradient-to-br from-lime-300 via-emerald-300 to-teal-300",
-    iconBg: "bg-gradient-to-br from-blue-600 to-indigo-600 text-white",
-    iconColor: "text-white",
     footerBg: "bg-slate-950/35",
   },
   markdown: {
     bg: "bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600",
-    iconBg: "bg-gradient-to-br from-sky-500 to-blue-600 text-white",
-    iconColor: "text-white",
     footerBg: "bg-slate-950/35",
   },
   image: {
     bg: "bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500",
-    iconBg: "bg-gradient-to-br from-orange-500 to-rose-500 text-white",
-    iconColor: "text-white",
     footerBg: "bg-slate-950/35",
   },
   json: {
     bg: "bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700",
-    iconBg: "bg-gradient-to-br from-violet-500 to-indigo-600 text-white",
-    iconColor: "text-white",
     footerBg: "bg-slate-950/35",
   },
 };
@@ -182,7 +171,6 @@ function FeaturedArtwork({ theme }: { theme: FeaturedTheme }) {
 
 export function FeaturedToolCard({
   tool,
-  icon: Icon,
   tagline,
   subtitle,
   theme,
@@ -193,7 +181,7 @@ export function FeaturedToolCard({
   const styles = THEME_STYLES[theme];
 
   return (
-    <Link to={tool.path} data-cuelume-navigate="" className="block h-full">
+    <Link to={tool.path} state={{ toolOrigin: "/" }} data-cuelume-navigate="" className="block h-full">
       <motion.article
         initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -233,14 +221,7 @@ export function FeaturedToolCard({
             )}
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <div
-                className={cn(
-                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm ring-1 ring-white/25",
-                  styles.iconBg,
-                )}
-              >
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </div>
+              <ToolIcon id={tool.id} className="size-10" />
               <div className="min-w-0">
                 <p className="truncate text-xs font-semibold text-white">
                   {tool.name}

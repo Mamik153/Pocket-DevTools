@@ -4,7 +4,7 @@ import { SafeNavLink, StatusPageShell } from "@/components/common/StatusPageShel
 import { Button, buttonVariants } from "@/components/ui/button";
 import { NotFoundIllustration } from "@/components/ui/illustrations";
 import { tools, type ToolId } from "@/config/tools";
-import { getToolAccentTone, SQUIRCLE_GRADIENTS, toolIcons } from "@/config/toolVisuals";
+import { ToolIcon } from "@/components/home/ToolIcon";
 import { cn } from "@/lib/utils";
 
 const QUICK_TOOL_IDS: ToolId[] = [
@@ -82,22 +82,13 @@ export function NotFoundPage({ pathname }: NotFoundPageProps) {
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {QUICK_TOOLS.map((tool) => {
-              const Icon = toolIcons[tool.id];
-              const tone = getToolAccentTone(tool.id);
               return (
                 <SafeNavLink
                   key={tool.id}
                   to={tool.path}
                   className="group flex items-center gap-3 rounded-2xl border border-border/60 bg-background/60 p-2.5 text-left transition-all duration-150 hover:border-primary/40 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <div
-                    className={cn(
-                      "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br shadow-sm",
-                      SQUIRCLE_GRADIENTS[tone],
-                    )}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </div>
+                  <ToolIcon id={tool.id} className="size-10" />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
                       {tool.name}

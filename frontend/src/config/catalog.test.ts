@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { categoryFor, categories, searchTools } from "./catalog";
+import { toolIcons } from "./toolVisuals";
+import { tools } from "./tools";
+
+describe("tool catalog", () => {
+  it("lists every visible tool once in the directory", () => {
+    const visible = tools.filter((tool) => tool.showOnHome !== false).map(({ id }) => id);
+    expect(categories.flatMap(({ ids }) => [...ids]).sort()).toEqual(visible.sort());
+  });
+
+  it("gives each registered tool a distinct icon", () => {
+    const icons = tools.map(({ id }) => toolIcons[id]);
+    expect(icons.every(Boolean)).toBe(true);
+    expect(new Set(icons).size).toBe(tools.length);
+  });
+
+  it("ranks direct actions ahead of general toolkits and omits hidden tools", () => {
+    expect(searchTools(" pdf MERGE ")[0].id).toBe("pdf-merge");
+    expect(searchTools("resize image")[0].id).toBe("image-resize-compress");
+    expect(searchTools("")).not.toContainEqual(expect.objectContaining({ id: "downloader" }));
+  });
+
+  it("keeps nested search results in their parent group", () => {
+    expect(categoryFor(searchTools("merge pdf")[0]).id).toBe("docs");
+    expect(categoryFor(searchTools("resize image")[0]).id).toBe("media");
+  });
+});

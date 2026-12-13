@@ -19,7 +19,7 @@ import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
+import { MobileReviewDrawer } from "@/components/ui/mobile-review-drawer";
 import { MobileOptionList, type MobileOptionItem } from "@/components/ui/mobile-option-list";
 import {
   Select,
@@ -976,36 +976,19 @@ export function QrBarcodePage() {
       </div>
 
       {/* Mobile Full-Screen Generator Drawer */}
-      <MobileFullScreenDrawer
+      <MobileReviewDrawer
         open={mobileOpenOption !== null}
         onClose={() => {
           setMobileOpenOption(null);
           play("navigate", { direction: "back", emphasis: "subtle" });
         }}
         title={mobileOpenOption === "barcode" ? "Barcode Studio" : "QR Code Studio"}
-        backLabel="Generators"
-        rightAction={
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={downloadPng}
-            disabled={activeStudio === "qr" ? !qrGeneration.svg : !barcodeGeneration.svg}
-            className="h-8 rounded-full px-3 text-xs"
-          >
-            <Download className="h-3.5 w-3.5" />
-            PNG
-          </Button>
-        }
+        nextLabel="Preview & export"
+        reviewTitle="Preview"
+        review={renderPreviewPanel(activeStudio)}
       >
-        {mobileOpenOption ? (
-          <div className="space-y-4">
-            <Card className="border-primary/25 bg-card/95 shadow-sm">
-              <CardContent className="p-4">{renderPreviewPanel(activeStudio)}</CardContent>
-            </Card>
-            {renderControls(activeStudio)}
-          </div>
-        ) : null}
-      </MobileFullScreenDrawer>
+        {mobileOpenOption && renderControls(activeStudio)}
+      </MobileReviewDrawer>
     </ToolPageLayout>
   );
 }
