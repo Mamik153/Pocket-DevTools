@@ -42,7 +42,13 @@ export const actionIconIds = [
   "audio-file",
 ] as const;
 
-export type ToolIconId = ToolId | (typeof actionIconIds)[number] | `category-${Category["id"] | "all"}`;
+export type ResourceIconId = "resource-ui" | "resource-ai" | "resource-compilers" | "resource-reading";
+
+export type ToolIconId =
+  | ToolId
+  | (typeof actionIconIds)[number]
+  | `category-${Category["id"] | "all"}`
+  | ResourceIconId;
 
 export function toolIconSrc(id: ToolIconId) {
   return `/icons/tools/${id}.webp`;

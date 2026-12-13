@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 const TTS_RATES = [
   { id: "0.75", label: "0.75x" },
   { id: "1", label: "1x" },
+  { id: "1.15", label: "1.15x" },
   { id: "1.25", label: "1.25x" },
   { id: "1.5", label: "1.5x" },
   { id: "1.75", label: "1.75x" },
@@ -186,11 +187,11 @@ export function MarkdownTtsDynamicIsland({
                   filter: { duration: 0.24, ease: smoothOut },
                 }
           }
-          className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-[60] w-[min(calc(90vw-1rem),34rem)] -translate-x-1/2 md:bottom-auto md:top-8"
+          className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-[60] w-[min(calc(100vw-1rem),34rem)] -translate-x-1/2 md:bottom-auto md:top-8"
         >
           <div className="flex items-center gap-1.5 rounded-full border border-white/70 bg-card px-2 py-1.5 shadow-glass backdrop-blur-xl sm:gap-2 sm:px-2.5">
             <span
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary"
+              className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary sm:flex"
               aria-hidden="true"
             >
               {isPlaying ? (
@@ -208,12 +209,12 @@ export function MarkdownTtsDynamicIsland({
               )}
             </span>
 
-            <div className="min-w-0 flex-1 pr-1">
-              <div className="flex items-center gap-1.5">
+            <div className="min-w-0 flex-1 pr-1 max-sm:pl-2">
+              <div className="items-center gap-1.5 sm:flex">
                 <p className="truncate text-xs font-semibold tracking-tight text-foreground">
                   {currentChunk?.sectionTitle ?? "Markdown Speech"}
                 </p>
-                <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                <span className="block shrink-0 truncate text-[11px] tabular-nums text-muted-foreground">
                   {metaText}
                 </span>
               </div>

@@ -1,6 +1,7 @@
 import type { TtsChunk } from "@/lib/markdownTts";
 
 export type TtsPlaybackStatus = "idle" | "playing" | "paused" | "error";
+export const DEFAULT_TTS_RATE = 1.15;
 
 export interface SpeechVoiceOption {
   voiceURI: string;
@@ -27,6 +28,7 @@ export interface SpeechAdapter {
 export interface WebSpeechControllerState {
   status: TtsPlaybackStatus;
   currentChunkIndex: number;
+  sourceLine?: number;
   error: string | null;
 }
 
@@ -176,7 +178,7 @@ export class WebSpeechQueueController {
   private readonly onStateChange: (state: WebSpeechControllerState) => void;
 
   private chunks: TtsChunk[] = [];
-  private rate = 1;
+  private rate = DEFAULT_TTS_RATE;
   private voice: SpeechSynthesisVoice | null = null;
   private state: WebSpeechControllerState = {
     status: "idle",
@@ -330,9 +332,7 @@ export class WebSpeechQueueController {
   private buildUtterance(index: number, token: number): SpeechSynthesisUtterance {
     const chunk = this.chunks[index];
     const utterance = this.adapter.createUtterance(chunk.text);
-    if (this.rate !== 1) {
-      utterance.rate = this.rate;
-    }
+    utterance.rate = this.rate;
     if (this.voice) {
       utterance.voice = this.voice;
       if (this.voice.lang) {
@@ -349,6 +349,19 @@ export class WebSpeechQueueController {
         this.queuedIndex = nextIndex;
         this.adapter.speak(nextUtterance);
       }
+    };
+
+    // Some voices omit word boundaries. Until one arrives Preview follows
+    // the entire chunk. Only notify React when crossing a block boundary.
+    let sourceIndex = 0;
+    utterance.onboundary = (event) => {
+      if (token !== this.sessionId || this.activeUtterance !== utterance ||
+          this.state.status !== "playing" || event.name === "sentence") return;
+      while (chunk.sources[sourceIndex + 1]?.charIndex <= event.charIndex) {
+        sourceIndex++;
+      }
+      const sourceLine = chunk.sources[sourceIndex].line;
+      if (sourceLine !== this.state.sourceLine) this.updateState({ sourceLine });
     };
 
     utterance.onend = () => {
@@ -462,6 +475,7 @@ export class WebSpeechQueueController {
 
   private updateState(partial: Partial<WebSpeechControllerState>): void {
     this.state = { ...this.state, ...partial };
+    if (partial.currentChunkIndex !== undefined) delete this.state.sourceLine;
     this.onStateChange(this.state);
   }
 }

@@ -1,19 +1,14 @@
-import type { LucideIcon } from "lucide-react";
 import {
   ArrowUpRight,
-  BookOpen,
   ChevronRight,
   Clock3,
-  Cpu,
-  Layers,
   Monitor,
   Search,
-  Sparkles,
-  SquareTerminal,
   Volume2,
   VolumeX,
   X,
 } from "lucide-react";
+import { HeroToolbox } from "@/components/home/HeroToolbox";
 import { ToolIcon } from "@/components/home/ToolIcon";
 import { ToolCard } from "@/components/home/ToolCard";
 import {
@@ -37,8 +32,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { HeroDeveloperIllustration, EmptyStateIllustration } from "@/components/ui/illustrations";
-import { resourceSections, type ResourceSection } from "@/config/resources";
+import { EmptyStateIllustration } from "@/components/ui/illustrations";
+import { resourceSections } from "@/config/resources";
 import { iconTints, type ToolAccentTone } from "@/config/toolVisuals";
 import { categories, categoryFor, searchTools, type Category } from "@/config/catalog";
 import { tools } from "@/config/tools";
@@ -137,20 +132,6 @@ const SUGGESTED_IDS: ToolId[] = [
   "password-generator",
   "jwt-decode",
 ];
-
-const resourceIcons: Record<ResourceSection["title"], LucideIcon> = {
-  "UI Components": Layers,
-  "AI Frameworks": Cpu,
-  "Online Compilers": SquareTerminal,
-  "Reading Material": BookOpen,
-};
-
-const resourceTones: Record<ResourceSection["title"], ToolAccentTone> = {
-  "UI Components": "blue",
-  "AI Frameworks": "violet",
-  "Online Compilers": "orange",
-  "Reading Material": "emerald",
-};
 
 function ResourceIconBox({
   name,
@@ -476,7 +457,7 @@ export function HomePage() {
                 }}
                 transition={{ ...scrollTween, duration: 0.2 }}
               >
-                Slick everyday tools for developers
+                A toolbox for everyday tasks
               </motion.span>
             </span>
           </Link>
@@ -484,7 +465,7 @@ export function HomePage() {
           <div className="flex items-center gap-2 mr-2">
             <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-medium text-primary">
               <Monitor className="h-3.5 w-3.5" />
-              100% Client Side
+              No sign-up needed
             </span>
           </div>
         </div>
@@ -535,32 +516,32 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* Desktop Hero Section with Illustration (removed on mobile for instant App Store feel) */}
+        {/* Desktop hero */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.99 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ type: "spring", stiffness: 260, damping: 24 }}
-          className="hidden md:grid gap-6 lg:grid-cols-12 items-center max-w-7xl w-full mx-auto bg-gradient-to-br from-card/90 via-card/70 to-secondary/30 border border-border/80 rounded-3xl p-6 md:p-10 shadow-glass backdrop-blur-md relative overflow-hidden"
+          className="relative mx-auto hidden w-full max-w-7xl grid-cols-2 items-center gap-4 overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-br from-card/90 via-card/70 to-secondary/30 p-6 shadow-glass backdrop-blur-md md:grid lg:gap-8 lg:p-10"
         >
-          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-primary/10 blur-3xl animate-drift" />
-          <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full bg-accent/10 blur-3xl animate-drift" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(ellipse_at_center,#dbeafe_0%,transparent_72%)]" />
+          <div className="pointer-events-none absolute -bottom-16 -left-16 size-64 rounded-full bg-accent/10 blur-3xl" />
 
-          <div className="space-y-4 lg:col-span-7 z-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3.5 py-1 text-xs font-semibold text-accent animate-pop-in">
-              <Sparkles className="h-3.5 w-3.5" />
-              Fast • Private • Fun &amp; Functional
+          <div className="relative space-y-4">
+            <div className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+              <ToolIcon id="category-all" className="size-6" />
+              {homeTools.length} tools in {categories.length} categories
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl lg:text-5xl leading-tight">
-              Slick everyday <span className="gradient-heading">devtools</span> for creators
+            <h1 className="text-[clamp(2.25rem,4.4vw,3.75rem)] font-bold leading-[1.07] tracking-tight text-foreground">
+              Everyday tools
+              <br />
+              for <span className="gradient-heading">everyone.</span>
             </h1>
-            <p className="max-w-xl text-base text-muted-foreground leading-relaxed md:text-lg">
-              Formatting, PDF exports, prompt refinement, and security utilities. Instant output right in your browser with zero data telemetry.
+            <p className="max-w-md text-balance text-base leading-relaxed text-muted-foreground lg:text-lg">
+              Merge PDFs, resize photos, split a bill or create a QR code right in your browser.
             </p>
           </div>
 
-          <div className="lg:col-span-5 flex justify-center z-10">
-            <HeroDeveloperIllustration className="w-full max-w-xs md:max-w-sm h-auto drop-shadow-md" />
-          </div>
+          <HeroToolbox />
         </motion.div>
 
         {/* Desktop Search & Category Filter Bar */}
@@ -606,7 +587,7 @@ export function HomePage() {
 
         {/* Mobile App Store Experience */}
         <div className="md:hidden space-y-8">
-          <h1 className="sr-only">Pocket DevTools — Slick everyday devtools for creators</h1>
+          <h1 className="sr-only">Pocket DevTools — Everyday tools for everyone</h1>
           {isDefaultMobileDiscover ? (
             <>
               {/* Featured Horizontal Carousel */}
@@ -734,7 +715,7 @@ export function HomePage() {
               <EmptyStateIllustration className="w-28 h-28 mx-auto" />
               <h2 className="text-base font-semibold">No tools found</h2>
               <p className="text-xs text-muted-foreground">
-                No devtool matches "{searchQuery}". Try another keyword or clear filters.
+                No tool matches "{searchQuery}". Try another keyword or clear filters.
               </p>
               <button
                 data-cuelume-tap=""
@@ -769,7 +750,7 @@ export function HomePage() {
               <EmptyStateIllustration className="w-36 h-36 mx-auto" />
               <h2 className="text-lg font-semibold">No tools found</h2>
               <p className="text-sm text-muted-foreground">
-                No devtool matches "{searchQuery}". Try searching for another keyword or clear filters.
+                No tool matches "{searchQuery}". Try searching for another keyword or clear filters.
               </p>
               <button
                 data-cuelume-tap=""
@@ -796,20 +777,12 @@ export function HomePage() {
           {/* Mobile: Scrollable 2-row grid per resource category */}
           <div className="space-y-5 md:hidden">
             {resourceSections.map((resource) => {
-              const Icon = resourceIcons[resource.title];
-              const tone = resourceTones[resource.title];
+              const { icon, tone } = resource;
               return (
                 <div key={resource.title} className="space-y-2.5">
                   <div className="flex items-center justify-between px-4">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={cn(
-                          "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br shadow-2xs",
-                          iconTints[tone],
-                        )}
-                      >
-                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                      </span>
+                      <ToolIcon id={icon} className="size-8 shadow-2xs" />
                       <div className="min-w-0">
                         <h3 className="truncate text-[15px] font-bold tracking-tight text-foreground">
                           {resource.title}
@@ -862,7 +835,7 @@ export function HomePage() {
           {/* Desktop: 2x2 Card Grid */}
           <div className="hidden md:grid md:gap-5 md:grid-cols-2 stagger-list">
             {resourceSections.map((resource) => {
-              const Icon = resourceIcons[resource.title];
+              const { icon, tone } = resource;
               return (
                 <Card
                   key={resource.title}
@@ -870,9 +843,7 @@ export function HomePage() {
                 >
                   <CardHeader className="p-4 pb-3 md:p-5 md:pb-4">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <Icon className="h-4.5 w-4.5 md:h-5 md:w-5" aria-hidden="true" />
-                      </span>
+                      <ToolIcon id={icon} className="size-10 shadow-2xs" />
                       <div className="min-w-0 flex-1">
                         <CardTitle as="h3" className="text-sm md:text-base font-semibold text-foreground">{resource.title}</CardTitle>
                         <p className="mt-0.5 text-[11px] md:text-xs text-muted-foreground">{resource.links.length} resources</p>
@@ -894,7 +865,7 @@ export function HomePage() {
                               <ResourceIconBox
                                 name={link.name}
                                 href={link.href}
-                                tone={resourceTones[resource.title]}
+                                tone={tone}
                                 enabled={loadResourceIcons}
                               />
                               <span className="min-w-0">
@@ -1178,7 +1149,7 @@ export function HomePage() {
                       <EmptyStateIllustration className="w-28 h-28 mx-auto" />
                       <h2 className="text-base font-semibold">No tools found</h2>
                       <p className="text-xs text-muted-foreground">
-                        No devtool matches "{searchQuery}". Try another keyword.
+                        No tool matches "{searchQuery}". Try another keyword.
                       </p>
                       <button
                         type="button"

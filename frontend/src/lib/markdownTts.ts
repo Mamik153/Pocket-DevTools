@@ -16,11 +16,21 @@ export interface MarkdownTtsOptions {
   codeBlockMode?: TtsCodeBlockMode;
 }
 
+export interface TtsSource {
+  /** One-based Markdown line and its start offset in the utterance. */
+  line: number;
+  charIndex: number;
+  /** Approximate vertical range for a block spanning several utterances. */
+  startFraction?: number;
+  endFraction?: number;
+}
+
 export interface TtsChunk {
   id: string;
   index: number;
   sectionIndex: number;
   sectionTitle: string;
+  sources: TtsSource[];
   kind: TtsChunkKind;
   text: string;
 }
@@ -41,12 +51,15 @@ export interface PreparedMarkdownTts {
 }
 
 interface RawBlock {
+  sourceLine: number;
   kind: TtsChunkKind;
   level?: number;
   lines: string[];
 }
 
 const DEFAULT_MAX_CHUNK_CHARS = 220;
+// Keep the fallback highlight readable on voices without word boundaries.
+const MAX_BLOCKS_PER_CHUNK = 4;
 const ESCAPE_TOKEN_PREFIX = "\u0000E";
 const CODE_TOKEN_PREFIX = "\u0000C";
 const TOKEN_SUFFIX = "\u0000";
@@ -234,6 +247,7 @@ function extractReferenceDefinitions(markdown: string): {
     );
     if (refMatch && !refMatch[1].startsWith("^")) {
       refs.set(normalizeRefKey(refMatch[1]), refMatch[2]);
+      kept.push(""); // Keep subsequent lines aligned with the rendered Markdown.
       continue;
     }
 
@@ -707,21 +721,23 @@ function isTableDelimiterLine(line: string, expectedCols?: number): boolean {
   return true;
 }
 
-function formatTableForSpeech(tableLines: string[], refs: Map<string, string>): string[] {
+function formatTableForSpeech(
+  tableLines: string[],
+  refs: Map<string, string>,
+  sourceLine: number,
+): RawBlock[] {
   if (tableLines.length < 2) return [];
   const rawHeaders = splitTableCells(tableLines[0]);
   const headers = rawHeaders.map((cell) => sanitizeInlineMarkdown(cell, refs));
   const colCount = headers.length;
   const namedHeaders = headers.filter(Boolean);
 
-  const spokenLines: string[] = [];
-  if (namedHeaders.length > 0) {
-    spokenLines.push(
-      `Table with ${colCount} ${colCount === 1 ? "column" : "columns"}: ${namedHeaders.join(", ")}.`,
-    );
-  } else {
-    spokenLines.push(`Table with ${colCount} ${colCount === 1 ? "column" : "columns"}.`);
-  }
+  const columns = `Table with ${colCount} ${colCount === 1 ? "column" : "columns"}`;
+  const rows: RawBlock[] = [{
+    kind: "table",
+    sourceLine,
+    lines: [namedHeaders.length ? `${columns}: ${namedHeaders.join(", ")}.` : `${columns}.`],
+  }];
 
   let rowNum = 0;
   for (let i = 2; i < tableLines.length; i += 1) {
@@ -738,11 +754,15 @@ function formatTableForSpeech(tableLines: string[], refs: Map<string, string>): 
 
     if (pairs.length > 0) {
       rowNum += 1;
-      spokenLines.push(`Row ${rowNum}. ${pairs.join(", ")}.`);
+      rows.push({
+        kind: "table",
+        sourceLine: sourceLine + i,
+        lines: [`Row ${rowNum}. ${pairs.join(", ")}.`],
+      });
     }
   }
 
-  return spokenLines;
+  return rows;
 }
 
 function getCodeLanguageLabel(rawLang: string): string {
@@ -854,6 +874,7 @@ function parseMarkdownBlocks(
   markdown: string,
   refs: Map<string, string>,
   options: Required<MarkdownTtsOptions>,
+  lineOffset = 0,
 ): RawBlock[] {
   const lines = markdown.split("\n");
   const blocks: RawBlock[] = [];
@@ -861,6 +882,7 @@ function parseMarkdownBlocks(
 
   while (i < lines.length) {
     const line = lines[i];
+    const sourceLine = lineOffset + i + 1;
 
     // 1. Blank lines
     if (!line.trim()) {
@@ -906,6 +928,7 @@ function parseMarkdownBlocks(
 
       if (lang === "mermaid") {
         blocks.push({
+          sourceLine,
           kind: "diagram",
           lines: [detectMermaidSummary(codeLines.join("\n"))],
         });
@@ -913,15 +936,15 @@ function parseMarkdownBlocks(
         const inner = codeLines.join("\n").replace(/\n$/, "");
         const innerExtracted = extractReferenceDefinitions(inner);
         const mergedRefs = new Map([...refs, ...innerExtracted.refs]);
-        const nestedBlocks = parseMarkdownBlocks(innerExtracted.cleaned, mergedRefs, options);
+        const nestedBlocks = parseMarkdownBlocks(innerExtracted.cleaned, mergedRefs, options, sourceLine);
         if (nestedBlocks.length > 0) {
-          blocks.push({ kind: "code", lines: ["Markdown example:"] });
+          blocks.push({ sourceLine, kind: "code", lines: ["Markdown example:"] });
           blocks.push(...nestedBlocks);
         }
       } else {
         const sanitized = sanitizeCodeLinesForSpeech(codeLines, lang, options.codeBlockMode);
         if (sanitized.length > 0) {
-          blocks.push({ kind: "code", lines: sanitized });
+          blocks.push({ sourceLine, kind: "code", lines: sanitized });
         }
       }
       continue;
@@ -935,7 +958,7 @@ function parseMarkdownBlocks(
       rawHeading = rawHeading.replace(/\s+\{#[A-Za-z0-9_-]+\}\s*$/, "");
       const text = sanitizeInlineMarkdown(rawHeading, refs);
       if (text) {
-        blocks.push({ kind: "heading", level, lines: [text] });
+        blocks.push({ sourceLine, kind: "heading", level, lines: [text] });
       }
       i += 1;
       continue;
@@ -974,9 +997,10 @@ function parseMarkdownBlocks(
         }
       }
 
-      const nested = parseMarkdownBlocks(quoteLines.join("\n"), refs, options);
+      const nested = parseMarkdownBlocks(quoteLines.join("\n"), refs, options, sourceLine - 1);
       for (const block of nested) {
         blocks.push({
+          sourceLine: block.sourceLine,
           kind:
             block.kind === "heading" ||
             block.kind === "table" ||
@@ -1004,9 +1028,8 @@ function parseMarkdownBlocks(
         tableLines.push(lines[i]);
         i += 1;
       }
-      const formatted = formatTableForSpeech(tableLines, refs);
-      if (formatted.length > 0) {
-        blocks.push({ kind: "table", lines: formatted });
+      for (const row of formatTableForSpeech(tableLines, refs, sourceLine)) {
+        blocks.push(row);
       }
       continue;
     }
@@ -1031,6 +1054,7 @@ function parseMarkdownBlocks(
       const noteText = sanitizeInlineMarkdown(parts.join(" "), refs);
       if (noteText) {
         blocks.push({
+          sourceLine,
           kind: "text",
           lines: [ensureSentenceEnding(`Footnote ${noteId}: ${noteText}`)],
         });
@@ -1041,13 +1065,12 @@ function parseMarkdownBlocks(
     // 9. List (`-`, `*`, `+`, `1.`, `1)`)
     const listMatch = line.match(/^(\s*)(?:([-*+])|(\d{1,9})[.)])\s+(.*)$/);
     if (listMatch) {
-      const itemStrings: string[] = [];
-
       while (i < lines.length) {
         const curr = lines[i];
         const itemOpen = curr.match(/^(\s*)(?:([-*+])|(\d{1,9})[.)])\s+(.*)$/);
         if (!itemOpen) break;
 
+        const itemLine = lineOffset + i + 1;
         const orderedNum = itemOpen[3];
         let bodyFirstLine = itemOpen[4].trim();
 
@@ -1091,19 +1114,18 @@ function parseMarkdownBlocks(
         }
 
         const sanitizedBody = sanitizeInlineMarkdown(itemLines.join(" "), refs);
-        if (sanitizedBody) {
-          const prefix = orderedNum ? `${orderedNum}. ${taskPrefix}` : taskPrefix;
-          itemStrings.push(ensureSentenceEnding(`${prefix}${sanitizedBody}`));
-        } else if (taskPrefix) {
-          itemStrings.push(ensureSentenceEnding(`${orderedNum ? `${orderedNum}. ` : ""}${taskPrefix.replace(/:\s*$/, "")}`));
+        if (sanitizedBody || taskPrefix) {
+          const prefix = orderedNum ? `${orderedNum}. ` : "";
+          const body = sanitizedBody ? taskPrefix + sanitizedBody : taskPrefix.replace(/:\s*$/, "");
+          blocks.push({ sourceLine: itemLine, kind: "list", lines: [ensureSentenceEnding(prefix + body)] });
         }
 
-        // Consume any indented fenced code block immediately belonging to this list item,
-        // flushing accumulated list items first so document order stays intact.
+        // Consume any fenced code block immediately following this list item.
         const lookahead = lines[i];
         if (lookahead) {
           const nestedFence = lookahead.match(/^\s*(`{3,}|~{3,})(.*)$/);
           if (nestedFence && !(nestedFence[1].startsWith("`") && nestedFence[2].includes("`"))) {
+            const fenceLine = lineOffset + i + 1;
             const fenceChar = nestedFence[1][0];
             const fenceLen = nestedFence[1].length;
             const lang = (nestedFence[2].trim().split(/\s+/)[0] ?? "").toLowerCase();
@@ -1116,20 +1138,16 @@ function parseMarkdownBlocks(
             }
             if (i < lines.length) i += 1;
 
-            if (itemStrings.length > 0) {
-              blocks.push({ kind: "list", lines: [...itemStrings] });
-              itemStrings.length = 0;
-            }
-
             if (lang === "mermaid") {
               blocks.push({
+                sourceLine: fenceLine,
                 kind: "diagram",
                 lines: [detectMermaidSummary(codeLines.join("\n"))],
               });
             } else {
               const sanitizedCode = sanitizeCodeLinesForSpeech(codeLines, lang, options.codeBlockMode);
               if (sanitizedCode.length > 0) {
-                blocks.push({ kind: "code", lines: sanitizedCode });
+                blocks.push({ sourceLine: fenceLine, kind: "code", lines: sanitizedCode });
               }
             }
           }
@@ -1143,9 +1161,6 @@ function parseMarkdownBlocks(
         }
       }
 
-      if (itemStrings.length > 0) {
-        blocks.push({ kind: "list", lines: itemStrings });
-      }
       continue;
     }
 
@@ -1158,7 +1173,7 @@ function parseMarkdownBlocks(
       }
       const sanitized = sanitizeCodeLinesForSpeech(codeLines, "", options.codeBlockMode);
       if (sanitized.length > 0) {
-        blocks.push({ kind: "code", lines: sanitized });
+        blocks.push({ sourceLine, kind: "code", lines: sanitized });
       }
       continue;
     }
@@ -1174,7 +1189,7 @@ function parseMarkdownBlocks(
       if (i < lines.length) i += 1;
       const cleanedMath = cleanLatexMath(mathLines.join(" "));
       if (cleanedMath) {
-        blocks.push({ kind: "text", lines: [ensureSentenceEnding(cleanedMath)] });
+        blocks.push({ sourceLine, kind: "text", lines: [ensureSentenceEnding(cleanedMath)] });
       }
       continue;
     }
@@ -1208,9 +1223,9 @@ function parseMarkdownBlocks(
     const sanitized = sanitizeInlineMarkdown(joined, refs);
     if (sanitized) {
       if (setextLevel !== null) {
-        blocks.push({ kind: "heading", level: setextLevel, lines: [sanitized] });
+        blocks.push({ sourceLine, kind: "heading", level: setextLevel, lines: [sanitized] });
       } else {
-        blocks.push({ kind: "text", lines: [sanitized] });
+        blocks.push({ sourceLine, kind: "text", lines: [sanitized] });
       }
     }
   }
@@ -1339,11 +1354,13 @@ export function prepareMarkdownForTts(
 
   const normalized = normalizeLineEndings(markdown);
   const withoutFrontmatter = stripFrontmatter(normalized);
+  const frontmatter = normalized.slice(0, normalized.length - withoutFrontmatter.length);
+  const lineOffset = frontmatter.split("\n").length - 1;
   const { cleaned, refs } = extractReferenceDefinitions(withoutFrontmatter);
   const blocks = parseMarkdownBlocks(cleaned, refs, {
     maxChunkChars,
     codeBlockMode,
-  });
+  }, lineOffset);
 
   const chunks: TtsChunk[] = [];
   const sections: TtsSectionSummary[] = [];
@@ -1364,13 +1381,14 @@ export function prepareMarkdownForTts(
     }
   };
 
-  const pushChunk = (kind: TtsChunkKind, text: string) => {
+  const pushChunk = (kind: TtsChunkKind, text: string, source: TtsSource) => {
     const chunkIndex = chunks.length;
     chunks.push({
       id: `tts-chunk-${chunkIndex}`,
       index: chunkIndex,
       sectionIndex: currentSectionIndex,
       sectionTitle: currentSectionTitle,
+      sources: [source],
       kind,
       text,
     });
@@ -1380,6 +1398,7 @@ export function prepareMarkdownForTts(
   const canCoalesceWithLastChunk = (kind: TtsChunkKind, nextText: string): boolean => {
     if (chunks.length === 0) return false;
     const last = chunks[chunks.length - 1];
+    if (last.sources.length >= MAX_BLOCKS_PER_CHUNK) return false;
     if (last.sectionIndex !== currentSectionIndex) return false;
     if (kind === "diagram" || last.kind === "diagram") return false;
     if (kind === "heading") return false;
@@ -1387,17 +1406,18 @@ export function prepareMarkdownForTts(
     return prefix.length + 1 + nextText.length <= maxChunkChars;
   };
 
-  const appendOrPushChunk = (kind: TtsChunkKind, text: string) => {
+  const appendOrPushChunk = (kind: TtsChunkKind, text: string, source: TtsSource) => {
     if (canCoalesceWithLastChunk(kind, text)) {
       const last = chunks[chunks.length - 1];
       const prefix = last.kind === "heading" ? ensureSentenceEnding(last.text) : last.text;
+      last.sources.push({ ...source, charIndex: prefix.length + 1 });
       last.text = `${prefix} ${text}`;
       if (last.kind === "heading") {
         last.kind = kind;
       }
       return;
     }
-    pushChunk(kind, text);
+    pushChunk(kind, text, source);
   };
 
   for (const block of blocks) {
@@ -1416,7 +1436,7 @@ export function prepareMarkdownForTts(
       });
 
       for (const part of headingParts) {
-        pushChunk("heading", part);
+        pushChunk("heading", part, { line: block.sourceLine, charIndex: 0 });
       }
       continue;
     }
@@ -1429,8 +1449,16 @@ export function prepareMarkdownForTts(
         : block.lines;
 
     const packed = packSegments(rawSegments, maxChunkChars);
+    const length = packed.reduce((sum, part) => sum + part.length, 0);
+    let offset = 0;
     for (const text of packed) {
-      appendOrPushChunk(block.kind, text);
+      const source: TtsSource = { line: block.sourceLine, charIndex: 0 };
+      if (packed.length > 1) {
+        source.startFraction = offset / length;
+        offset += text.length;
+        source.endFraction = offset / length;
+      }
+      appendOrPushChunk(block.kind, text, source);
     }
   }
 

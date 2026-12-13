@@ -3,6 +3,17 @@ import { describe, expect, it } from "vitest";
 import { MarkdownPreview } from "./MarkdownPreview";
 
 describe("MarkdownPreview", () => {
+  it("marks spoken blocks with original line numbers, including nested Markdown", () => {
+    const markdown = [
+      "# Start", "", "Same.", "", "Same.", "", "> Quote.", "", "- Item", "",
+      "| Name |", "| --- |", "| Lucy |", "", "```md", "## Example", "```",
+    ].join("\n");
+    const html = renderToStaticMarkup(<MarkdownPreview markdown={markdown} />);
+    expect(Array.from(html.matchAll(/data-tts-line="(\d+)"/g), (match) => Number(match[1])))
+      .toEqual([1, 3, 5, 7, 9, 11, 13, 15, 16]);
+    expect(html).not.toContain("data-tts-active");
+  });
+
   it("wraps GFM tables in a scrollable container without forcing anywhere word-breaks on the viewer root", () => {
     const markdown = [
       "| Priority | Feature | Description |",

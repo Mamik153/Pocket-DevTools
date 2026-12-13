@@ -14,6 +14,7 @@ function createMockTts(overrides: Partial<UseMarkdownTtsResult> = {}): UseMarkdo
       sectionIndex: 0,
       sectionTitle: "Overview",
       kind: "heading" as const,
+      sources: [{ line: 1, charIndex: 0 }],
       text: "Overview",
     },
     {
@@ -22,6 +23,7 @@ function createMockTts(overrides: Partial<UseMarkdownTtsResult> = {}): UseMarkdo
       sectionIndex: 0,
       sectionTitle: "Overview",
       kind: "text" as const,
+      sources: [{ line: 3, charIndex: 0 }],
       text: "Clean sanitized paragraph without markdown tokens.",
     },
   ];
@@ -41,10 +43,11 @@ function createMockTts(overrides: Partial<UseMarkdownTtsResult> = {}): UseMarkdo
     ],
     currentChunkIndex: 0,
     currentChunk: chunks[0],
+    activeSources: [],
     estimatedSeconds: 4,
     voices: [],
     selectedVoiceURI: "",
-    rate: 1,
+    rate: 1.15,
     skipCodeBlocks: false,
     play: vi.fn(),
     pause: vi.fn(),
@@ -101,6 +104,7 @@ describe("MarkdownTtsPlayer", () => {
             sectionIndex: 0,
             sectionTitle: "Overview",
             kind: "text",
+            sources: [{ line: 3, charIndex: 0 }],
             text: "Clean sanitized paragraph without markdown tokens.",
           },
         })}
@@ -109,6 +113,7 @@ describe("MarkdownTtsPlayer", () => {
 
     expect(html).toContain("Overview");
     expect(html).toContain("2/2");
+    expect(html).toContain("1.15x");
     expect(html).toContain("Clean sanitized paragraph without markdown tokens.");
     expect(html).toContain("rounded-full");
     expect(html).toContain("md:bottom-auto");

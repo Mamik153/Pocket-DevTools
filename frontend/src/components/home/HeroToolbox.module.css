@@ -1,0 +1,191 @@
+.scene {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  aspect-ratio: 1.9;
+  margin-inline: auto;
+}
+
+/* Keep the desktop illustration out of the mobile download path. */
+@media (min-width: 48rem) {
+  .scene::before {
+    content: "";
+    position: absolute;
+    inset: 3% 19%;
+    background: url("/featured/toolbox.webp") center / contain no-repeat;
+    filter: drop-shadow(0 12px 10px rgb(28 62 134 / 18%));
+  }
+}
+
+.shortcut {
+  position: absolute;
+  width: max(44px, 13%);
+  aspect-ratio: 1;
+  border-radius: 27%;
+}
+
+.shortcut:focus-visible {
+  outline: none;
+}
+
+.shortcut:focus-visible .tile {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.tile {
+  display: block;
+  position: relative;
+  height: 100%;
+  container-type: inline-size;
+  border-radius: inherit;
+  rotate: var(--tilt);
+  box-shadow: 0 2px 3px #12274618, 0 9px 16px -5px #12274638;
+}
+
+.label {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  background: #14203b;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 9px;
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.shortcut:is(:hover, :focus-visible) {
+  z-index: 1;
+}
+
+.shortcut:is(:hover, :focus-visible) .label {
+  opacity: 1;
+}
+
+.camera {
+  left: 9%;
+  top: 8%;
+  --tilt: -11deg;
+  --delay: 0.45s;
+}
+
+.spark {
+  right: 10%;
+  top: 4%;
+  --tilt: 10deg;
+  --delay: 1.45s;
+}
+
+.qr {
+  left: 5%;
+  bottom: 14%;
+  --tilt: 8deg;
+  --delay: 2.45s;
+}
+
+.calculator {
+  right: 6%;
+  bottom: 12%;
+  --tilt: -9deg;
+  --delay: 3.45s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile {
+    animation: lift 1.1s var(--delay) ease-in-out;
+    transition: translate 220ms ease, rotate 220ms ease, scale 220ms ease;
+  }
+
+  .shortcut:is(:hover, :focus-visible) .tile {
+    translate: 0 -4px;
+    rotate: 0deg;
+    scale: 1.08;
+  }
+
+  /* Play each detail once in sequence, then replay on pointer or keyboard focus. */
+  .tile::after,
+  .shortcut:is(:hover, :focus-visible) .tile::before {
+    content: var(--readout, "");
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    animation-duration: 1.1s;
+    animation-timing-function: ease-in-out;
+  }
+
+  .tile::after {
+    animation-delay: var(--delay);
+  }
+
+  .shortcut:is(:hover, :focus-visible) .tile::after {
+    visibility: hidden;
+  }
+
+  .camera .tile::before, .camera .tile::after {
+    animation-name: flash;
+    width: 11%;
+    height: 6%;
+    left: 22%;
+    top: 35%;
+    border-radius: 30%;
+    background: white;
+    box-shadow: 0 0 5px 4px white, 0 0 14px 7px #fffac4;
+  }
+
+  .spark .tile::before, .spark .tile::after {
+    animation-name: twinkle;
+    inset: 12% 15% 47% 44%;
+    background: white;
+    clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 39%);
+  }
+
+  .qr .tile::before, .qr .tile::after {
+    animation-name: scan;
+    inset: 17% 10% auto;
+    height: 3%;
+    border-radius: 4px;
+    background: white;
+    box-shadow: 0 0 4px 2px #00d5ff;
+  }
+
+  .calculator .tile::before, .calculator .tile::after {
+    animation-name: count;
+    --readout: "123";
+    top: 25%;
+    right: 29%;
+    font: 700 13cqw/1 "JetBrains Mono", monospace;
+    color: #462600;
+  }
+}
+
+@keyframes lift {
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes flash {
+  0%, 20%, 60%, 100% { opacity: 0; }
+  28% { opacity: 1; }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0) rotate(-45deg); }
+  50% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+
+@keyframes scan {
+  0%, 100% { opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { transform: translateY(64cqw); }
+}
+
+@keyframes count {
+  0%, 100% { opacity: 0; }
+  10%, 30% { opacity: 1; translate: 66% 0; clip-path: inset(0 66% 0 0); }
+  31%, 55% { opacity: 1; translate: 33% 0; clip-path: inset(0 33% 0 0); }
+  56%, 85% { opacity: 1; translate: 0; clip-path: inset(0); }
+}

@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   prepareMarkdownForTts,
   type TtsChunk,
+  type TtsSource,
   type TtsSectionSummary,
 } from "@/lib/markdownTts";
 import {
   createBrowserSpeechAdapter,
+  DEFAULT_TTS_RATE,
   isWebSpeechSupported,
   sortVoicesForLocale,
   WebSpeechQueueController,
@@ -21,6 +23,7 @@ export interface UseMarkdownTtsResult {
   sections: TtsSectionSummary[];
   currentChunkIndex: number;
   currentChunk: TtsChunk | null;
+  activeSources: TtsSource[];
   estimatedSeconds: number;
   voices: SpeechVoiceOption[];
   selectedVoiceURI: string;
@@ -44,10 +47,11 @@ export function useMarkdownTts(markdown: string): UseMarkdownTtsResult {
   const isSupported = isWebSpeechSupported();
   const [status, setStatus] = useState<TtsPlaybackStatus>("idle");
   const [currentChunkIndex, setCurrentChunkIndex] = useState(0);
+  const [sourceLine, setSourceLine] = useState<number>();
   const [error, setError] = useState<string | null>(null);
   const [voices, setVoices] = useState<SpeechVoiceOption[]>([]);
   const [selectedVoiceURI, setSelectedVoiceURIState] = useState<string>("");
-  const [rate, setRateState] = useState<number>(1);
+  const [rate, setRateState] = useState(DEFAULT_TTS_RATE);
   const [skipCodeBlocks, setSkipCodeBlocksState] = useState<boolean>(false);
 
   const selectedVoiceOption = useMemo(
@@ -80,6 +84,7 @@ export function useMarkdownTts(markdown: string): UseMarkdownTtsResult {
       onStateChange: (next) => {
         setStatus(next.status);
         setCurrentChunkIndex(next.currentChunkIndex);
+        setSourceLine(next.sourceLine);
         setError(next.error);
       },
     });
@@ -111,7 +116,7 @@ export function useMarkdownTts(markdown: string): UseMarkdownTtsResult {
   useEffect(() => {
     const controller = controllerRef.current;
     if (!controller) return;
-    const chunksKey = `${skipCodeBlocks ? "1" : "0"}:${prepared.speechText}`;
+    const chunksKey = `${skipCodeBlocks ? "1" : "0"}:${markdown}`;
     const changed = prevChunksKeyRef.current !== "" && prevChunksKeyRef.current !== chunksKey;
     prevChunksKeyRef.current = chunksKey;
 
@@ -119,7 +124,7 @@ export function useMarkdownTts(markdown: string): UseMarkdownTtsResult {
       controller.stop();
     }
     controller.setChunks(prepared.chunks);
-  }, [prepared.chunks, prepared.speechText, skipCodeBlocks]);
+  }, [prepared.chunks, markdown, skipCodeBlocks]);
 
   // Apply selected voice object to controller.
   useEffect(() => {
@@ -203,6 +208,12 @@ export function useMarkdownTts(markdown: string): UseMarkdownTtsResult {
   }, []);
 
   const currentChunk = prepared.chunks[currentChunkIndex] ?? null;
+  const activeSources = useMemo(() => {
+    if (!currentChunk || (status !== "playing" && status !== "paused")) return [];
+    return sourceLine
+      ? currentChunk.sources.filter((source) => source.line === sourceLine)
+      : currentChunk.sources;
+  }, [currentChunk, sourceLine, status]);
 
   return {
     isSupported,
@@ -212,7 +223,8 @@ export function useMarkdownTts(markdown: string): UseMarkdownTtsResult {
     sections: prepared.sections,
     currentChunkIndex,
     currentChunk,
-    estimatedSeconds: prepared.estimatedSeconds,
+    activeSources,
+    estimatedSeconds: Math.round(prepared.estimatedSeconds / rate),
     voices,
     selectedVoiceURI,
     rate,
