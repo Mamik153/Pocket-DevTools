@@ -201,7 +201,7 @@ export function ImageCompressOptions({
         <div className="space-y-2.5">
           <Label className="text-sm font-semibold">Resolution / Resize</Label>
 
-          <div className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-secondary/35 p-1 text-xs">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-1 rounded-xl border border-border bg-secondary/35 p-1 text-xs">
             {RESIZE_MODES.map((mode) => {
               const active = settings.resize.mode === mode.id;
               return (
@@ -369,7 +369,7 @@ export function ImageCompressOptions({
             </p>
           )}
 
-          <div className="flex items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <Label htmlFor="compress-backdrop" className="text-xs text-muted-foreground">
               Background fill
             </Label>

@@ -311,14 +311,14 @@ export function AudioConverterPage() {
           ) : (
             <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-secondary/25 p-4">
               <ToolIcon id="audio-file" className="size-8" />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 grow basis-28">
                 <p className="truncate text-sm font-medium">{source.name}</p>
                 <p className="text-xs text-muted-foreground">Original · {formatBytes(source.size)}</p>
               </div>
               <Button variant="ghost" size="icon" aria-label="Remove audio file" disabled={busy} onClick={reset}>
                 <X className="h-4 w-4" />
               </Button>
-              <Button variant="outline" size="sm" onClick={() => sourceUrlRef.current && playFile(source, sourceUrlRef.current)}>
+              <Button variant="outline" size="sm" className="max-sm:grow" onClick={() => sourceUrlRef.current && playFile(source, sourceUrlRef.current)}>
                 <Play className="h-4 w-4" />Play
               </Button>
             </div>
@@ -377,14 +377,14 @@ export function AudioConverterPage() {
               <ToolIcon id="audio-file" className="size-10" />
               <div>
                 <h2 className="font-semibold">Your audio is ready</h2>
-                <p className="text-sm text-muted-foreground">{output.file.name}</p>
+                <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{output.file.name}</p>
               </div>
             </div>
             <p className="mb-4 text-sm text-muted-foreground">
               {formatBytes(source?.size ?? 0)} <span aria-hidden="true">→</span> {formatBytes(output.file.size)}
             </p>
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-              <Button className="col-span-2 sm:col-span-1" onClick={() => downloadBlob(output.file, output.file.name)}>
+            <div className="flex flex-wrap gap-2 max-sm:[&>*]:grow">
+              <Button className="max-sm:basis-full" onClick={() => downloadBlob(output.file, output.file.name)}>
                 <Download className="h-4 w-4" />Download {target.toUpperCase()}
               </Button>
               <Button variant="outline" onClick={() => playFile(output.file, output.url)}>

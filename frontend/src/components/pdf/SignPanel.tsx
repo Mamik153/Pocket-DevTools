@@ -584,7 +584,7 @@ export function SignPanel({ onActiveChange }: { onActiveChange?: (active: boolea
           role="status"
           aria-busy="true"
           aria-label="Rendering PDF pages"
-          className="grid gap-6 lg:grid-cols-12 items-start"
+          className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start"
         >
           <span className="sr-only">Rendering PDF pages</span>
           <Skeleton className="h-[440px] w-full rounded-2xl lg:col-span-7" />
@@ -603,7 +603,7 @@ export function SignPanel({ onActiveChange }: { onActiveChange?: (active: boolea
       )}
 
       {file && pages.length > 0 && (
-        <div className="grid gap-6 lg:grid-cols-12 items-start">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
           {/* Left: Interactive Page Placement Canvas */}
           <div className="space-y-3 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm">
@@ -767,7 +767,7 @@ export function SignPanel({ onActiveChange }: { onActiveChange?: (active: boolea
                     className="block w-full h-36 touch-none cursor-crosshair"
                   />
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Label htmlFor="sig-stroke" className="text-xs">
                       Thickness

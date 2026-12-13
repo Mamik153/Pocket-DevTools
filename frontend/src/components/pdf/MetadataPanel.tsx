@@ -186,7 +186,7 @@ export function MetadataPanel({ onActiveChange }: { onActiveChange?: (active: bo
           role="status"
           aria-busy="true"
           aria-label="Reading PDF metadata"
-          className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2"
+          className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2"
         >
           <span className="sr-only">Reading PDF metadata</span>
           {Array.from({ length: 6 }).map((_, index) => (
@@ -222,7 +222,7 @@ export function MetadataPanel({ onActiveChange }: { onActiveChange?: (active: bo
       {pageCount !== null && !loading && (
         <form onSubmit={(e) => void onSave(e)} className="space-y-4">
 
-          <div className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="meta-title">Title</Label>
               <Input
