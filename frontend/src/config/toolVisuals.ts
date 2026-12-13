@@ -1,3 +1,4 @@
+import type { Category } from "@/config/catalog";
 import type { ToolId } from "@/config/tools";
 
 export type ToolAccentTone = "blue" | "orange" | "violet" | "amber" | "emerald" | "sky";
@@ -41,7 +42,7 @@ export const actionIconIds = [
   "audio-file",
 ] as const;
 
-export type ToolIconId = ToolId | (typeof actionIconIds)[number];
+export type ToolIconId = ToolId | (typeof actionIconIds)[number] | `category-${Category["id"] | "all"}`;
 
 export function toolIconSrc(id: ToolIconId) {
   return `/icons/tools/${id}.webp`;

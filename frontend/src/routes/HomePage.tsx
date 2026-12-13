@@ -2,25 +2,19 @@ import type { LucideIcon } from "lucide-react";
 import {
   ArrowUpRight,
   BookOpen,
-  Braces,
-  Calculator,
   ChevronRight,
   Clock3,
   Cpu,
-  FileStack,
-  Image as ImageIcon,
   Layers,
-  LayoutGrid,
   Monitor,
   Search,
-  Shield,
   Sparkles,
   SquareTerminal,
   Volume2,
   VolumeX,
-  Wrench,
   X,
 } from "lucide-react";
+import { ToolIcon } from "@/components/home/ToolIcon";
 import { ToolCard } from "@/components/home/ToolCard";
 import {
   FeaturedToolCard,
@@ -70,12 +64,12 @@ const categoryDescriptions: Record<CategoryFilter, string> = {
 };
 
 const sectionStyles = {
-  docs: { shortLabel: "PDF & Docs", icon: FileStack, categoryIconBg: iconTints.blue, browseGradient: "from-sky-50 to-blue-100/70 border-blue-200/70" },
-  media: { shortLabel: "Media", icon: ImageIcon, categoryIconBg: iconTints.orange, browseGradient: "from-amber-50 to-orange-100/70 border-orange-200/70" },
-  code: { shortLabel: "Code & AI", icon: Braces, categoryIconBg: iconTints.violet, browseGradient: "from-violet-50 to-purple-100/70 border-violet-200/70" },
-  finance: { shortLabel: "Finance", icon: Calculator, categoryIconBg: iconTints.amber, browseGradient: "from-amber-50 to-yellow-100/70 border-amber-200/70" },
-  security: { shortLabel: "Security", icon: Shield, categoryIconBg: iconTints.emerald, browseGradient: "from-emerald-50 to-teal-100/70 border-emerald-200/70" },
-  web: { shortLabel: "Utilities", icon: Wrench, categoryIconBg: iconTints.sky, browseGradient: "from-cyan-50 to-sky-100/70 border-sky-200/70" },
+  docs: { shortLabel: "PDF & Docs", browseGradient: "from-sky-50 to-blue-100/70 border-blue-200/70" },
+  media: { shortLabel: "Media", browseGradient: "from-amber-50 to-orange-100/70 border-orange-200/70" },
+  code: { shortLabel: "Code & AI", browseGradient: "from-violet-50 to-purple-100/70 border-violet-200/70" },
+  finance: { shortLabel: "Finance", browseGradient: "from-amber-50 to-yellow-100/70 border-amber-200/70" },
+  security: { shortLabel: "Security", browseGradient: "from-emerald-50 to-teal-100/70 border-emerald-200/70" },
+  web: { shortLabel: "Utilities", browseGradient: "from-cyan-50 to-sky-100/70 border-sky-200/70" },
 };
 
 const TOOL_SECTIONS = categories.map((section) => ({ ...section, ...sectionStyles[section.id] }));
@@ -84,22 +78,16 @@ const CATEGORY_FILTERS: Array<{
   id: CategoryFilter;
   label: string;
   shortLabel: string;
-  icon: LucideIcon;
-  categoryIconBg: string;
 }> = [
   {
     id: "all",
     label: "All Tools",
     shortLabel: "All",
-    icon: LayoutGrid,
-    categoryIconBg: "bg-slate-800 text-white",
   },
   ...TOOL_SECTIONS.map((section) => ({
     id: section.id,
     label: section.title,
     shortLabel: section.shortLabel,
-    icon: section.icon,
-    categoryIconBg: section.categoryIconBg,
   })),
 ];
 
@@ -520,7 +508,6 @@ export function HomePage() {
           >
             {CATEGORY_FILTERS.map((filter) => {
               const isActive = activeCategory === filter.id;
-              const CategoryIcon = filter.icon;
               return (
                 <button
                   key={filter.id}
@@ -531,20 +518,13 @@ export function HomePage() {
                   data-cuelume-tap=""
                   onClick={() => setActiveCategory(filter.id)}
                   className={cn(
-                    "inline-flex shrink-0 snap-start items-center min-h-14 gap-2 whitespace-nowrap rounded-2xl border px-2.5 py-2 text-left text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "inline-flex shrink-0 snap-start items-center min-h-14 gap-2 whitespace-nowrap rounded-2xl border py-2 pl-2 pr-2.5 text-left text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isActive
                       ? "border-primary/40 bg-primary/10 text-primary shadow-xs"
                       : "border-border/70 bg-card/90 text-foreground hover:bg-secondary/60",
                   )}
                 >
-                  <span
-                    className={cn(
-                      "flex size-8 items-center justify-center rounded-xl shadow-2xs",
-                      filter.categoryIconBg,
-                    )}
-                  >
-                    <CategoryIcon className="size-4" aria-hidden="true" />
-                  </span>
+                  <ToolIcon id={`category-${filter.id}`} className="size-9 shadow-2xs" />
                   <span>
                     {filter.shortLabel}
                     <span className="block text-[11px] font-normal text-muted-foreground">{categoryDescriptions[filter.id]}</span>
@@ -1112,7 +1092,6 @@ export function HomePage() {
 
                         <div className="grid grid-cols-2 gap-3">
                           {TOOL_SECTIONS.map((section) => {
-                            const SectionIcon = section.icon;
                             const sectionCount = homeTools.filter(
                               (tool) => categoryFor(tool).id === section.id,
                             ).length;
@@ -1131,14 +1110,7 @@ export function HomePage() {
                                   section.browseGradient,
                                 )}
                               >
-                                <span
-                                  className={cn(
-                                    "ml-auto flex h-9 w-9 items-center justify-center rounded-xl shadow-xs",
-                                    section.categoryIconBg,
-                                  )}
-                                >
-                                  <SectionIcon className="h-4.5 w-4.5" aria-hidden="true" />
-                                </span>
+                                <ToolIcon id={`category-${section.id}`} className="ml-auto size-9 shadow-xs" />
                                 <div>
                                   <p className="text-sm font-bold tracking-tight text-foreground">
                                     {section.title}
@@ -1161,9 +1133,7 @@ export function HomePage() {
                             }}
                             className="relative flex min-h-24 flex-col justify-between overflow-hidden rounded-2xl border border-slate-300/60 bg-gradient-to-br from-slate-200/70 via-slate-100/80 to-indigo-100/70 p-3.5 text-left shadow-xs transition-transform active:scale-[0.97]"
                           >
-                            <span className="ml-auto flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800 text-white shadow-xs">
-                              <LayoutGrid className="h-4.5 w-4.5" aria-hidden="true" />
-                            </span>
+                            <ToolIcon id="category-all" className="ml-auto size-9 shadow-xs" />
                             <div>
                               <p className="text-sm font-bold tracking-tight text-foreground">
                                 All DevTools

@@ -11,8 +11,13 @@ describe("tool catalog", () => {
     expect(categories.flatMap(({ ids }) => [...ids]).sort()).toEqual(visible.sort());
   });
 
-  it("provides a distinct WebP for every registered tool and action icon", () => {
-    const ids = [...tools.map(({ id }) => id), ...actionIconIds];
+  it("provides a distinct WebP for every tool, action and category", () => {
+    const ids = [
+      ...tools.map(({ id }) => id),
+      ...actionIconIds,
+      "category-all",
+      ...categories.map(({ id }) => `category-${id}` as const),
+    ] as const;
     const icons = ids.map((id) => {
       const path = new URL(`../../public${toolIconSrc(id)}`, import.meta.url);
       const file = readFileSync(path);
