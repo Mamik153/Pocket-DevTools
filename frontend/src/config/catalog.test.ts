@@ -1,6 +1,8 @@
+/// <reference types="node" />
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { categoryFor, categories, searchTools } from "./catalog";
-import { toolIcons } from "./toolVisuals";
+import { toolIconSrc } from "./toolVisuals";
 import { tools } from "./tools";
 
 describe("tool catalog", () => {
@@ -10,8 +12,12 @@ describe("tool catalog", () => {
   });
 
   it("gives each registered tool a distinct icon", () => {
-    const icons = tools.map(({ id }) => toolIcons[id]);
-    expect(icons.every(Boolean)).toBe(true);
+    const icons = tools.map(({ id }) => {
+      const path = new URL(`../../public${toolIconSrc(id)}`, import.meta.url);
+      const file = readFileSync(path);
+      expect(file.toString("ascii", 8, 12), id).toBe("WEBP");
+      return file.toString("base64");
+    });
     expect(new Set(icons).size).toBe(tools.length);
   });
 

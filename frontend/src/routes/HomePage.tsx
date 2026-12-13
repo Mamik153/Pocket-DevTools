@@ -63,7 +63,7 @@ const sectionStyles = {
   docs: { shortLabel: "PDF & Docs", icon: FileStack, pillIconBg: iconTints.blue, browseGradient: "from-sky-50 to-blue-100/70 border-blue-200/70" },
   media: { shortLabel: "Media", icon: ImageIcon, pillIconBg: iconTints.orange, browseGradient: "from-amber-50 to-orange-100/70 border-orange-200/70" },
   code: { shortLabel: "Code & AI", icon: Braces, pillIconBg: iconTints.violet, browseGradient: "from-violet-50 to-purple-100/70 border-violet-200/70" },
-  finance: { shortLabel: "Finance", icon: Calculator, pillIconBg: iconTints.emerald, browseGradient: "from-teal-50 to-emerald-100/70 border-teal-200/70" },
+  finance: { shortLabel: "Finance", icon: Calculator, pillIconBg: iconTints.amber, browseGradient: "from-amber-50 to-yellow-100/70 border-amber-200/70" },
   security: { shortLabel: "Security", icon: Shield, pillIconBg: iconTints.emerald, browseGradient: "from-emerald-50 to-teal-100/70 border-emerald-200/70" },
   web: { shortLabel: "Utilities", icon: Wrench, pillIconBg: iconTints.sky, browseGradient: "from-cyan-50 to-sky-100/70 border-sky-200/70" },
 };
