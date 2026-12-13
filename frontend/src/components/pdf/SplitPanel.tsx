@@ -1,3 +1,5 @@
+import { ChoiceCards } from "@/components/ui/choice-cards";
+import { SearchSelect } from "@/components/ui/search-select";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { play } from "cuelume";
 import {
@@ -934,23 +936,20 @@ export function SplitPanel({
             />
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {INTERVAL_PRESETS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => setIntervalCount(preset)}
-                className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
-                  intervalCount === preset
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-card text-muted-foreground hover:text-foreground",
-                )}
-              >
-                Every {preset} page{preset === 1 ? "" : "s"}
-              </button>
-            ))}
-          </div>
+          <ChoiceCards
+            label="Page intervals"
+            choices={INTERVAL_PRESETS.map((pages) => {
+              const count = Math.ceil(activePages.length / pages);
+              return {
+                id: pages,
+                title: pages === 1 ? "Every page" : `Every ${pages} pages`,
+                description: `Create ${count} PDF${count === 1 ? "" : "s"}`,
+                icon: <ToolIcon id="page-interval" className="size-7" />,
+                selected: intervalCount === pages,
+                onSelect: () => setIntervalCount(pages),
+              };
+            })}
+          />
 
           <p className="rounded-xl border border-border/70 bg-secondary/20 p-3 text-xs text-muted-foreground tabular-nums">
             Creates <strong className="text-foreground">{outputCount}</strong> PDF
@@ -979,23 +978,13 @@ export function SplitPanel({
             />
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {SIZE_PRESETS_MB.map((mb) => (
-              <button
-                key={mb}
-                type="button"
-                onClick={() => setMaxSizeMb(mb)}
-                className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
-                  maxSizeMb === mb
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-card text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {mb} MB
-              </button>
-            ))}
-          </div>
+          <SearchSelect
+            label="Size presets"
+            placeholder="Choose a file size limit"
+            value={String(maxSizeMb)}
+            options={SIZE_PRESETS_MB.map((mb) => ({ id: String(mb), label: `Up to ${mb} MB per PDF` }))}
+            onChange={(mb) => setMaxSizeMb(Number(mb))}
+          />
 
           <p className="rounded-xl border border-border/70 bg-secondary/20 p-3 text-xs leading-relaxed text-muted-foreground">
             Packs as many consecutive pages as fit under{" "}

@@ -12,7 +12,7 @@ export function PdfToolGuide({ slug }: PdfToolGuideProps) {
   return (
     <section
       aria-labelledby="tool-guide-heading"
-      className="space-y-8 border-t border-border/60 pt-8 pb-4"
+      className="hidden md:block space-y-8 border-t border-border/60 pt-8 pb-4"
     >
       {/* 3 Feature Highlight Cards */}
       <h2 className="sr-only">Key Highlights</h2>

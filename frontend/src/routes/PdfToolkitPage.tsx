@@ -90,7 +90,7 @@ export const MergePdfPage = () => (
   <PdfSubRoutePage
     slug="merge-pdf"
     title="Merge PDFs"
-    description="Combine multiple PDF files into one document directly in your browser. Nothing is uploaded."
+    description="Choose two or more PDFs to combine."
     Panel={LazyMergePanel}
   />
 );

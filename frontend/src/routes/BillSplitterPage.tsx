@@ -1,16 +1,23 @@
+import { CurrencySelect } from "@/components/common/CurrencySelect";
+import { ChoiceCards } from "@/components/ui/choice-cards";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { play } from "cuelume";
 import {
   Check,
+  Coffee,
   Copy,
   Minus,
+  PartyPopper,
+  Percent,
   Plus,
   RotateCcw,
   Sparkles,
   Trash2,
   UserPlus,
+  UserRound,
   Users,
+  Utensils,
 } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
@@ -420,25 +427,24 @@ export function BillSplitterPage() {
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <label htmlFor={`bill-subtotal-${targetMode}`} className="text-sm font-medium">
-                  Bill Subtotal ({CURRENCIES[currency].symbol})
-                </label>
-                <div className="flex gap-1.5">
-                  {[48, 120, 260].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      data-cuelume-select=""
-                      onClick={() => setSubtotalInput(String(preset))}
-                      className="rounded-full border border-border/70 bg-secondary/40 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground"
-                    >
-                      {CURRENCIES[currency].symbol}
-                      {preset}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <ChoiceCards
+                label="Example subtotals"
+                choices={[
+                  { amount: 48, title: "Café stop", Icon: Coffee },
+                  { amount: 120, title: "Dinner", Icon: Utensils },
+                  { amount: 260, title: "Celebration", Icon: PartyPopper },
+                ].map(({ amount, title, Icon }) => ({
+                  id: amount,
+                  title,
+                  description: `${CURRENCIES[currency].symbol}${amount} before tax`,
+                  icon: <Icon size={20} />,
+                  selected: parsedSubtotal === amount,
+                  onSelect: () => setSubtotalInput(String(amount)),
+                }))}
+              />
+              <label htmlFor={`bill-subtotal-${targetMode}`} className="block text-sm font-medium">
+                Bill Subtotal ({CURRENCIES[currency].symbol})
+              </label>
               <Input
                 id={`bill-subtotal-${targetMode}`}
                 inputMode="decimal"
@@ -562,11 +568,11 @@ export function BillSplitterPage() {
                 {people.map((person) => (
                   <span
                     key={person.id}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-secondary/40 py-1 pl-1.5 pr-2.5 text-xs font-semibold"
+                    className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-xl border border-border/70 bg-secondary/40 pl-2 pr-1 text-sm font-semibold [overflow-wrap:anywhere]"
                   >
                     <span
                       className={cn(
-                        "grid h-5 w-5 place-items-center rounded-full text-[10px] text-white",
+                        "grid size-6 shrink-0 place-items-center rounded-full text-[10px] text-white",
                         person.color,
                       )}
                     >
@@ -578,7 +584,7 @@ export function BillSplitterPage() {
                         type="button"
                         aria-label={`Remove ${person.name}`}
                         onClick={() => removePerson(person.id)}
-                        className="ml-0.5 text-muted-foreground hover:text-rose-600"
+                        className="grid size-10 shrink-0 place-items-center text-lg text-muted-foreground hover:text-rose-600"
                       >
                         ×
                       </button>
@@ -647,41 +653,32 @@ export function BillSplitterPage() {
                       </Button>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        data-cuelume-select=""
-                        onClick={() =>
-                          updateItem(item.id, {
-                            assignedTo:
-                              item.assignedTo.length === people.length
-                                ? []
-                                : people.map((p) => p.id),
-                          })
-                        }
-                        className="rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
-                      >
-                        {item.assignedTo.length === people.length ? "None" : "All"}
-                      </button>
-                      {people.map((person) => {
-                        const selected = item.assignedTo.includes(person.id);
-                        return (
-                          <button
-                            key={person.id}
-                            type="button"
-                            onClick={() => toggleItemAssignee(item.id, person.id)}
-                            className={cn(
-                              "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-all",
-                              selected
-                                ? "border-primary bg-primary text-primary-foreground shadow-2xs"
-                                : "border-border bg-background/80 text-muted-foreground hover:text-foreground",
-                            )}
-                          >
-                            {person.name}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <ChoiceCards
+                      label="Split this item with"
+                      choices={[
+                        {
+                          id: "all",
+                          title: "Everyone",
+                          description: item.assignedTo.length === people.length ? "Clear selection" : "Share equally",
+                          icon: <Users size={20} />,
+                          selected: item.assignedTo.length === people.length,
+                          onSelect: () => updateItem(item.id, {
+                            assignedTo: item.assignedTo.length === people.length ? [] : people.map((p) => p.id),
+                          }),
+                        },
+                        ...people.map((person) => {
+                          const selected = item.assignedTo.includes(person.id);
+                          return {
+                            id: person.id,
+                            title: person.name,
+                            description: selected ? "Shares this item" : "Add to split",
+                            icon: <UserRound size={20} />,
+                            selected,
+                            onSelect: () => toggleItemAssignee(item.id, person.id),
+                          };
+                        }),
+                      ]}
+                    />
                   </motion.div>
                 ))}
               </AnimatePresence>
@@ -705,24 +702,17 @@ export function BillSplitterPage() {
                 {tipPercent}% ({formatCurrencyValue(activeTip, currency)})
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
-              {TIP_PRESETS.map((pct) => (
-                <button
-                  key={pct}
-                  type="button"
-                  data-cuelume-select=""
-                  onClick={() => setTipPercent(pct)}
-                  className={cn(
-                    "h-10 rounded-xl border text-xs font-semibold transition-colors",
-                    tipPercent === pct
-                      ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                      : "border-border bg-secondary/40 text-foreground hover:bg-secondary",
-                  )}
-                >
-                  {pct}%
-                </button>
-              ))}
-            </div>
+            <ChoiceCards
+              label="Tip presets"
+              choices={TIP_PRESETS.map((pct) => ({
+                id: pct,
+                title: `${pct}%`,
+                description: pct ? `Add ${formatCurrencyValue((activeSubtotal + (tipOnTax ? activeTax : 0)) * pct / 100, currency)}` : "Skip the tip",
+                icon: <Percent size={20} />,
+                selected: tipPercent === pct,
+                onSelect: () => setTipPercent(pct),
+              }))}
+            />
             <input
               type="range"
               aria-label="Custom tip percentage"
@@ -806,18 +796,7 @@ export function BillSplitterPage() {
               placeholder="Dinner Split"
               className="h-10 rounded-xl bg-card/90 text-base"
             />
-            <Select value={currency} onValueChange={(v) => setCurrency(v as CurrencyCode)}>
-              <SelectTrigger aria-label="Currency mobile" className="h-10 w-28 rounded-xl bg-card/90">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.values(CURRENCIES).map((c) => (
-                  <SelectItem key={c.code} value={c.code}>
-                    {c.code} ({c.symbol})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <CurrencySelect value={currency} onChange={setCurrency} />
           </div>
 
           <MobileOptionList
@@ -881,18 +860,7 @@ export function BillSplitterPage() {
               placeholder="Dinner Split"
               className="h-10 w-32 rounded-xl bg-card/85 text-sm lg:w-44"
             />
-            <Select value={currency} onValueChange={(v) => setCurrency(v as CurrencyCode)}>
-              <SelectTrigger aria-label="Currency" className="h-10 w-36 shrink-0 rounded-xl bg-card/85">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.values(CURRENCIES).map((c) => (
-                  <SelectItem key={c.code} value={c.code}>
-                    {c.code} ({c.symbol})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <CurrencySelect value={currency} onChange={setCurrency} />
           </div>
         </div>
 

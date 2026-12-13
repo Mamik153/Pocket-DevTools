@@ -385,7 +385,7 @@ export function FillPanel({ onActiveChange }: { onActiveChange?: (active: boolea
                     {field.type === "text" && field.multiline && (
                       <Textarea
                         id={`field-${field.name}`}
-                        rows={3}
+                        style={{ height: "6rem" }}
                         value={typeof val === "string" ? val : ""}
                         onChange={(e) => setFieldValue(field.name, e.target.value)}
                       />

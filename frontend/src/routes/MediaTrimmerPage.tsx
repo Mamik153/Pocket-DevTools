@@ -629,21 +629,11 @@ export function MediaTrimmerPage() {
                       </Button>
                     </div>
 
-                    <button
-                      type="button"
-                      data-cuelume-toggle=""
-                      aria-pressed={loopSelection}
-                      onClick={() => setLoopSelection((prev) => !prev)}
-                      className={cn(
-                        "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors",
-                        loopSelection
-                          ? "border-primary/40 bg-primary/10 text-primary"
-                          : "border-border bg-secondary/40 text-muted-foreground",
-                      )}
-                    >
-                      <Repeat className="h-3.5 w-3.5" />
-                      Loop Trim
-                    </button>
+                    <label className="inline-flex min-h-11 items-center gap-2 text-sm font-medium">
+                      <Repeat className="size-4" aria-hidden="true" />
+                      Loop trim
+                      <Switch checked={loopSelection} onCheckedChange={setLoopSelection} />
+                    </label>
                   </div>
 
                   {/* Interactive Waveform & Dual Trim Scrubber */}

@@ -71,7 +71,7 @@ export function Base64Page() {
             <Textarea
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              className="min-h-[180px] md:min-h-[260px] w-full max-w-full [overflow-wrap:anywhere] font-mono text-base md:text-sm"
+              className="h-[180px] md:h-[260px] w-full max-w-full [overflow-wrap:anywhere] font-mono text-base md:text-sm"
               aria-label="Base64 input"
             />
             <div className="flex flex-wrap gap-2">

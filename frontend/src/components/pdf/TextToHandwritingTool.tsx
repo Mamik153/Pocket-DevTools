@@ -1,3 +1,4 @@
+import { ChoiceCards } from "@/components/ui/choice-cards";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { play } from "cuelume";
 import {
@@ -8,6 +9,7 @@ import {
   Expand,
   FileText,
   Loader2,
+  PenLine,
   RefreshCw,
   ShieldCheck,
   Upload,
@@ -398,12 +400,11 @@ export function TextToHandwritingTool({
             <Textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
-              rows={showWorkspace ? 4 : 7}
               placeholder="Type or paste your text here. Maths works too: ∫ x² dx = x³/3 + c"
               className={
                 showWorkspace
-                  ? "rounded-xl border-border bg-card p-3 text-sm"
-                  : "min-h-44 rounded-2xl border-border bg-card p-4 text-sm sm:text-base shadow-xs"
+                  ? "h-30 rounded-xl border-border bg-card p-3 text-sm"
+                  : "h-44 rounded-2xl border-border bg-card p-4 text-sm sm:text-base shadow-xs"
               }
               aria-label="Text to convert to handwriting"
             />
@@ -647,47 +648,27 @@ export function TextToHandwritingTool({
               )}
             </div>
 
-            {/* Ink Color */}
-            <div className="space-y-2">
-              <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Ink
-              </Label>
-              <div className="flex flex-wrap items-center gap-2.5">
-                {showAsPrintedInk && (
-                  <button data-cuelume-tap=""
-                    type="button"
-                    onClick={() => setOptions((prev) => ({ ...prev, ink: "as-printed" }))}
-                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                      options.ink === "as-printed"
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background hover:bg-secondary/40"
-                    }`}
-                  >
-                    As printed
-                  </button>
-                )}
-                {(Object.keys(INK_COLORS) as Array<Exclude<InkColorId, "as-printed">>).map(
-                  (inkKey) => {
-                    const entry = INK_COLORS[inkKey];
-                    const selected = options.ink === inkKey;
-                    return (
-                      <button data-cuelume-tap=""
-                        key={inkKey}
-                        type="button"
-                        aria-label={entry.label}
-                        onClick={() => setOptions((prev) => ({ ...prev, ink: inkKey }))}
-                        className={`h-7 w-7 rounded-full border-2 transition-transform ${
-                          selected
-                            ? "scale-110 border-foreground ring-2 ring-primary/40"
-                            : "border-transparent hover:scale-105"
-                        }`}
-                        style={{ backgroundColor: entry.hex }}
-                      />
-                    );
-                  },
-                )}
-              </div>
-            </div>
+            <ChoiceCards
+              label="Ink"
+              choices={[
+                ...(showAsPrintedInk ? [{
+                  id: "as-printed",
+                  title: "As printed",
+                  description: "Keep the original colors.",
+                  selected: options.ink === "as-printed",
+                  icon: <FileText size={20} />,
+                  onSelect: () => setOptions((prev) => ({ ...prev, ink: "as-printed" })),
+                }] : []),
+                ...(Object.keys(INK_COLORS) as Array<Exclude<InkColorId, "as-printed">>).map((ink) => ({
+                  id: ink,
+                  title: INK_COLORS[ink].label,
+                  description: { blue: "Everyday notes", black: "Formal documents", green: "Annotations", red: "Corrections" }[ink],
+                  selected: options.ink === ink,
+                  icon: <PenLine size={22} color={INK_COLORS[ink].hex} />,
+                  onSelect: () => setOptions((prev) => ({ ...prev, ink })),
+                })),
+              ]}
+            />
 
             {/* Layout mode (PDF File only) */}
             {inputMode === "pdf" && (

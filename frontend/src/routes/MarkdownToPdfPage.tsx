@@ -327,7 +327,7 @@ export function MarkdownToPdfPage() {
                   setShareNotice(null);
                 }}
                 placeholder="Paste markdown..."
-                className="mt-1 min-h-56 lg:min-h-90 flex-1 resize-y font-mono text-base md:text-sm"
+                className="mt-1 h-56 lg:h-90 font-mono text-base md:text-sm"
                 aria-label="Markdown input"
               />
 

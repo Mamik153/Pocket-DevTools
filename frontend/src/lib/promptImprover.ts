@@ -396,6 +396,8 @@ export interface PromptPreset {
   id: string;
   label: string;
   badge: string;
+  description: string;
+  icons: readonly string[];
   values: PromptBuildInput;
 }
 
@@ -2328,8 +2330,10 @@ const BASE_EMPTY: Omit<PromptBuildInput, "targetTool" | "taskIntent" | "rawPromp
 export const PROMPT_PRESETS: readonly PromptPreset[] = [
   {
     id: "claude-code-auth",
-    label: "Claude Code — Bug Fix",
+    label: "Bug Fix",
     badge: "Agentic",
+    description: "Reproduce a bug, scope the fix and add a regression test.",
+    icons: ["claudecode-color", "openai", "cursor"],
     values: {
       ...BASE_EMPTY,
       targetTool: "claude-code",
@@ -2353,8 +2357,10 @@ export const PROMPT_PRESETS: readonly PromptPreset[] = [
   },
   {
     id: "cursor-file-scope",
-    label: "Cursor — File Refactor",
+    label: "File Refactor",
     badge: "IDE",
+    description: "Extract repeated code into one reusable helper.",
+    icons: ["cursor", "windsurf", "githubcopilot"],
     values: {
       ...BASE_EMPTY,
       targetTool: "cursor-windsurf",
@@ -2373,8 +2379,10 @@ export const PROMPT_PRESETS: readonly PromptPreset[] = [
   },
   {
     id: "o3-architecture",
-    label: "o3 — Architecture Audit",
+    label: "Architecture Audit",
     badge: "Reasoning",
+    description: "Compare designs for reliability under load.",
+    icons: ["openai", "gemini-color", "perplexity-color"],
     values: {
       ...BASE_EMPTY,
       targetTool: "reasoning",
@@ -2391,6 +2399,8 @@ export const PROMPT_PRESETS: readonly PromptPreset[] = [
     id: "content-launch",
     label: "Launch Announcement",
     badge: "Writing",
+    description: "Show what’s new and invite people to try it.",
+    icons: ["claude-color", "notion", "openai"],
     values: {
       ...BASE_EMPTY,
       targetTool: "claude",
@@ -2408,8 +2418,10 @@ export const PROMPT_PRESETS: readonly PromptPreset[] = [
   },
   {
     id: "midjourney-scene",
-    label: "Midjourney — Scene",
+    label: "Create a Scene",
     badge: "Visual",
+    description: "Describe lighting, framing and mood for an image.",
+    icons: ["midjourney", "stability-color", "figma-color"],
     values: {
       ...BASE_EMPTY,
       targetTool: "midjourney",
@@ -2426,6 +2438,8 @@ export const PROMPT_PRESETS: readonly PromptPreset[] = [
     id: "decompile-bad-prompt",
     label: "Fix a Bad Prompt",
     badge: "Decompile",
+    description: "Remove private details and clarify the task.",
+    icons: ["codex-color", "claude-color", "gemini-color"],
     values: {
       ...BASE_EMPTY,
       targetTool: "claude-code",

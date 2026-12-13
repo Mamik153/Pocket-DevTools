@@ -619,7 +619,7 @@ export function HandwritingToPdfTool({
                   </div>
                   <Textarea
                     id="ocr-page-text"
-                    rows={9}
+                    style={{ height: "15rem" }}
                     value={currentText}
                     onChange={(e) => updateCurrentText(e.target.value)}
                     placeholder={

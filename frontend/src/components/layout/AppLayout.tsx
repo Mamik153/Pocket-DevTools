@@ -97,7 +97,7 @@ export function AppLayout() {
 
           <footer
             className={cn(
-              "py-1.5 sm:py-2 text-center text-xs text-muted-foreground",
+              "@container py-1.5 sm:py-2 text-center text-xs text-muted-foreground",
               isHomeRoute && "hidden md:block",
             )}
           >
@@ -119,7 +119,7 @@ export function AppLayout() {
               </button>
               <span aria-hidden="true">•</span>
               <span className="hidden sm:inline">Pocket DevTools • Made with care by</span>
-              <span className="sm:hidden">Pocket DevTools • By</span>
+              <span className="sm:hidden"><span className="@max-[19rem]:hidden">Pocket DevTools • </span>By</span>
               <a
                 href="https://www.slickspender.com/"
                 target="_blank"
@@ -133,7 +133,7 @@ export function AppLayout() {
         </div>
 
         <FloatingWidgets />
-        <InstallAppButton />
+        <InstallAppButton isHomeRoute={isHomeRoute} />
       </div>
     </AppSoundContext.Provider>
     </PwaInstallProvider>

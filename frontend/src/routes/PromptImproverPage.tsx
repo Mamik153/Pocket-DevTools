@@ -33,9 +33,7 @@ import {
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -51,18 +49,10 @@ import {
   TONE_OPTIONS,
   type ComfyCheckpoint,
   type PromptBuildInput,
-  type PromptTaskIntent,
   type SessionStrategyOption,
-  type TargetToolId,
 } from "@/lib/promptImprover";
-import { cn } from "@/lib/utils";
-
-const TOOL_GROUPS = [
-  "Coding & IDE Agents",
-  "General & Reasoning LLMs",
-  "Research & Browser Agents",
-  "Image, Video, Voice & Automation",
-] as const;
+import { ChoiceCards } from "@/components/ui/choice-cards";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const DEFAULT_INPUT: PromptBuildInput = PROMPT_PRESETS[0].values;
 
@@ -205,35 +195,36 @@ export function PromptImproverPage() {
     <ToolPageLayout
       shouldScroll={true}
       title="Prompt Improver"
-      description="Route rough ideas or messy prompts into agent-ready, copy-paste prompts tailored for Claude Code, Codex, Cursor, o3, Gemini, Midjourney, and more — with anti-pattern diagnostics and credential scrubbing."
+      description="Turn a rough idea into a clear prompt for your AI tool."
     >
-      {/* ── Quick Presets Strip ──────────────────────────────────────── */}
-      <div className="max-w-7xl mx-auto mb-4 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mr-1">
-          Presets:
-        </span>
-        {PROMPT_PRESETS.map((preset) => {
-          const isActive = activePresetId === preset.id;
-          return (
-            <button
-              key={preset.id}
-              type="button"
-              data-cuelume-tap=""
-              onClick={() => onApplyPreset(preset.id)}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-                isActive
-                  ? "border-primary bg-primary/15 text-primary"
-                  : "border-border/70 bg-card/80 text-muted-foreground hover:bg-secondary hover:text-foreground",
-              )}
-            >
-              <span>{preset.label}</span>
-              <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-secondary-foreground">
-                {preset.badge}
+      <div className="mb-4">
+        <ChoiceCards
+          featured
+          label="Presets"
+          choices={PROMPT_PRESETS.map((preset) => ({
+            id: preset.id,
+            title: preset.label,
+            badge: preset.badge,
+            description: preset.description,
+            selected: activePresetId === preset.id,
+            onSelect: () => onApplyPreset(preset.id),
+            icon: (
+              <span className="flex -space-x-2">
+                {preset.icons.map((icon) => (
+                  <img
+                    key={icon}
+                    src={`/icons/brands/${icon}.svg`}
+                    alt=""
+                    width={36}
+                    height={36}
+                    draggable={false}
+                    className="size-9 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xs"
+                  />
+                ))}
               </span>
-            </button>
-          );
-        })}
+            ),
+          }))}
+        />
       </div>
 
       <section className="grid min-w-0 gap-4 lg:grid-cols-12 max-w-7xl mx-auto items-start">
@@ -249,10 +240,6 @@ export function PromptImproverPage() {
                 Clear
               </Button>
             </div>
-            <CardDescription>
-              Pick your target AI agent or model. Output updates live with
-              tool-native structure and zero leaked framework filler.
-            </CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-4">
@@ -262,33 +249,13 @@ export function PromptImproverPage() {
                 <FieldLabel htmlFor="prompt-improver-tool">
                   Target AI tool
                 </FieldLabel>
-                <Select
+                <SearchSelect
+                  id="prompt-improver-tool"
+                  label="Target AI tool"
+                  options={TARGET_TOOL_OPTIONS}
                   value={form.targetTool}
-                  onValueChange={(v) => updateField("targetTool", v as TargetToolId)}
-                >
-                  <SelectTrigger
-                    id="prompt-improver-tool"
-                    aria-label="Target AI tool"
-                  >
-                    <SelectValue placeholder="Select target tool" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {TOOL_GROUPS.map((group) => (
-                      <SelectGroup key={group}>
-                        <SelectLabel className="text-xs uppercase tracking-wider text-muted-foreground">
-                          {group}
-                        </SelectLabel>
-                        {TARGET_TOOL_OPTIONS.filter(
-                          (item) => item.group === group,
-                        ).map((item) => (
-                          <SelectItem key={item.id} value={item.id}>
-                            {item.label}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={(id) => updateField("targetTool", id)}
+                />
                 <FieldDescription>{selectedTool.shortHint}</FieldDescription>
               </Field>
 
@@ -296,26 +263,13 @@ export function PromptImproverPage() {
                 <FieldLabel htmlFor="prompt-improver-intent">
                   Task mode
                 </FieldLabel>
-                <Select
+                <SearchSelect
+                  id="prompt-improver-intent"
+                  label="Task mode"
                   value={form.taskIntent}
-                  onValueChange={(v) =>
-                    updateField("taskIntent", v as PromptTaskIntent)
-                  }
-                >
-                  <SelectTrigger
-                    id="prompt-improver-intent"
-                    aria-label="Task mode"
-                  >
-                    <SelectValue placeholder="Select task mode" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {TASK_INTENT_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.id} value={opt.id}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  options={TASK_INTENT_OPTIONS}
+                  onChange={(id) => updateField("taskIntent", id)}
+                />
                 <FieldDescription>
                   {
                     TASK_INTENT_OPTIONS.find((o) => o.id === form.taskIntent)
@@ -345,7 +299,7 @@ export function PromptImproverPage() {
                       ? "Describe the main subject and action clearly"
                       : "Describe the concrete task or outcome you want"
                 }
-                className="min-h-[120px] font-mono text-sm"
+                className="h-[120px] font-mono text-sm"
                 aria-label="Objective — raw prompt input"
               />
             </Field>
@@ -410,7 +364,7 @@ export function PromptImproverPage() {
                           ? "e.g. React 19, TypeScript strict, Tailwind v4"
                           : "e.g. Exact current error, stack trace, or existing behavior"
                     }
-                    className="min-h-[70px] font-mono text-sm"
+                    className="h-[70px] font-mono text-sm"
                   />
                 </Field>
 
@@ -423,7 +377,7 @@ export function PromptImproverPage() {
                     value={form.targetState}
                     onChange={(e) => updateField("targetState", e.target.value)}
                     placeholder="e.g. Unit tests pass, returns 401 on expired JWT, npm run build succeeds"
-                    className="min-h-[70px] font-mono text-sm"
+                    className="h-[70px] font-mono text-sm"
                   />
                 </Field>
 
@@ -438,7 +392,7 @@ export function PromptImproverPage() {
                       updateField("forbiddenActions", e.target.value)
                     }
                     placeholder="One per line, e.g. package.json, .env, DB schema"
-                    className="min-h-[68px] font-mono text-sm"
+                    className="h-[68px] font-mono text-sm"
                   />
                 </Field>
 
@@ -633,27 +587,20 @@ export function PromptImproverPage() {
 
                 <Field>
                   <FieldLabel htmlFor="prompt-improver-tone">Tone</FieldLabel>
-                  <Select
-                    value={toneSelectValue || "__none__"}
-                    onValueChange={(v) => {
-                      const next = v === "__none__" ? "" : v;
+                  <SearchSelect
+                    id="prompt-improver-tone"
+                    label="Tone"
+                    value={toneSelectValue}
+                    options={[
+                      { id: "", label: "Auto / Not specified" },
+                      ...TONE_OPTIONS.map(({ value, label }) => ({ id: value, label })),
+                    ]}
+                    onChange={(next) => {
                       setToneSelectValue(next);
                       if (next !== "custom") setCustomToneInput("");
                       setActivePresetId(null);
                     }}
-                  >
-                    <SelectTrigger id="prompt-improver-tone" aria-label="Tone">
-                      <SelectValue placeholder="Auto / optional" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="__none__">Auto / Not specified</SelectItem>
-                      {TONE_OPTIONS.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  />
                   {toneSelectValue === "custom" && (
                     <Input
                       value={customToneInput}
@@ -726,7 +673,7 @@ export function PromptImproverPage() {
                           updateField("memoryContext", e.target.value)
                         }
                         placeholder="Prior stack decisions, locked conventions, or what was already tried & failed (one per line)"
-                        className="min-h-[72px] font-mono text-sm"
+                        className="h-[72px] font-mono text-sm"
                       />
                     </Field>
                   )}
@@ -742,7 +689,7 @@ export function PromptImproverPage() {
                         updateField("constraints", e.target.value)
                       }
                       placeholder="Soft phrasing like 'avoid X' is automatically upgraded to MUST / NEVER"
-                      className="min-h-[76px] font-mono text-sm"
+                      className="h-[76px] font-mono text-sm"
                     />
                   </Field>
 
@@ -763,7 +710,7 @@ export function PromptImproverPage() {
                           ? "Foreground, midground, background details"
                           : "Paste source text, logs, or data (placed before query for Claude/Gemini)"
                       }
-                      className="min-h-[76px] font-mono text-sm"
+                      className="h-[76px] font-mono text-sm"
                     />
                   </Field>
 
@@ -780,7 +727,7 @@ export function PromptImproverPage() {
                             updateField("examples", e.target.value)
                           }
                           placeholder="Input/output pairs when exact format matters"
-                          className="min-h-[72px] font-mono text-sm"
+                          className="h-[72px] font-mono text-sm"
                         />
                       </Field>
 
@@ -922,7 +869,7 @@ export function PromptImproverPage() {
                   value={outputText}
                   readOnly
                   placeholder="Your paste-ready prompt will appear here..."
-                  className="min-h-[430px] font-mono text-sm leading-relaxed"
+                  className="h-[430px] font-mono text-sm leading-relaxed"
                   aria-label="Improved prompt output"
                 />
               </Field>
@@ -1040,7 +987,7 @@ export function PromptImproverPage() {
           <Textarea
             value={outputText}
             readOnly
-            className="min-h-[58dvh] font-mono text-sm"
+            className="h-[58dvh] font-mono text-sm"
             aria-label="Improved prompt drawer output"
           />
         </div>

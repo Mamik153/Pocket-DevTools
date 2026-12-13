@@ -1,4 +1,6 @@
-import { Lock, Unlock } from "lucide-react";
+import { ChoiceCards } from "@/components/ui/choice-cards";
+import { SearchSelect } from "@/components/ui/search-select";
+import { Lock, Unlock, FileDown, SlidersHorizontal, HardDrive, Scaling } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { NumberInput } from "@/components/ui/number-input";
 import { Switch } from "@/components/ui/switch";
@@ -68,7 +70,7 @@ export function ImageCompressOptions({
       )}
     >
       {/* 1. Compression Target Selector */}
-      <div className="space-y-2.5">
+      <div className="min-w-0 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <Label className="text-sm font-semibold">Compression Target</Label>
           {isTargetMode && settings.resize.mode === "original" && (
@@ -78,58 +80,35 @@ export function ImageCompressOptions({
           )}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2" data-cuelume-theme="bubble">
-          {QUICK_SIZE_PRESETS.map((preset) => {
-            const active = settings.sizePreset === preset.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                data-cuelume-select=""
-                aria-pressed={active}
-                onClick={() => onChange({ sizePreset: preset.id })}
-                className={cn(
-                  "rounded-xl border px-3 py-2 text-xs font-semibold transition-all text-center",
-                  active
-                    ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                    : "border-border bg-secondary/35 text-foreground hover:bg-secondary/70",
-                )}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
-
-          <button
-            type="button"
-            data-cuelume-select=""
-            aria-pressed={settings.sizePreset === "custom"}
-            onClick={() => onChange({ sizePreset: "custom" })}
-            className={cn(
-              "rounded-xl border px-3 py-2 text-xs font-semibold transition-all text-center",
-              settings.sizePreset === "custom"
-                ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                : "border-border bg-secondary/35 text-foreground hover:bg-secondary/70",
-            )}
-          >
-            Custom size
-          </button>
-
-          <button
-            type="button"
-            data-cuelume-select=""
-            aria-pressed={settings.sizePreset === "manual"}
-            onClick={() => onChange({ sizePreset: "manual" })}
-            className={cn(
-              "col-span-2 sm:col-span-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all text-center",
-              settings.sizePreset === "manual"
-                ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                : "border-border bg-secondary/35 text-foreground hover:bg-secondary/70",
-            )}
-          >
-            Manual Quality %
-          </button>
-        </div>
+        <ChoiceCards
+          label="File size presets"
+          choices={[
+            ...QUICK_SIZE_PRESETS.map((preset) => ({
+              id: preset.id,
+              title: preset.label,
+              description: { "2mb": "Larger uploads", "1mb": "Email attachments", "500kb": "Small web images" }[preset.id],
+              icon: <FileDown size={20} />,
+              selected: settings.sizePreset === preset.id,
+              onSelect: () => onChange({ sizePreset: preset.id }),
+            })),
+            {
+              id: "custom",
+              title: "Custom size",
+              description: "Enter a limit in KB or MB.",
+              icon: <HardDrive size={20} />,
+              selected: settings.sizePreset === "custom",
+              onSelect: () => onChange({ sizePreset: "custom" }),
+            },
+            {
+              id: "manual",
+              title: "Manual quality",
+              description: "Set the quality yourself.",
+              icon: <SlidersHorizontal size={20} />,
+              selected: settings.sizePreset === "manual",
+              onSelect: () => onChange({ sizePreset: "manual" }),
+            },
+          ]}
+        />
 
         {settings.sizePreset === "custom" && (
           <div className="flex items-center gap-2 pt-1">
@@ -218,7 +197,7 @@ export function ImageCompressOptions({
       </div>
 
       {/* 2. Resolution / Resize & Format */}
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <div className="space-y-2.5">
           <Label className="text-sm font-semibold">Resolution / Resize</Label>
 
@@ -252,35 +231,20 @@ export function ImageCompressOptions({
 
           {settings.resize.mode === "dimensions" && (
             <div className="space-y-3 pt-1">
-              <div className="flex flex-wrap gap-1.5">
-                {DIMENSION_PRESETS.map((preset) => {
-                  const active =
-                    settings.resize.width === preset.maxWidth &&
-                    settings.resize.height === preset.maxHeight &&
-                    settings.resize.lockAspectRatio;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() =>
-                        updateResize({
-                          width: preset.maxWidth,
-                          height: preset.maxHeight,
-                          lockAspectRatio: true,
-                        })
-                      }
-                      className={cn(
-                        "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
-                        active
-                          ? "border-primary/50 bg-primary/10 text-primary"
-                          : "border-border bg-secondary/30 text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
-              </div>
+              <SearchSelect
+                label="Image dimensions"
+                placeholder="Choose a size preset"
+                options={DIMENSION_PRESETS}
+                value={DIMENSION_PRESETS.find((preset) =>
+                  settings.resize.lockAspectRatio &&
+                  settings.resize.width === preset.maxWidth &&
+                  settings.resize.height === preset.maxHeight,
+                )?.id}
+                onChange={(id) => {
+                  const preset = DIMENSION_PRESETS.find((item) => item.id === id);
+                  if (preset) updateResize({ width: preset.maxWidth, height: preset.maxHeight, lockAspectRatio: true });
+                }}
+              />
 
               <div className="flex items-center gap-2">
                 <input
@@ -344,28 +308,17 @@ export function ImageCompressOptions({
 
           {settings.resize.mode === "percentage" && (
             <div className="space-y-2.5 pt-1">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex gap-1.5">
-                  {SCALE_PERCENT_PRESETS.map((pct) => (
-                    <button
-                      key={pct}
-                      type="button"
-                      onClick={() => updateResize({ percentage: pct })}
-                      className={cn(
-                        "rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors",
-                        settings.resize.percentage === pct
-                          ? "border-primary/50 bg-primary/10 text-primary"
-                          : "border-border bg-secondary/30 text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {pct}%
-                    </button>
-                  ))}
-                </div>
-                <span className="font-mono text-xs font-semibold tabular-nums">
-                  {settings.resize.percentage}%
-                </span>
-              </div>
+              <ChoiceCards
+                label={`Scale to ${settings.resize.percentage}%`}
+                choices={SCALE_PERCENT_PRESETS.map((pct) => ({
+                  id: pct,
+                  title: `${pct}%`,
+                  icon: <Scaling size={20} />,
+                  description: { 25: "Quarter size", 50: "Half size", 75: "Three-quarter size" }[pct],
+                  selected: settings.resize.percentage === pct,
+                  onSelect: () => updateResize({ percentage: pct }),
+                }))}
+              />
               <input
                 type="range"
                 aria-label="Scale percentage"

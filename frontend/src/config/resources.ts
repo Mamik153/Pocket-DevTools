@@ -58,6 +58,7 @@ export const resourceSections: ResourceSection[] = [
       { name: "freeCodeCamp", href: "https://www.freecodecamp.org/" },
       { name: "Refactoring.Guru", href: "https://refactoring.guru/" },
       { name: "System Design Primer", href: "https://github.com/donnemartin/system-design-primer" },
+      { name: "Attention Is All You Need", href: "https://arxiv.org/pdf/1706.03762v7" }
     ],
   },
 ];

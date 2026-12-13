@@ -216,7 +216,7 @@ export function UrlShortenerPage() {
               <Textarea
                 value={latestShortUrl}
                 readOnly
-                className="min-h-[84px] font-mono text-sm"
+                className="h-[84px] font-mono text-sm"
                 aria-label="Latest short URL"
                 placeholder="Shortened URL will appear here…"
               />

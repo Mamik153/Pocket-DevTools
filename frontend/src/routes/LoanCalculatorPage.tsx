@@ -1,13 +1,20 @@
+import { CurrencySelect } from "@/components/common/CurrencySelect";
+import { ChoiceCards } from "@/components/ui/choice-cards";
 import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { play } from "cuelume";
 import {
   Calculator,
+  Car,
+  ChartNoAxesCombined,
   ChevronDown,
   ChevronUp,
   Download,
+  House,
   PiggyBank,
   Sparkles,
+  Sprout,
+  Wallet,
 } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
@@ -246,32 +253,21 @@ export function LoanCalculatorPage() {
               <CardTitle className="flex items-center gap-2 text-base">
                 <Calculator className="h-4 w-4 text-primary" /> Loan Parameters
               </CardTitle>
-              <div className="flex flex-wrap gap-1.5" data-cuelume-theme="bubble">
-                <button
-                  type="button"
-                  data-cuelume-select=""
-                  onClick={() => applyLoanPreset(400000, 6.5, 30, 0)}
-                  className="rounded-full border border-border/70 bg-secondary/40 px-2.5 py-1 text-[11px] font-medium hover:bg-secondary"
-                >
-                  Home
-                </button>
-                <button
-                  type="button"
-                  data-cuelume-select=""
-                  onClick={() => applyLoanPreset(35000, 7.2, 5, 0)}
-                  className="rounded-full border border-border/70 bg-secondary/40 px-2.5 py-1 text-[11px] font-medium hover:bg-secondary"
-                >
-                  Auto
-                </button>
-                <button
-                  type="button"
-                  data-cuelume-select=""
-                  onClick={() => applyLoanPreset(15000, 11.5, 3, 0)}
-                  className="rounded-full border border-border/70 bg-secondary/40 px-2.5 py-1 text-[11px] font-medium hover:bg-secondary"
-                >
-                  Personal
-                </button>
-              </div>
+              <ChoiceCards
+                label="Loan presets"
+                choices={[
+                  { name: "Home", amount: 400000, rate: 6.5, years: 30, Icon: House },
+                  { name: "Auto", amount: 35000, rate: 7.2, years: 5, Icon: Car },
+                  { name: "Personal", amount: 15000, rate: 11.5, years: 3, Icon: Wallet },
+                ].map(({ name, amount, rate, years, Icon }) => ({
+                  id: name,
+                  title: name,
+                  description: `${formatCurrencyValue(amount, currency)} at ${rate}% for ${years} years`,
+                  icon: <Icon size={20} />,
+                  selected: principal === amount && loanRate === rate && tenureUnit === "years" && tenureValue === years && !extraPrepayment,
+                  onSelect: () => applyLoanPreset(amount, rate, years),
+                }))}
+              />
             </div>
           </CardHeader>
           <CardContent className="space-y-5">
@@ -627,24 +623,20 @@ export function LoanCalculatorPage() {
               <CardTitle className="flex items-center gap-2 text-base">
                 <PiggyBank className="h-4 w-4 text-primary" /> Investment Plan
               </CardTitle>
-              <div className="flex gap-1.5" data-cuelume-theme="bubble">
-                <button
-                  type="button"
-                  data-cuelume-select=""
-                  onClick={() => applyCompoundPreset(10000, 500, 9, 15)}
-                  className="rounded-full border border-border/70 bg-secondary/40 px-2.5 py-1 text-[11px] font-medium hover:bg-secondary"
-                >
-                  Index Fund
-                </button>
-                <button
-                  type="button"
-                  data-cuelume-select=""
-                  onClick={() => applyCompoundPreset(25000, 1000, 11, 20)}
-                  className="rounded-full border border-border/70 bg-secondary/40 px-2.5 py-1 text-[11px] font-medium hover:bg-secondary"
-                >
-                  Wealth 20Y
-                </button>
-              </div>
+              <ChoiceCards
+                label="Investment presets"
+                choices={[
+                  { name: "Index Fund", initial: 10000, monthly: 500, rate: 9, years: 15, Icon: Sprout },
+                  { name: "Wealth 20Y", initial: 25000, monthly: 1000, rate: 11, years: 20, Icon: ChartNoAxesCombined },
+                ].map(({ name, initial, monthly, rate, years, Icon }) => ({
+                  id: name,
+                  title: name,
+                  description: `${formatCurrencyValue(monthly, currency)} monthly at ${rate}% for ${years} years`,
+                  icon: <Icon size={20} />,
+                  selected: initialDeposit === initial && contribution === monthly && contributionFreq === "monthly" && compoundRate === rate && compoundYears === years,
+                  onSelect: () => applyCompoundPreset(initial, monthly, rate, years),
+                }))}
+              />
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -905,18 +897,7 @@ export function LoanCalculatorPage() {
         <div className="md:hidden space-y-4">
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/75 bg-card/90 px-3.5 py-2.5">
             <span className="text-xs font-semibold text-muted-foreground">Display Currency</span>
-            <Select value={currency} onValueChange={(v) => setCurrency(v as CurrencyCode)}>
-              <SelectTrigger aria-label="Currency mobile" className="h-9 w-36 rounded-xl">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.values(CURRENCIES).map((c) => (
-                  <SelectItem key={c.code} value={c.code}>
-                    {c.code} ({c.symbol})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <CurrencySelect value={currency} onChange={setCurrency} />
           </div>
 
           <MobileOptionList
@@ -969,18 +950,7 @@ export function LoanCalculatorPage() {
             })}
           </div>
 
-          <Select value={currency} onValueChange={(v) => setCurrency(v as CurrencyCode)}>
-            <SelectTrigger aria-label="Currency" className="h-10 w-48 rounded-xl bg-card/85">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.values(CURRENCIES).map((c) => (
-                <SelectItem key={c.code} value={c.code}>
-                  {c.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <CurrencySelect value={currency} onChange={setCurrency} />
         </div>
 
         {/* Desktop Content */}
@@ -999,18 +969,7 @@ export function LoanCalculatorPage() {
         title={mobileOpenMode === "loan" ? "Loan & EMI" : "Compound Interest"}
         backLabel="Calculators"
         rightAction={
-          <Select value={currency} onValueChange={(v) => setCurrency(v as CurrencyCode)}>
-            <SelectTrigger aria-label="Currency drawer" className="h-8 w-24 rounded-full text-xs">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.values(CURRENCIES).map((c) => (
-                <SelectItem key={c.code} value={c.code}>
-                  {c.code}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <CurrencySelect value={currency} onChange={setCurrency} />
         }
       >
         {mobileOpenMode === "loan" ? renderLoanSection() : renderCompoundSection()}

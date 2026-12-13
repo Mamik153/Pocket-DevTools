@@ -152,7 +152,7 @@ export function MobileInstallActionButton({
           aria-expanded={installMode !== "native" ? showSafariModal : undefined}
           onClick={() => void handleClick()}
           whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
-          className="inline-flex h-11 min-w-11 items-center justify-center rounded-full border border-blue-400/50 bg-gradient-to-b from-blue-500 via-blue-600 to-blue-700 px-[14px] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_10px_24px_-6px_rgba(37,99,235,0.6)] transition-shadow active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="inline-flex h-11 min-w-11 items-center justify-center rounded-full border border-blue-400/50 bg-gradient-to-b from-blue-500 via-blue-600 to-blue-700 px-[13px] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_10px_24px_-6px_rgba(37,99,235,0.6)] transition-shadow active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
           <motion.span
@@ -229,7 +229,7 @@ export function MobileInstallActionButton({
   );
 }
 
-export function InstallAppButton() {
+export function InstallAppButton({ isHomeRoute }: { isHomeRoute: boolean }) {
   const { canShow, installMode, promptInstall, dismiss } = usePwaInstall();
   const [showSafariGuide, setShowSafariGuide] = useState(false);
   const prefersReducedMotion = useReducedMotion();
@@ -265,6 +265,14 @@ export function InstallAppButton() {
 
   return (
     <>
+      {/* Home has its own install action beside search. Stay outside the scrolling tool panel. */}
+      {!isHomeRoute && (
+        <MobileInstallActionButton
+          expanded={false}
+          className="floating-install fixed right-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 flex md:hidden"
+        />
+      )}
+
       {/* Desktop: compact dismissable glass pill */}
       <div
         data-cuelume-theme="bubble"

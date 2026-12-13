@@ -387,7 +387,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
                   value={toonResult}
                   readOnly
                   className={cn(
-                    "min-h-[388px] font-mono text-sm",
+                    "h-[388px] font-mono text-sm",
                     !toonResult ? "opacity-70" : null,
                   )}
                   aria-label="TOON output"
@@ -579,7 +579,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
             value={toonResult}
             readOnly
             className={cn(
-              "min-h-[60dvh] font-mono text-base",
+              "h-[60dvh] font-mono text-base",
               !toonResult ? "opacity-70" : null,
             )}
             aria-label="TOON drawer output"

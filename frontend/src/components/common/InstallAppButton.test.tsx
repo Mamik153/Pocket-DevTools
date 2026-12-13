@@ -36,22 +36,24 @@ beforeEach(() => {
 describe("InstallAppButton", () => {
   it("renders nothing when running from webapp or dismissed (canShow=false)", () => {
     mockHookState.canShow = false;
-    expect(renderToStaticMarkup(<InstallAppButton />)).toBe("");
+    expect(renderToStaticMarkup(<InstallAppButton isHomeRoute={false} />)).toBe("");
     expect(renderToStaticMarkup(<MobileInstallActionButton expanded />)).toBe("");
   });
 
-  it("renders desktop dismissable 'Install as app' pill without a floating mobile button", () => {
-    const html = renderToStaticMarkup(<InstallAppButton />);
+  it("keeps the desktop pill without duplicating the home search bar's mobile action", () => {
+    const html = renderToStaticMarkup(<InstallAppButton isHomeRoute />);
     expect(html).toContain("Install as app");
     expect(html).toContain("Dismiss install prompt");
     expect(html).toContain("hidden md:flex");
-    expect(html).not.toContain("bottom-10");
+    expect(html).not.toContain('aria-label="Install"');
   });
 
-  it("supports an inline mobile action without covering tool content", () => {
-    const html = renderToStaticMarkup(<MobileInstallActionButton expanded={false} className="md:hidden" />);
+  it("floats the compact mobile action above the bottom right safe area on inner routes", () => {
+    const html = renderToStaticMarkup(<InstallAppButton isHomeRoute={false} />);
     expect(html).toContain('aria-label="Install"');
-    expect(html).not.toContain("bottom-10");
+    expect(html).toContain('data-expanded="false"');
+    expect(html).toContain("fixed right-4");
+    expect(html).toContain("safe-area-inset-bottom");
     expect(html).toContain("md:hidden");
   });
 });

@@ -59,13 +59,23 @@ const SCROLL_THRESHOLD = 40;
 
 type CategoryFilter = "all" | Category["id"];
 
+const categoryDescriptions: Record<CategoryFilter, string> = {
+  all: "Explore every tool",
+  docs: "Edit & convert files",
+  media: "Images, audio & video",
+  code: "JSON, prompts & regex",
+  finance: "Split bills & plan loans",
+  security: "Passwords & IDs",
+  web: "QR, URLs & time",
+};
+
 const sectionStyles = {
-  docs: { shortLabel: "PDF & Docs", icon: FileStack, pillIconBg: iconTints.blue, browseGradient: "from-sky-50 to-blue-100/70 border-blue-200/70" },
-  media: { shortLabel: "Media", icon: ImageIcon, pillIconBg: iconTints.orange, browseGradient: "from-amber-50 to-orange-100/70 border-orange-200/70" },
-  code: { shortLabel: "Code & AI", icon: Braces, pillIconBg: iconTints.violet, browseGradient: "from-violet-50 to-purple-100/70 border-violet-200/70" },
-  finance: { shortLabel: "Finance", icon: Calculator, pillIconBg: iconTints.amber, browseGradient: "from-amber-50 to-yellow-100/70 border-amber-200/70" },
-  security: { shortLabel: "Security", icon: Shield, pillIconBg: iconTints.emerald, browseGradient: "from-emerald-50 to-teal-100/70 border-emerald-200/70" },
-  web: { shortLabel: "Utilities", icon: Wrench, pillIconBg: iconTints.sky, browseGradient: "from-cyan-50 to-sky-100/70 border-sky-200/70" },
+  docs: { shortLabel: "PDF & Docs", icon: FileStack, categoryIconBg: iconTints.blue, browseGradient: "from-sky-50 to-blue-100/70 border-blue-200/70" },
+  media: { shortLabel: "Media", icon: ImageIcon, categoryIconBg: iconTints.orange, browseGradient: "from-amber-50 to-orange-100/70 border-orange-200/70" },
+  code: { shortLabel: "Code & AI", icon: Braces, categoryIconBg: iconTints.violet, browseGradient: "from-violet-50 to-purple-100/70 border-violet-200/70" },
+  finance: { shortLabel: "Finance", icon: Calculator, categoryIconBg: iconTints.amber, browseGradient: "from-amber-50 to-yellow-100/70 border-amber-200/70" },
+  security: { shortLabel: "Security", icon: Shield, categoryIconBg: iconTints.emerald, browseGradient: "from-emerald-50 to-teal-100/70 border-emerald-200/70" },
+  web: { shortLabel: "Utilities", icon: Wrench, categoryIconBg: iconTints.sky, browseGradient: "from-cyan-50 to-sky-100/70 border-sky-200/70" },
 };
 
 const TOOL_SECTIONS = categories.map((section) => ({ ...section, ...sectionStyles[section.id] }));
@@ -75,21 +85,21 @@ const CATEGORY_FILTERS: Array<{
   label: string;
   shortLabel: string;
   icon: LucideIcon;
-  pillIconBg: string;
+  categoryIconBg: string;
 }> = [
   {
     id: "all",
     label: "All Tools",
     shortLabel: "All",
     icon: LayoutGrid,
-    pillIconBg: "bg-slate-800 text-white",
+    categoryIconBg: "bg-slate-800 text-white",
   },
   ...TOOL_SECTIONS.map((section) => ({
     id: section.id,
     label: section.title,
     shortLabel: section.shortLabel,
     icon: section.icon,
-    pillIconBg: section.pillIconBg,
+    categoryIconBg: section.categoryIconBg,
   })),
 ];
 
@@ -500,27 +510,28 @@ export function HomePage() {
           handleInstallScroll(e.currentTarget);
         }}
       >
-        {/* Mobile Top Scrollable Category Pills (App Store style) */}
+        {/* Mobile category cards (App Store style) */}
         <div className="md:hidden">
           <div
             ref={filtersRef}
             role="tablist"
             aria-label="Filter tools by section"
-            className="flex items-center gap-2 mb-4 overflow-x-auto hide-scrollbar px-4 scroll-px-4 py-1 scroll-fade-x"
+            className="flex snap-x snap-mandatory items-stretch gap-2.5 mb-4 overflow-x-auto hide-scrollbar px-4 scroll-px-4 py-1 scroll-fade-x"
           >
             {CATEGORY_FILTERS.map((filter) => {
               const isActive = activeCategory === filter.id;
-              const PillIcon = filter.icon;
+              const CategoryIcon = filter.icon;
               return (
                 <button
                   key={filter.id}
                   type="button"
                   role="tab"
+                  aria-label={filter.shortLabel}
                   aria-selected={isActive}
                   data-cuelume-tap=""
                   onClick={() => setActiveCategory(filter.id)}
                   className={cn(
-                    "inline-flex shrink-0 items-center min-h-11 gap-2 whitespace-nowrap rounded-full border pl-1.5 pr-3.5 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "inline-flex shrink-0 snap-start items-center min-h-14 gap-2 whitespace-nowrap rounded-2xl border px-2.5 py-2 text-left text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isActive
                       ? "border-primary/40 bg-primary/10 text-primary shadow-xs"
                       : "border-border/70 bg-card/90 text-foreground hover:bg-secondary/60",
@@ -528,13 +539,16 @@ export function HomePage() {
                 >
                   <span
                     className={cn(
-                      "flex h-6 w-6 items-center justify-center rounded-full shadow-2xs",
-                      filter.pillIconBg,
+                      "flex size-8 items-center justify-center rounded-xl shadow-2xs",
+                      filter.categoryIconBg,
                     )}
                   >
-                    <PillIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <CategoryIcon className="size-4" aria-hidden="true" />
                   </span>
-                  <span>{filter.shortLabel}</span>
+                  <span>
+                    {filter.shortLabel}
+                    <span className="block text-[11px] font-normal text-muted-foreground">{categoryDescriptions[filter.id]}</span>
+                  </span>
                 </button>
               );
             })}
@@ -837,7 +851,7 @@ export function HomePage() {
                             target="_blank"
                             rel="noreferrer"
                             data-cuelume-tap=""
-                            className="group flex h-full min-h-[82px] flex-col justify-between rounded-2xl border border-border/75 bg-card/90 p-3 shadow-xs transition-all active:scale-[0.97] hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="group relative flex h-full min-h-[82px] flex-col justify-between rounded-2xl border border-border/75 bg-card/90 p-3 shadow-xs transition-all active:scale-[0.97] hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <ResourceIconBox name={link.name} href={link.href} tone={tone} enabled={loadResourceIcons} />
@@ -1120,7 +1134,7 @@ export function HomePage() {
                                 <span
                                   className={cn(
                                     "ml-auto flex h-9 w-9 items-center justify-center rounded-xl shadow-xs",
-                                    section.pillIconBg,
+                                    section.categoryIconBg,
                                   )}
                                 >
                                   <SectionIcon className="h-4.5 w-4.5" aria-hidden="true" />

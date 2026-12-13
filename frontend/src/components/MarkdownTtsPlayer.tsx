@@ -1,3 +1,4 @@
+import { SearchSelect } from "@/components/ui/search-select";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -25,12 +26,12 @@ import type { UseMarkdownTtsResult } from "@/hooks/useMarkdownTts";
 import { cn } from "@/lib/utils";
 
 const TTS_RATES = [
-  { value: "0.75", label: "0.75x" },
-  { value: "1", label: "1x" },
-  { value: "1.25", label: "1.25x" },
-  { value: "1.5", label: "1.5x" },
-  { value: "1.75", label: "1.75x" },
-  { value: "2", label: "2x" },
+  { id: "0.75", label: "0.75x" },
+  { id: "1", label: "1x" },
+  { id: "1.25", label: "1.25x" },
+  { id: "1.5", label: "1.5x" },
+  { id: "1.75", label: "1.75x" },
+  { id: "2", label: "2x" },
 ] as const;
 
 const PILL_EQ_BARS = 4;
@@ -270,24 +271,13 @@ export function MarkdownTtsDynamicIsland({
                 <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
 
-              <Select
+              <SearchSelect
+                label="Speech speed"
                 value={String(tts.rate)}
-                onValueChange={(val) => tts.setRate(Number(val))}
-              >
-                <SelectTrigger
-                  aria-label="Speech speed"
-                  className="h-7 w-12 rounded-full border-border/60 bg-secondary/70 px-1.5 text-[11px] font-semibold sm:w-[3.6rem] sm:px-2"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="z-[70]">
-                  {TTS_RATES.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                options={TTS_RATES}
+                onChange={(rate) => tts.setRate(Number(rate))}
+                className="min-h-8 w-14 shrink-0 gap-0 rounded-lg bg-secondary/70 px-1 py-1 text-[11px] font-semibold"
+              />
 
               <Popover>
                 <PopoverTrigger asChild>

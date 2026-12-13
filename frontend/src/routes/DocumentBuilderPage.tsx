@@ -470,7 +470,7 @@ export function DocumentBuilderPage() {
                 <Textarea
                   value={invoice.fromAddress}
                   onChange={(e) => setInvoice((p) => ({ ...p, fromAddress: e.target.value }))}
-                  rows={2}
+                  style={{ height: "5rem" }}
                   placeholder="Business address"
                   className="rounded-xl text-base md:text-sm"
                 />
@@ -495,7 +495,7 @@ export function DocumentBuilderPage() {
                 <Textarea
                   value={invoice.toAddress}
                   onChange={(e) => setInvoice((p) => ({ ...p, toAddress: e.target.value }))}
-                  rows={2}
+                  style={{ height: "5rem" }}
                   placeholder="Client address"
                   className="rounded-xl text-base md:text-sm"
                 />
@@ -636,14 +636,14 @@ export function DocumentBuilderPage() {
               <Textarea
                 value={invoice.paymentDetails}
                 onChange={(e) => setInvoice((p) => ({ ...p, paymentDetails: e.target.value }))}
-                rows={2}
+                style={{ height: "5rem" }}
                 placeholder="Payment instructions (ACH, wire, UPI...)"
                 className="rounded-xl text-base md:text-sm"
               />
               <Textarea
                 value={invoice.notes}
                 onChange={(e) => setInvoice((p) => ({ ...p, notes: e.target.value }))}
-                rows={2}
+                style={{ height: "5rem" }}
                 placeholder="Footer note"
                 className="rounded-xl text-base md:text-sm"
               />
@@ -841,7 +841,7 @@ export function DocumentBuilderPage() {
               <Textarea
                 value={receipt.footerNote}
                 onChange={(e) => setReceipt((p) => ({ ...p, footerNote: e.target.value }))}
-                rows={2}
+                style={{ height: "5rem" }}
                 placeholder="Thank you note"
                 className="rounded-xl text-base md:text-sm"
               />
@@ -899,7 +899,7 @@ export function DocumentBuilderPage() {
               <Textarea
                 value={resume.summary}
                 onChange={(e) => setResume((p) => ({ ...p, summary: e.target.value }))}
-                rows={3}
+                style={{ height: "6rem" }}
                 placeholder="Brief professional summary..."
                 className="rounded-xl text-base md:text-sm"
               />
@@ -910,7 +910,7 @@ export function DocumentBuilderPage() {
                 <Textarea
                   value={resume.skills}
                   onChange={(e) => setResume((p) => ({ ...p, skills: e.target.value }))}
-                  rows={2}
+                  style={{ height: "5rem" }}
                   className="rounded-xl text-base md:text-sm"
                 />
               </div>
@@ -1034,7 +1034,7 @@ export function DocumentBuilderPage() {
                         ),
                       }))
                     }
-                    rows={3}
+                    style={{ height: "6rem" }}
                     placeholder="One bullet per line..."
                     className="rounded-lg bg-background text-xs"
                   />
