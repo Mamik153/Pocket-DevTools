@@ -6,7 +6,6 @@ import {
   Copy,
   Minus,
   Plus,
-  Receipt,
   RotateCcw,
   Sparkles,
   Trash2,
@@ -18,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { MobileReviewDrawer } from "@/components/ui/mobile-review-drawer";
+import { ToolIcon } from "@/components/home/ToolIcon";
 import { MobileOptionList, type MobileOptionItem } from "@/components/ui/mobile-option-list";
 import { NumberInput } from "@/components/ui/number-input";
 import {
@@ -70,22 +70,22 @@ const INITIAL_ITEMS: BillLineItem[] = [
   { id: "i-4", name: "Yuzu Ramen", price: 19, quantity: 1, assignedTo: ["p-3"] },
 ];
 
-const MOBILE_SPLIT_OPTIONS: readonly MobileOptionItem<SplitMode>[] = [
+const SPLIT_OPTIONS: readonly MobileOptionItem<SplitMode>[] = [
   {
     id: "equal",
     title: "Quick Equal Split",
     description: "Divide a total bill evenly with tax, tip presets, and optional round-up.",
     badge: "Fast",
-    icon: Users,
-    tone: "emerald",
+    shortTitle: "Quick Equal Split",
+    icon: "equal-split",
   },
   {
     id: "itemized",
     title: "By Item (Receipt Split)",
     description: "Assign dishes to specific people or split shared appetizers proportionally.",
     badge: "Detailed",
-    icon: Receipt,
-    tone: "blue",
+    shortTitle: "By Item (Receipt)",
+    icon: "itemized-split",
   },
 ];
 
@@ -822,7 +822,7 @@ export function BillSplitterPage() {
 
           <MobileOptionList
             heading="Choose Split Method"
-            options={MOBILE_SPLIT_OPTIONS}
+            options={SPLIT_OPTIONS}
             onSelect={(id) => {
               setMode(id);
               setMobileOpenMode(id);
@@ -838,13 +838,7 @@ export function BillSplitterPage() {
             className="inline-grid grid-cols-2 rounded-2xl border border-border/80 bg-card/85 p-1 shadow-xs"
             data-cuelume-theme="bubble"
           >
-            {(
-              [
-                { id: "equal", label: "Quick Equal Split", icon: Users },
-                { id: "itemized", label: "By Item (Receipt)", icon: Receipt },
-              ] as const
-            ).map((tab) => {
-              const Icon = tab.icon;
+            {SPLIT_OPTIONS.map((tab) => {
               const active = mode === tab.id;
               return (
                 <button
@@ -855,7 +849,7 @@ export function BillSplitterPage() {
                   data-cuelume-select=""
                   onClick={() => setMode(tab.id)}
                   className={cn(
-                    "relative inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors",
+                    "relative inline-flex h-10 items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold transition-colors lg:px-4",
                     active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -871,8 +865,8 @@ export function BillSplitterPage() {
                     />
                   )}
                   <span className="relative z-10 inline-flex items-center gap-1.5">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    {tab.label}
+                    <ToolIcon id={tab.icon} className="size-6" />
+                    {tab.shortTitle}
                   </span>
                 </button>
               );
@@ -885,7 +879,7 @@ export function BillSplitterPage() {
               onChange={(e) => setBillTitle(e.target.value)}
               aria-label="Bill label"
               placeholder="Dinner Split"
-              className="h-10 w-44 rounded-xl bg-card/85 text-sm"
+              className="h-10 w-32 rounded-xl bg-card/85 text-sm lg:w-44"
             />
             <Select value={currency} onValueChange={(v) => setCurrency(v as CurrencyCode)}>
               <SelectTrigger aria-label="Currency" className="h-10 w-36 shrink-0 rounded-xl bg-card/85">

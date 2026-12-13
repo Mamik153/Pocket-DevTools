@@ -3,21 +3,16 @@ import { play } from "cuelume";
 import {
   ArrowLeft,
   ArrowRight,
-  Bookmark,
   Check,
   Columns2,
   Eye,
   FileArchive,
-  FileStack,
-  HardDrive,
-  Layers,
   Loader2,
   Plus,
   RotateCcw,
   RotateCw,
   Rows2,
   Scissors,
-  SlidersHorizontal,
   Sparkles,
   Trash2,
   Undo2,
@@ -30,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MobileFullScreenDrawer, isMobileViewport } from "@/components/ui/mobile-drawer";
+import { ToolIcon } from "@/components/home/ToolIcon";
 import { MobileOptionList, type MobileOptionItem } from "@/components/ui/mobile-option-list";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -71,54 +67,41 @@ interface RangeRow {
   spec: string;
 }
 
-const SPLIT_MODES: Array<{
-  id: SplitMode;
-  title: string;
-  shortTitle: string;
-  description: string;
-  badge?: string;
-  icon: typeof Scissors;
-  tone: "blue" | "orange" | "violet" | "emerald" | "sky";
-}> = [
+const SPLIT_MODES: MobileOptionItem<SplitMode>[] = [
   {
     id: "ranges",
     title: "Page Ranges",
     shortTitle: "Ranges",
     description: "Divide into custom chunks like pages 1–5 and 6–12",
-    icon: Scissors,
-    tone: "blue",
+    icon: "pdf-split",
   },
   {
     id: "extract",
     title: "Single Pages & Extract",
     shortTitle: "Extract",
     description: "Turn every page into its own PDF or pull specific pages",
-    icon: FileStack,
-    tone: "sky",
+    icon: "extract-pages",
   },
   {
     id: "interval",
     title: "Every N Pages",
     shortTitle: "Interval",
     description: "Split automatically at a fixed page count (every 2, 5, or 10)",
-    icon: Layers,
-    tone: "violet",
+    icon: "page-interval",
   },
   {
     id: "filesize",
     title: "Max File Size",
     shortTitle: "File Size",
     description: "Break large PDFs into chunks under a target MB limit",
-    icon: HardDrive,
-    tone: "emerald",
+    icon: "file-size",
   },
   {
     id: "bookmarks",
     title: "Bookmarks & Chapters",
     shortTitle: "Bookmarks",
     description: "Split automatically at top-level bookmarks or headings",
-    icon: Bookmark,
-    tone: "orange",
+    icon: "bookmarks",
   },
   {
     id: "layout",
@@ -126,19 +109,9 @@ const SPLIT_MODES: Array<{
     shortTitle: "Middle Split",
     description: "Split two-page book scans into individual pages",
     badge: "Book Scan",
-    icon: Columns2,
-    tone: "blue",
+    icon: "middle-split",
   },
 ];
-
-const MOBILE_MODE_OPTIONS: MobileOptionItem<SplitMode>[] = SPLIT_MODES.map((m) => ({
-  id: m.id,
-  title: m.title,
-  description: m.description,
-  badge: m.badge,
-  icon: m.icon,
-  tone: m.tone,
-}));
 
 const SIZE_PRESETS_MB = [1, 2, 5, 10, 25];
 const INTERVAL_PRESETS = [1, 2, 5, 10];
@@ -1700,9 +1673,7 @@ export function SplitPanel({
           className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card px-4 py-3 text-left shadow-xs transition-colors active:bg-secondary/40"
         >
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
-            </span>
+            <ToolIcon id="clean-scan" className="size-10" />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-foreground">
                 Clean &amp; Edit Pages
@@ -1757,7 +1728,7 @@ export function SplitPanel({
         {/* Step 2: Native App-Store-style Split Method Picker */}
         <MobileOptionList
           heading="Step 2 · Choose Split Method"
-          options={MOBILE_MODE_OPTIONS}
+          options={SPLIT_MODES}
           ctaLabel="Configure"
           onSelect={(selectedMode) => {
             setMode(selectedMode);
@@ -1777,7 +1748,6 @@ export function SplitPanel({
           className="grid grid-cols-3 lg:grid-cols-6 gap-2"
         >
           {SPLIT_MODES.map((item) => {
-            const Icon = item.icon;
             const selected = mode === item.id;
             return (
               <button
@@ -1798,13 +1768,7 @@ export function SplitPanel({
                 )}
               >
                 <div className="flex w-full items-center justify-between gap-1">
-                  <Icon
-                    className={cn(
-                      "h-4 w-4 shrink-0",
-                      selected ? "text-primary" : "text-muted-foreground",
-                    )}
-                    aria-hidden="true"
-                  />
+                  <ToolIcon id={item.icon} className="size-8" />
                   {item.badge && (
                     <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
                       {item.badge}

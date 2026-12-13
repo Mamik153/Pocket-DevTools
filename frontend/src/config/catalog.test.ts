@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { categoryFor, categories, searchTools } from "./catalog";
-import { toolIconSrc } from "./toolVisuals";
+import { actionIconIds, toolIconSrc } from "./toolVisuals";
 import { tools } from "./tools";
 
 describe("tool catalog", () => {
@@ -11,14 +11,15 @@ describe("tool catalog", () => {
     expect(categories.flatMap(({ ids }) => [...ids]).sort()).toEqual(visible.sort());
   });
 
-  it("gives each registered tool a distinct icon", () => {
-    const icons = tools.map(({ id }) => {
+  it("provides a distinct WebP for every registered tool and action icon", () => {
+    const ids = [...tools.map(({ id }) => id), ...actionIconIds];
+    const icons = ids.map((id) => {
       const path = new URL(`../../public${toolIconSrc(id)}`, import.meta.url);
       const file = readFileSync(path);
       expect(file.toString("ascii", 8, 12), id).toBe("WEBP");
       return file.toString("base64");
     });
-    expect(new Set(icons).size).toBe(tools.length);
+    expect(new Set(icons).size).toBe(ids.length);
   });
 
   it("ranks direct actions ahead of general toolkits and omits hidden tools", () => {

@@ -6,7 +6,6 @@ import {
   ChevronUp,
   Download,
   Expand,
-  FilePenLine,
   FileText,
   Loader2,
   RefreshCw,
@@ -21,6 +20,7 @@ import { ImagePreviewDialog, type PreviewableImage } from "@/components/image/Im
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { isMobileViewport, MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
+import { ToolIcon } from "@/components/home/ToolIcon";
 import { MobileOptionList, type MobileOptionItem } from "@/components/ui/mobile-option-list";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -82,16 +82,14 @@ const MOBILE_HANDWRITING_OPTIONS: MobileOptionItem<InputMode>[] = [
     title: "Type or paste",
     description: "Enter notes, essays, or maths formulas and preview handwritten pages",
     badge: "Instant",
-    icon: FilePenLine,
-    tone: "violet",
+    icon: "type-text",
   },
   {
     id: "pdf",
     title: "PDF file",
     description: "Upload a typed PDF or scanned notes and convert pages to handwriting",
     badge: "PDF / OCR",
-    icon: FileText,
-    tone: "blue",
+    icon: "pdf-file",
   },
 ];
 
@@ -992,12 +990,13 @@ export function TextToHandwritingTool({
               role="tab"
               aria-selected={inputMode === "pdf"}
               onClick={() => selectInputMode("pdf")}
-              className={`rounded-xl px-4 py-2 text-sm font-medium transition-all ${
+              className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all ${
                 inputMode === "pdf"
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
+              <ToolIcon id="pdf-file" className="size-6" />
               PDF file
             </button>
             <button
@@ -1006,12 +1005,13 @@ export function TextToHandwritingTool({
               role="tab"
               aria-selected={inputMode === "text"}
               onClick={() => selectInputMode("text")}
-              className={`rounded-xl px-4 py-2 text-sm font-medium transition-all ${
+              className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all ${
                 inputMode === "text"
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
+              <ToolIcon id="type-text" className="size-6" />
               Type or paste
             </button>
           </div>

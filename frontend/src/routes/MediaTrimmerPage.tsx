@@ -14,11 +14,11 @@ import {
   RotateCcw,
   Scissors,
   Sparkles,
-  Upload,
   Volume2,
   VolumeX,
   X,
 } from "lucide-react";
+import { ToolIcon } from "@/components/home/ToolIcon";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -461,9 +461,7 @@ export function MediaTrimmerPage() {
                 }}
                 className="flex min-h-48 w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-secondary/25 p-6 text-center transition hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">
-                  <Upload className="h-7 w-7" aria-hidden="true" />
-                </span>
+                <ToolIcon id="upload-media" className="size-14" />
                 <div className="space-y-1">
                   <p className="font-semibold text-foreground">Tap to choose video or audio</p>
                   <p className="text-xs sm:text-sm text-muted-foreground">
@@ -1165,9 +1163,7 @@ export function MediaTrimmerPage() {
                 />
               ) : (
                 <div className="flex flex-col items-center gap-4 px-3 py-6 text-white">
-                  <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/20 text-sky-400">
-                    <Music2 className="h-7 w-7" aria-hidden="true" />
-                  </span>
+                  <ToolIcon id="audio-note" className="size-14" />
                   <audio src={exported.url} controls className="w-full" />
                 </div>
               )}

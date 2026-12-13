@@ -4,15 +4,10 @@ import { play } from "cuelume";
 import {
   AlertTriangle,
   ArrowLeftRight,
-  Barcode,
   Check,
-  Contact,
   Copy,
   Download,
-  IndianRupee,
-  Link2,
   Palette,
-  QrCode,
   Wifi,
 } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
@@ -20,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { MobileReviewDrawer } from "@/components/ui/mobile-review-drawer";
+import { ToolIcon } from "@/components/home/ToolIcon";
 import { MobileOptionList, type MobileOptionItem } from "@/components/ui/mobile-option-list";
 import {
   Select,
@@ -73,40 +69,35 @@ const MOBILE_GENERATOR_OPTIONS: readonly MobileOptionItem<MobileCodeOptionId>[] 
     title: "Link or Text QR Code",
     description: "Turn any website URL or plain text into a custom-colored QR code.",
     badge: "QR",
-    icon: Link2,
-    tone: "sky",
+    icon: "qr-link",
   },
   {
     id: "qr-wifi",
     title: "Wi-Fi Access Card QR",
     description: "Let guests join your Wi-Fi automatically by scanning one card.",
     badge: "Wi-Fi",
-    icon: Wifi,
-    tone: "blue",
+    icon: "wifi",
   },
   {
     id: "qr-vcard",
     title: "Contact Card (vCard) QR",
     description: "Share your name, phone, email, and portfolio in one scan.",
     badge: "Contact",
-    icon: Contact,
-    tone: "violet",
+    icon: "contact",
   },
   {
     id: "qr-upi",
     title: "UPI Payment QR",
     description: "Create instant scannable UPI payment codes with optional fixed amount.",
     badge: "Pay",
-    icon: IndianRupee,
-    tone: "emerald",
+    icon: "upi",
   },
   {
     id: "barcode",
     title: "1D Barcode Studio",
     description: "Generate Code 128, EAN-13, UPC-A, and Code 39 retail & shipping labels.",
     badge: "Barcode",
-    icon: Barcode,
-    tone: "orange",
+    icon: "barcode",
   },
 ];
 
@@ -915,11 +906,10 @@ export function QrBarcodePage() {
         >
           {(
             [
-              { id: "qr", label: "QR Code Studio", icon: QrCode },
-              { id: "barcode", label: "Barcode Studio", icon: Barcode },
+              { id: "qr", label: "QR Code Studio", icon: "qr-barcode-generator" },
+              { id: "barcode", label: "Barcode Studio", icon: "barcode" },
             ] as const
           ).map((tab) => {
-            const Icon = tab.icon;
             const active = studio === tab.id;
             return (
               <button
@@ -946,7 +936,7 @@ export function QrBarcodePage() {
                   />
                 )}
                 <span className="relative z-10 inline-flex items-center gap-1.5">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <ToolIcon id={tab.icon} className="size-6" />
                   {tab.label}
                 </span>
               </button>

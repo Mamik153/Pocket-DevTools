@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { play } from "cuelume";
-import { Blocks, Braces, Check, ChevronRight, Copy, FileCode2, Split } from "lucide-react";
+import { Check, ChevronRight, Copy, Split } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { JsonEditorWithLineNumbers } from "@/components/json/JsonEditorWithLineNumbers";
 import { JsonScaffoldBuilder } from "@/components/json/JsonScaffoldBuilder";
@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { isMobileViewport, MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
+import { ToolIcon } from "@/components/home/ToolIcon";
 import { MobileOptionList, type MobileOptionItem } from "@/components/ui/mobile-option-list";
 import { Textarea } from "@/components/ui/textarea";
 import { diffJsonValues } from "@/lib/jsonDiff";
@@ -45,45 +46,38 @@ const RIGHT_SAMPLE = `{
   }
 }`;
 
-const MODE_CONFIG: Array<{ id: JsonToolkitMode; label: string }> = [
-  { id: "compare", label: "Compare" },
-  { id: "beautify", label: "Beautify" },
-  { id: "toon", label: "TOON" },
-  { id: "scaffold", label: "Scaffold" },
-];
-
-const MOBILE_JSON_OPTIONS: MobileOptionItem<JsonToolkitMode>[] = [
+const JSON_OPTIONS: MobileOptionItem<JsonToolkitMode>[] = [
   {
     id: "compare",
     title: "Compare JSON",
     description: "Diff two JSON payloads side by side and inspect every change",
     badge: "Diff",
-    icon: Split,
-    tone: "blue",
+    shortTitle: "Compare",
+    icon: "compare-json",
   },
   {
     id: "beautify",
     title: "Beautify & Minify",
     description: "Pretty-print, validate syntax line by line, or compact JSON",
     badge: "Format",
-    icon: Braces,
-    tone: "emerald",
+    shortTitle: "Beautify",
+    icon: "json-beautifier",
   },
   {
     id: "toon",
     title: "JSON to TOON",
     description: "Convert JSON into token-efficient TOON notation for AI prompts",
     badge: "AI",
-    icon: FileCode2,
-    tone: "violet",
+    shortTitle: "TOON",
+    icon: "json-to-toon",
   },
   {
     id: "scaffold",
     title: "Scaffold Builder",
     description: "Insert starter JSON templates and objects into either editor",
     badge: "Builder",
-    icon: Blocks,
-    tone: "orange",
+    shortTitle: "Scaffold",
+    icon: "scaffold",
   },
 ];
 
@@ -427,7 +421,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
     </>
   );
 
-  const activeMobileMeta = MOBILE_JSON_OPTIONS.find((item) => item.id === mobileOpenMode);
+  const activeMobileMeta = JSON_OPTIONS.find((item) => item.id === mobileOpenMode);
 
   return (
     <ToolPageLayout
@@ -440,7 +434,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
       <div className="pb-4">
         <MobileOptionList
           heading="Choose JSON Tool"
-          options={MOBILE_JSON_OPTIONS}
+          options={JSON_OPTIONS}
           onSelect={openMobileMode}
         />
       </div>
@@ -449,8 +443,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
       <section className="hidden md:block space-y-4 pb-4 max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 rounded-2xl md:rounded-xl border border-border bg-card px-3.5 py-3 md:px-4">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 py-0.5">
-            <Braces className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            {MODE_CONFIG.map((modeOption) => (
+            {JSON_OPTIONS.map((modeOption) => (
               <Button
                 key={modeOption.id}
                 size="sm"
@@ -458,7 +451,8 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
                 className="shrink-0 rounded-full md:rounded-lg"
                 onClick={() => handleSetMode(modeOption.id)}
               >
-                {modeOption.label}
+                <ToolIcon id={modeOption.icon} className="size-5" />
+                {modeOption.shortTitle}
               </Button>
             ))}
           </div>

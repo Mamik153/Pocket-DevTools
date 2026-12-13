@@ -3,16 +3,13 @@ import { motion, useReducedMotion } from "framer-motion";
 import { play } from "cuelume";
 import {
   Eye,
-  FileCheck2,
   FileText,
   ImagePlus,
   Loader2,
   Plus,
   Printer,
-  Receipt,
   RotateCcw,
   Trash2,
-  UserCheck,
 } from "lucide-react";
 import { InvoicePreview } from "@/components/documents/InvoicePreview";
 import { ReceiptPreview } from "@/components/documents/ReceiptPreview";
@@ -22,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { isMobileViewport, MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
+import { ToolIcon } from "@/components/home/ToolIcon";
 import { MobileOptionList, type MobileOptionItem } from "@/components/ui/mobile-option-list";
 import { NumberInput } from "@/components/ui/number-input";
 import {
@@ -52,30 +50,30 @@ import { cn } from "@/lib/utils";
 const DRAFT_STORAGE_KEY = "pocket-devtools:doc-builder:v1";
 const ACCENT_SWATCHES = ["#2563eb", "#0f172a", "#7c3aed", "#059669", "#e11d48", "#d97706"];
 
-const MOBILE_DOC_OPTIONS: readonly MobileOptionItem<DocumentKind>[] = [
+const DOC_OPTIONS: readonly MobileOptionItem<DocumentKind>[] = [
   {
     id: "invoice",
     title: "Invoice Builder",
     description: "Create branded client invoices with line items, discounts, taxes, and payment info.",
     badge: "Business",
-    icon: FileCheck2,
-    tone: "blue",
+    shortTitle: "Invoice",
+    icon: "invoice",
   },
   {
     id: "receipt",
     title: "POS Receipt Builder",
     description: "Design thermal POS or modern digital receipts with live print-out & verification QR.",
     badge: "Thermal",
-    icon: Receipt,
-    tone: "emerald",
+    shortTitle: "Receipt",
+    icon: "receipt",
   },
   {
     id: "resume",
     title: "Resume Builder",
     description: "Fill out clean ATS-friendly resume templates for experience, skills, and education.",
     badge: "ATS Ready",
-    icon: UserCheck,
-    tone: "violet",
+    shortTitle: "Resume",
+    icon: "resume",
   },
 ];
 
@@ -1157,7 +1155,7 @@ export function DocumentBuilderPage() {
         {/* Mobile: Options-First List -> Opens Section in Dedicated Full-Screen View */}
         <MobileOptionList
           heading="Choose a Template"
-          options={MOBILE_DOC_OPTIONS}
+          options={DOC_OPTIONS}
           onSelect={(selected) => {
             setKind(selected);
             setMobileOpenKind(selected);
@@ -1175,14 +1173,7 @@ export function DocumentBuilderPage() {
             className="inline-grid grid-cols-3 rounded-2xl border border-border/80 bg-card/85 p-1 shadow-xs"
             data-cuelume-theme="bubble"
           >
-            {(
-              [
-                { id: "invoice", label: "Invoice", icon: FileCheck2 },
-                { id: "receipt", label: "Receipt", icon: Receipt },
-                { id: "resume", label: "Resume", icon: UserCheck },
-              ] as const
-            ).map((tab) => {
-              const Icon = tab.icon;
+            {DOC_OPTIONS.map((tab) => {
               const active = kind === tab.id;
               return (
                 <button
@@ -1209,8 +1200,8 @@ export function DocumentBuilderPage() {
                     />
                   )}
                   <span className="relative z-10 inline-flex items-center gap-1.5">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    {tab.label}
+                    <ToolIcon id={tab.icon} className="size-6" />
+                    {tab.shortTitle}
                   </span>
                 </button>
               );

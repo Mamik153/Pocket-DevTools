@@ -7,12 +7,10 @@ import {
   Copy,
   Download,
   Expand,
-  FileText,
   Loader2,
   RotateCw,
   ScanText,
   ShieldCheck,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -22,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
+import { ToolIcon } from "@/components/home/ToolIcon";
 import { MobileOptionList, type MobileOptionItem } from "@/components/ui/mobile-option-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -59,16 +58,14 @@ const MOBILE_OCR_OPTIONS: MobileOptionItem<OutputMode>[] = [
     title: "Read & re-typeset",
     description: "Recognize handwritten notes into editable text and export crisp typed PDF pages",
     badge: "OCR",
-    icon: FileText,
-    tone: "sky",
+    icon: "retypeset",
   },
   {
     id: "clean-scan",
     title: "Clean up scan",
     description: "Whiten lined paper, boost pen ink contrast, and save cleaned PDF scans",
     badge: "Enhance",
-    icon: Sparkles,
-    tone: "emerald",
+    icon: "clean-scan",
   },
 ];
 
@@ -328,7 +325,7 @@ export function HandwritingToPdfTool({
             : "text-muted-foreground hover:text-foreground"
         }`}
       >
-        <FileText className="h-4 w-4" aria-hidden="true" />
+        <ToolIcon id="retypeset" className="size-6" />
         Read & re-typeset
       </button>
       <button data-cuelume-tap=""
@@ -342,7 +339,7 @@ export function HandwritingToPdfTool({
             : "text-muted-foreground hover:text-foreground"
         }`}
       >
-        <Sparkles className="h-4 w-4" aria-hidden="true" />
+        <ToolIcon id="clean-scan" className="size-6" />
         Clean up scan
       </button>
     </div>

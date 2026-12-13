@@ -6,16 +6,15 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
-  Landmark,
   PiggyBank,
   Sparkles,
-  TrendingUp,
 } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
+import { ToolIcon } from "@/components/home/ToolIcon";
 import { MobileOptionList, type MobileOptionItem } from "@/components/ui/mobile-option-list";
 import { NumberInput } from "@/components/ui/number-input";
 import {
@@ -41,22 +40,22 @@ type CalcMode = "loan" | "compound";
 type TenureUnit = "years" | "months";
 type ScheduleView = "yearly" | "monthly";
 
-const MOBILE_CALC_OPTIONS: readonly MobileOptionItem<CalcMode>[] = [
+const CALC_OPTIONS: readonly MobileOptionItem<CalcMode>[] = [
   {
     id: "loan",
     title: "Loan & EMI Calculator",
     description: "Estimate monthly payments, prepayment savings, donut breakdown & amortization schedule.",
     badge: "EMI",
-    icon: Landmark,
-    tone: "emerald",
+    shortTitle: "Loan & EMI",
+    icon: "loan",
   },
   {
     id: "compound",
     title: "Compound Interest & SIP",
     description: "Project long-term investment growth with recurring contributions and interactive charts.",
     badge: "Growth",
-    icon: TrendingUp,
-    tone: "blue",
+    shortTitle: "Compound Interest",
+    icon: "compound",
   },
 ];
 
@@ -922,7 +921,7 @@ export function LoanCalculatorPage() {
 
           <MobileOptionList
             heading="Choose a Calculator"
-            options={MOBILE_CALC_OPTIONS}
+            options={CALC_OPTIONS}
             onSelect={(id) => switchMode(id, true)}
           />
         </div>
@@ -935,13 +934,7 @@ export function LoanCalculatorPage() {
             className="inline-grid grid-cols-2 rounded-2xl border border-border/80 bg-card/85 p-1 shadow-xs"
             data-cuelume-theme="bubble"
           >
-            {(
-              [
-                { id: "loan", label: "Loan & EMI", icon: Landmark },
-                { id: "compound", label: "Compound Interest", icon: TrendingUp },
-              ] as const
-            ).map((tab) => {
-              const Icon = tab.icon;
+            {CALC_OPTIONS.map((tab) => {
               const active = mode === tab.id;
               return (
                 <button
@@ -968,8 +961,8 @@ export function LoanCalculatorPage() {
                     />
                   )}
                   <span className="relative z-10 inline-flex items-center gap-1.5">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    {tab.label}
+                    <ToolIcon id={tab.icon} className="size-6" />
+                    {tab.shortTitle}
                   </span>
                 </button>
               );

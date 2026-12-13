@@ -1,8 +1,7 @@
-import type { ToolId } from "@/config/tools";
-import { toolIconSrc } from "@/config/toolVisuals";
+import { toolIconSrc, type ToolIconId } from "@/config/toolVisuals";
 import { cn } from "@/lib/utils";
 
-export function ToolIcon({ id, className }: { id: ToolId; className?: string }) {
+export function ToolIcon({ id, className }: { id: ToolIconId; className?: string }) {
   return (
     <img
       src={toolIconSrc(id)}

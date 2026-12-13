@@ -11,6 +11,38 @@ export const iconTints: Record<ToolAccentTone, string> = {
   sky: "bg-[#eaf4f8] text-[#396f87]",
 };
 
-export function toolIconSrc(id: ToolId) {
+export const actionIconIds = [
+  "equal-split",
+  "itemized-split",
+  "loan",
+  "compound",
+  "qr-link",
+  "wifi",
+  "contact",
+  "upi",
+  "barcode",
+  "extract-pages",
+  "page-interval",
+  "file-size",
+  "bookmarks",
+  "middle-split",
+  "type-text",
+  "pdf-file",
+  "retypeset",
+  "clean-scan",
+  "invoice",
+  "receipt",
+  "resume",
+  "compare-json",
+  "scaffold",
+  "upload",
+  "audio-note",
+  "upload-media",
+  "audio-file",
+] as const;
+
+export type ToolIconId = ToolId | (typeof actionIconIds)[number];
+
+export function toolIconSrc(id: ToolIconId) {
   return `/icons/tools/${id}.webp`;
 }
