@@ -1,25 +1,24 @@
+import { ChoiceCards } from "@/components/ui/choice-cards";
 import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { play } from "cuelume";
 import {
   AlertTriangle,
-  ArrowLeftRight,
   Barcode,
+  QrCode,
+  ArrowLeftRight,
   Check,
-  Contact,
   Copy,
   Download,
-  IndianRupee,
-  Link2,
   Palette,
-  QrCode,
   Wifi,
 } from "lucide-react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { MobileFullScreenDrawer } from "@/components/ui/mobile-drawer";
+import { MobileReviewDrawer } from "@/components/ui/mobile-review-drawer";
+import { ToolIcon } from "@/components/home/ToolIcon";
 import { MobileOptionList, type MobileOptionItem } from "@/components/ui/mobile-option-list";
 import {
   Select,
@@ -73,40 +72,35 @@ const MOBILE_GENERATOR_OPTIONS: readonly MobileOptionItem<MobileCodeOptionId>[] 
     title: "Link or Text QR Code",
     description: "Turn any website URL or plain text into a custom-colored QR code.",
     badge: "QR",
-    icon: Link2,
-    tone: "sky",
+    icon: "qr-link",
   },
   {
     id: "qr-wifi",
     title: "Wi-Fi Access Card QR",
     description: "Let guests join your Wi-Fi automatically by scanning one card.",
     badge: "Wi-Fi",
-    icon: Wifi,
-    tone: "blue",
+    icon: "wifi",
   },
   {
     id: "qr-vcard",
     title: "Contact Card (vCard) QR",
     description: "Share your name, phone, email, and portfolio in one scan.",
     badge: "Contact",
-    icon: Contact,
-    tone: "violet",
+    icon: "contact",
   },
   {
     id: "qr-upi",
     title: "UPI Payment QR",
     description: "Create instant scannable UPI payment codes with optional fixed amount.",
     badge: "Pay",
-    icon: IndianRupee,
-    tone: "emerald",
+    icon: "upi",
   },
   {
     id: "barcode",
     title: "1D Barcode Studio",
     description: "Generate Code 128, EAN-13, UPC-A, and Code 39 retail & shipping labels.",
     badge: "Barcode",
-    icon: Barcode,
-    tone: "orange",
+    icon: "barcode",
   },
 ];
 
@@ -470,7 +464,7 @@ export function QrBarcodePage() {
                   id="qr-text-input"
                   value={textValue}
                   onChange={(e) => setTextValue(e.target.value)}
-                  rows={4}
+                  style={{ height: "8rem" }}
                   placeholder="Enter any text, note, or token..."
                   className="rounded-xl text-base md:text-sm"
                 />
@@ -729,37 +723,24 @@ export function QrBarcodePage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-wrap gap-2" data-cuelume-theme="bubble">
-            {COLOR_PRESETS.map((preset) => {
-              const active =
-                fgColor.toLowerCase() === preset.fg && bgColor.toLowerCase() === preset.bg;
-              return (
-                <button
-                  key={preset.name}
-                  type="button"
-                  data-cuelume-select=""
-                  onClick={() => {
-                    setFgColor(preset.fg);
-                    setBgColor(preset.bg);
-                  }}
-                  className={cn(
-                    "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
-                    active
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-border bg-secondary/30 text-foreground hover:bg-secondary/60",
-                  )}
-                >
-                  <span
-                    className="h-4 w-4 rounded-full border border-black/15"
-                    style={{
-                      background: `linear-gradient(135deg, ${preset.fg} 50%, ${preset.bg} 50%)`,
-                    }}
-                  />
-                  {preset.name}
-                </button>
-              );
-            })}
-          </div>
+          <ChoiceCards
+            label="Color presets"
+            choices={COLOR_PRESETS.map(({ name, fg, bg }) => ({
+              id: name,
+              title: name,
+              description: bg === "#0f172a" ? "Light on dark" : bg === "#ffffff" ? "Dark on white" : "Dark on pastel",
+              icon: (
+                <span className="rounded-lg border border-black/10 p-1" style={{ color: fg, backgroundColor: bg }}>
+                  {studio === "qr" ? <QrCode size={28} /> : <Barcode size={28} />}
+                </span>
+              ),
+              selected: fgColor.toLowerCase() === fg && bgColor.toLowerCase() === bg,
+              onSelect: () => {
+                setFgColor(fg);
+                setBgColor(bg);
+              },
+            }))}
+          />
 
           <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
             <label className="space-y-1 text-xs font-medium">
@@ -915,11 +896,10 @@ export function QrBarcodePage() {
         >
           {(
             [
-              { id: "qr", label: "QR Code Studio", icon: QrCode },
-              { id: "barcode", label: "Barcode Studio", icon: Barcode },
+              { id: "qr", label: "QR Code Studio", icon: "qr-barcode-generator" },
+              { id: "barcode", label: "Barcode Studio", icon: "barcode" },
             ] as const
           ).map((tab) => {
-            const Icon = tab.icon;
             const active = studio === tab.id;
             return (
               <button
@@ -946,7 +926,7 @@ export function QrBarcodePage() {
                   />
                 )}
                 <span className="relative z-10 inline-flex items-center gap-1.5">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <ToolIcon id={tab.icon} className="size-6" />
                   {tab.label}
                 </span>
               </button>
@@ -976,36 +956,19 @@ export function QrBarcodePage() {
       </div>
 
       {/* Mobile Full-Screen Generator Drawer */}
-      <MobileFullScreenDrawer
+      <MobileReviewDrawer
         open={mobileOpenOption !== null}
         onClose={() => {
           setMobileOpenOption(null);
           play("navigate", { direction: "back", emphasis: "subtle" });
         }}
         title={mobileOpenOption === "barcode" ? "Barcode Studio" : "QR Code Studio"}
-        backLabel="Generators"
-        rightAction={
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={downloadPng}
-            disabled={activeStudio === "qr" ? !qrGeneration.svg : !barcodeGeneration.svg}
-            className="h-8 rounded-full px-3 text-xs"
-          >
-            <Download className="h-3.5 w-3.5" />
-            PNG
-          </Button>
-        }
+        nextLabel="Preview & export"
+        reviewTitle="Preview"
+        review={renderPreviewPanel(activeStudio)}
       >
-        {mobileOpenOption ? (
-          <div className="space-y-4">
-            <Card className="border-primary/25 bg-card/95 shadow-sm">
-              <CardContent className="p-4">{renderPreviewPanel(activeStudio)}</CardContent>
-            </Card>
-            {renderControls(activeStudio)}
-          </div>
-        ) : null}
-      </MobileFullScreenDrawer>
+        {mobileOpenOption && renderControls(activeStudio)}
+      </MobileReviewDrawer>
     </ToolPageLayout>
   );
 }

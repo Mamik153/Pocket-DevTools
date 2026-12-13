@@ -49,6 +49,13 @@ export function MobileFullScreenDrawer({
   const prefersReducedMotion = useReducedMotion();
   const scrollBodyRef = useRef<HTMLDivElement>(null);
   const [settled, setSettled] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    scrollBodyRef.current?.scrollTo(0, 0);
+    headingRef.current?.focus({ preventScroll: true });
+  }, [open, title]);
 
   useLayoutEffect(() => {
     if (!open) {
@@ -78,7 +85,7 @@ export function MobileFullScreenDrawer({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape" && !event.defaultPrevented) onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -103,28 +110,28 @@ export function MobileFullScreenDrawer({
           )}
         >
           {/* Native iOS-style top navigation bar */}
-          <header className="relative flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-card/90 px-3 pt-[max(0.25rem,env(safe-area-inset-top))] backdrop-blur-xl">
+          <header className="relative flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-card/90 px-3 py-1 pt-[max(0.25rem,env(safe-area-inset-top))] backdrop-blur-xl">
             <button
               type="button"
               data-cuelume-tap=""
               onClick={onClose}
-              className="inline-flex h-9 items-center gap-1 rounded-full bg-secondary/75 px-3 text-xs font-semibold text-foreground transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-11 items-center gap-0.5 pr-1 text-sm font-medium text-primary transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               <span>{backLabel}</span>
             </button>
 
-            <h2 className="pointer-events-none absolute left-1/2 max-w-[44%] -translate-x-1/2 truncate text-sm font-bold tracking-tight text-foreground">
+            <h2 ref={headingRef} tabIndex={-1} className="outline-none min-w-0 text-center text-balance text-sm font-bold tracking-tight text-foreground">
               {title}
             </h2>
 
-            <div className="flex items-center justify-end min-w-16">
+            <div className="flex shrink-0 items-center justify-end">
               {rightAction ?? (
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label={`Close ${title}`}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-secondary/75 text-muted-foreground hover:text-foreground"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-secondary/75 text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -135,7 +142,7 @@ export function MobileFullScreenDrawer({
           <MobileDrawerContext.Provider value={{ inDrawer: true, settled }}>
             <div
               ref={scrollBodyRef}
-              className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain overflow-x-hidden px-4 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
             >
               {children}
             </div>
@@ -193,7 +200,7 @@ export function MobileBottomDrawer({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape" && !event.defaultPrevented) onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -255,7 +262,7 @@ export function MobileBottomDrawer({
                   data-cuelume-toggle=""
                   onClick={onClose}
                   aria-label={`Close ${title}`}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-secondary/85 text-muted-foreground transition-transform active:scale-90 hover:text-foreground"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-secondary/85 text-muted-foreground transition-transform active:scale-90 hover:text-foreground"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>

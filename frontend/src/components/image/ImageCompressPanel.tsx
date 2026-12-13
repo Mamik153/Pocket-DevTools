@@ -322,7 +322,7 @@ export function ImageCompressPanel({
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12 items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         <div className="min-w-0 space-y-2 lg:col-span-8">
           {rows.length > 1 && (
             <div className="flex items-center justify-between text-xs text-muted-foreground sm:hidden">
@@ -493,7 +493,7 @@ export function ImageCompressPanel({
           </ul>
         </div>
 
-        <aside className="space-y-4 lg:col-span-4 lg:sticky lg:top-4">
+        <aside className="min-w-0 space-y-4 lg:col-span-4 lg:sticky lg:top-4">
           <ImageCompressOptions
             sidebar
             settings={settings}

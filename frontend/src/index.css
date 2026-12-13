@@ -29,6 +29,23 @@
   font-display: swap;
 }
 
+@media (max-width: 767px) {
+  .app-shell {
+    padding-top: calc(0.375rem + env(safe-area-inset-top));
+    padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));
+  }
+  .app-shell:has(> .floating-install) main + footer {
+    display: grid;
+    align-items: center;
+    min-height: 3.5rem;
+    padding-right: 3.5rem;
+  }
+  :is(.tool-page, [role="dialog"]) :is(input:not([type="range"], [type="checkbox"], [type="color"]), textarea, select) {
+    font-size: max(16px, 1rem);
+  }
+  :is(.tool-page, [role="dialog"]) button[role="combobox"] { min-height: 44px; }
+}
+
 /* Tailwind has no built-in variant for this preference. Used by translucent
    surfaces so they fall back to solid for users who ask for less transparency. */
 @custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
@@ -214,28 +231,28 @@ body {
   display: none;
 }
 
-.scroll-fade-x {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    #000 14px,
-    #000 calc(100% - 14px),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    #000 14px,
-    #000 calc(100% - 14px),
-    transparent 100%
-  );
+@media screen {
+  .scroll-fade-x,
+  .overflow-x-auto {
+    --edge-fade: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    -webkit-mask-image: var(--edge-fade);
+    mask-image: var(--edge-fade);
+  }
+
+  /* An inactive scroll timeline leaves short rows and vertical lists unmasked. */
+  @supports (animation-timeline: scroll(self x)) {
+    :is(.scroll-fade-x, .overflow-x-auto, .overflow-auto) {
+      mask-image: none;
+      animation: horizontal-edges 1s steps(1, end) both;
+      animation-timeline: scroll(self x);
+    }
+  }
 }
 
-@media (min-width: 768px) {
-  .scroll-fade-x-mobile-only {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
+@keyframes horizontal-edges {
+  0% { mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent); }
+  0.1% { mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+  100% { mask-image: linear-gradient(to right, transparent, #000 14px); }
 }
 
 .json-editor-shell {

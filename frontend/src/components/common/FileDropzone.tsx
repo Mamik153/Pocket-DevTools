@@ -1,6 +1,7 @@
 import { useCallback, useId, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Upload } from "lucide-react";
+import { ToolIcon } from "@/components/home/ToolIcon";
 import { isDocxBytes } from "@/lib/docx";
 import { isConvertibleImage, isEmbeddableImage } from "@/lib/image";
 import { formatBytes, isPdfBytes } from "@/lib/pdf";
@@ -144,12 +145,13 @@ export function FileDropzone({
               : { y: 0, scale: 1 }
           }
           transition={{ duration: 0.45, repeat: isOver && !prefersReducedMotion ? Infinity : 0 }}
-          className={cn(
-            "text-muted-foreground transition-colors group-hover:text-primary",
-            !compact && "rounded-xl bg-secondary/60 p-2.5 group-hover:bg-primary/10",
-          )}
+          className="text-muted-foreground transition-colors group-hover:text-primary"
         >
-          <Upload className={compact ? "h-3.5 w-3.5" : "h-6 w-6"} aria-hidden="true" />
+          {compact ? (
+            <Upload className="size-3.5" aria-hidden="true" />
+          ) : (
+            <ToolIcon id={kind === "image" || kind === "convertible" ? "upload-media" : "upload"} />
+          )}
         </motion.div>
         <span className={compact ? "text-foreground" : "text-sm text-muted-foreground"}>{label}</span>
         <input

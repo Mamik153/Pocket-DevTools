@@ -1,5 +1,16 @@
+import { SearchSelect } from "@/components/ui/search-select";
+import { ChoiceCards } from "@/components/ui/choice-cards";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Download, Expand, Loader2, Stamp, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Expand,
+  Loader2,
+  MoveRight,
+  Stamp,
+  X,
+} from "lucide-react";
 import { FileDropzone, type AcceptedFile } from "@/components/common/FileDropzone";
 import { PanelToolbar } from "@/components/common/PanelToolbar";
 import { Button } from "@/components/ui/button";
@@ -346,7 +357,7 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
           role="status"
           aria-busy="true"
           aria-label="Rendering preview"
-          className="grid gap-6 lg:grid-cols-12 items-start"
+          className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start"
         >
           <span className="sr-only">Rendering preview</span>
           <Skeleton className="h-[420px] w-full rounded-2xl lg:col-span-7" />
@@ -366,11 +377,11 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
       )}
 
       {pages.length > 0 && (
-        <div className="grid gap-6 lg:grid-cols-12 items-start">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
           {/* Left: Live Page Preview */}
           <div className="space-y-3 lg:col-span-7">
             <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2 text-sm">
-              <span className="text-xs text-muted-foreground">Click preview to enlarge</span>
+              <span className="text-xs text-muted-foreground">Preview</span>
               <div className="flex items-center gap-1.5">
                 <Button
                   type="button"
@@ -454,20 +465,13 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
             <div className="space-y-1.5">
               <Label htmlFor="wm-color">Colour</Label>
               <div className="flex flex-wrap items-center gap-2">
-                {PRESET_COLORS.map((swatch) => (
-                  <button data-cuelume-tap=""
-                    key={swatch.hex}
-                    type="button"
-                    aria-label={swatch.label}
-                    onClick={() => setColorHex(swatch.hex)}
-                    className={`h-7 w-7 rounded-full border-2 transition-transform ${
-                      colorHex.toLowerCase() === swatch.hex
-                        ? "scale-110 border-foreground ring-2 ring-primary/40"
-                        : "border-transparent hover:scale-105"
-                    }`}
-                    style={{ backgroundColor: swatch.hex }}
-                  />
-                ))}
+                <SearchSelect
+                  label="Watermark color"
+                  value={colorHex.toLowerCase()}
+                  placeholder="Custom color"
+                  options={PRESET_COLORS.map(({ hex, label }) => ({ id: hex, label, color: hex }))}
+                  onChange={setColorHex}
+                />
                 <label className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2 py-1 text-xs cursor-pointer">
                   <input
                     id="wm-color"
@@ -481,8 +485,8 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+              <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="wm-font">Font</Label>
                 <Select value={fontFamily} onValueChange={(v) => setFontFamily(v as WatermarkFontFamily)}>
                   <SelectTrigger id="wm-font">
@@ -540,19 +544,18 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
                 <Label htmlFor="wm-rotation">
                   Angle <span className="tabular-nums text-muted-foreground">{rotationDeg}°</span>
                 </Label>
-                <div className="flex gap-1">
-                  {[-45, 0, 45].map((preset) => (
-                    <button data-cuelume-tap=""
-                      key={preset}
-                      type="button"
-                      onClick={() => setRotationDeg(preset)}
-                      className="rounded border border-border px-1.5 py-0.5 text-[11px] hover:bg-secondary/60"
-                    >
-                      {preset}°
-                    </button>
-                  ))}
-                </div>
               </div>
+              <ChoiceCards
+                label="Angle presets"
+                choices={[-45, 0, 45].map((angle) => ({
+                  id: angle,
+                  title: `${angle}°`,
+                  description: angle === 0 ? "Horizontal text" : angle < 0 ? "Slopes down" : "Slopes up",
+                  icon: <MoveRight size={20} style={{ transform: `rotate(${-angle}deg)` }} />,
+                  selected: rotationDeg === angle,
+                  onSelect: () => setRotationDeg(angle),
+                }))}
+              />
               <input
                 id="wm-rotation"
                 type="range"

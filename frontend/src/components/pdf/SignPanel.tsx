@@ -1,3 +1,4 @@
+import { SearchSelect } from "@/components/ui/search-select";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Camera,
@@ -744,25 +745,12 @@ export function SignPanel({ onActiveChange }: { onActiveChange?: (active: boolea
             </div>
 
             {sigMode !== "photo" && (
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-medium text-muted-foreground">Ink color</span>
-                <div className="flex items-center gap-2">
-                  {INK_CHOICES.map((c) => (
-                    <button data-cuelume-tap=""
-                      key={c.hex}
-                      type="button"
-                      aria-label={c.label}
-                      onClick={() => setInkColor(c.hex)}
-                      className={`h-6 w-6 rounded-full border-2 ${
-                        inkColor === c.hex
-                          ? "border-foreground ring-2 ring-primary/40"
-                          : "border-transparent"
-                      }`}
-                      style={{ backgroundColor: c.hex }}
-                    />
-                  ))}
-                </div>
-              </div>
+              <SearchSelect
+                label="Signature ink color"
+                value={inkColor}
+                options={INK_CHOICES.map(({ hex, label }) => ({ id: hex, label, color: hex }))}
+                onChange={setInkColor}
+              />
             )}
 
             {sigMode === "draw" && (

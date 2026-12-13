@@ -4,7 +4,8 @@ import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { toBlobURL } from "@ffmpeg/util";
 import coreURL from "@ffmpeg/core?url";
 import wasmURL from "@ffmpeg/core/wasm?url";
-import { Download, FileAudio2, Music2, Play, RotateCcw, Upload, X } from "lucide-react";
+import { Download, Music2, Play, RotateCcw, X } from "lucide-react";
+import { ToolIcon } from "@/components/home/ToolIcon";
 import { FloatingAudioPlayer } from "@/components/common/FloatingAudioPlayer";
 import { Button } from "@/components/ui/button";
 import {
@@ -290,9 +291,7 @@ export function AudioConverterPage() {
       <div className={`mx-auto w-full max-w-3xl space-y-5 ${player ? (expanded ? "pb-56 sm:pb-52" : "pb-24") : "pb-2"}`}>
         <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7">
           <div className="mb-5 flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary">
-              <Music2 aria-hidden="true" />
-            </span>
+            <ToolIcon id="audio-note" />
             <div>
               <h2 className="font-semibold">Change your audio format</h2>
               <p className="text-sm text-muted-foreground">MP3, M4A, WAV, AAC, OGG, FLAC, and more</p>
@@ -305,13 +304,13 @@ export function AudioConverterPage() {
               onDrop={(event) => { event.preventDefault(); acceptFile(event.dataTransfer.files[0]); }}
               className="flex min-h-40 w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-secondary/20 p-5 text-center transition hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Upload className="h-7 w-7 text-primary" aria-hidden="true" />
+              <ToolIcon id="upload-media" />
               <span className="font-medium">Choose an audio file</span>
               <span className="text-sm text-muted-foreground">or drop it here · processed locally</span>
             </button>
           ) : (
             <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-secondary/25 p-4">
-              <FileAudio2 className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
+              <ToolIcon id="audio-file" className="size-8" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{source.name}</p>
                 <p className="text-xs text-muted-foreground">Original · {formatBytes(source.size)}</p>
@@ -375,9 +374,7 @@ export function AudioConverterPage() {
         {output && (
           <section className="rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6" aria-live="polite">
             <div className="mb-4 flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-                <FileAudio2 className="h-5 w-5" />
-              </span>
+              <ToolIcon id="audio-file" className="size-10" />
               <div>
                 <h2 className="font-semibold">Your audio is ready</h2>
                 <p className="text-sm text-muted-foreground">{output.file.name}</p>
@@ -402,6 +399,7 @@ export function AudioConverterPage() {
       </div>
 
       <FloatingAudioPlayer
+        icon={<ToolIcon id="audio-note" className="size-10" />}
         open={Boolean(player)}
         instanceKey={player?.url ?? "audio-player"}
         expanded={expanded}

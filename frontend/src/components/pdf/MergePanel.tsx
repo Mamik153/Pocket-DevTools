@@ -251,7 +251,7 @@ export function MergePanel({ onActiveChange }: { onActiveChange?: (active: boole
     return (
       <FileDropzone
         multiple
-        label="Drop PDFs here, or click to choose"
+        label="Choose PDFs or drop them here"
         onAccept={(files) => void addFiles(files)}
       />
     );

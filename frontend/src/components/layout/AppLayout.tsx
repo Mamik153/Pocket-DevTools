@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import type { Category } from "@/config/catalog";
 import { Outlet, useLocation } from "@tanstack/react-router";
 import { Volume2, VolumeX } from "lucide-react";
 import { setEnabled, unlock } from "cuelume";
@@ -7,6 +8,20 @@ import { cn } from "@/lib/utils";
 import { FloatingWidgets } from "@/components/widgets/FloatingWidgets";
 import { InstallAppButton } from "@/components/common/InstallAppButton";
 import { PwaInstallProvider } from "@/hooks/usePwaInstall";
+
+interface HomeState {
+  category: Category["id"] | "all";
+  query: string;
+  scroll: number;
+}
+
+const HomeContext = createContext<React.RefObject<HomeState>>({
+  current: { category: "all", query: "", scroll: 0 },
+});
+
+export function useHomeState() {
+  return useContext(HomeContext);
+}
 
 interface AppSoundContextValue {
   soundEnabled: boolean;
@@ -25,6 +40,7 @@ export function useAppSound() {
 export function AppLayout() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const location = useLocation();
+  const home = useRef<HomeState>({ category: "all", query: "", scroll: 0 });
   const isHomeRoute = location.pathname === "/";
   const mainRef = useRef<HTMLElement>(null);
   const prevRouteRef = useRef(`${location.pathname}${location.searchStr}`);
@@ -59,7 +75,7 @@ export function AppLayout() {
   return (
     <PwaInstallProvider>
       <AppSoundContext.Provider value={{ soundEnabled, toggleSound }}>
-      <div className="relative h-dvh bg-background text-foreground overflow-hidden p-1.5 sm:p-2 md:p-3">
+      <div className="app-shell relative h-dvh bg-background text-foreground overflow-hidden p-1.5 sm:p-2 md:p-3">
         <SeoManager />
         {/* Ambient background glow mesh */}
         <div className="pointer-events-none absolute -left-28 -top-28 h-96 w-96 rounded-full bg-sky-400/15 blur-3xl animate-drift" />
@@ -74,12 +90,14 @@ export function AppLayout() {
               isHomeRoute ? "overflow-visible" : "overflow-y-auto overflow-x-hidden hide-scrollbar",
             )}
           >
-            <Outlet />
+            <HomeContext.Provider value={home}>
+              <Outlet />
+            </HomeContext.Provider>
           </main>
 
           <footer
             className={cn(
-              "py-1.5 sm:py-2 text-center text-xs text-muted-foreground",
+              "@container py-1.5 sm:py-2 text-center text-xs text-muted-foreground",
               isHomeRoute && "hidden md:block",
             )}
           >
@@ -101,7 +119,7 @@ export function AppLayout() {
               </button>
               <span aria-hidden="true">•</span>
               <span className="hidden sm:inline">Pocket DevTools • Made with care by</span>
-              <span className="sm:hidden">Pocket DevTools • By</span>
+              <span className="sm:hidden"><span className="@max-[19rem]:hidden">Pocket DevTools • </span>By</span>
               <a
                 href="https://www.slickspender.com/"
                 target="_blank"
@@ -115,7 +133,7 @@ export function AppLayout() {
         </div>
 
         <FloatingWidgets />
-        <InstallAppButton isHomeRoute={isHomeRoute} scrollContainerRef={mainRef} />
+        <InstallAppButton isHomeRoute={isHomeRoute} />
       </div>
     </AppSoundContext.Provider>
     </PwaInstallProvider>

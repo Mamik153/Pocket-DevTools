@@ -221,7 +221,7 @@ export function JsonScaffoldBuilder({ onInsertLeft, onInsertRight }: JsonScaffol
           <Textarea
             value={previewJson}
             readOnly
-            className="min-h-[260px] lg:min-h-[300px] font-mono text-sm"
+            className="h-[260px] lg:h-[300px] font-mono text-sm"
             aria-label="Scaffold JSON output"
           />
           <div className="flex flex-wrap gap-2">

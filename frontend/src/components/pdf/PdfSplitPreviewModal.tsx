@@ -47,7 +47,7 @@ export function PdfSplitPreviewModal({
 
   const cacheRef = useRef<Map<string, RenderedPage[]>>(new Map());
   const seqRef = useRef(0);
-  const pillStripRef = useRef<HTMLDivElement>(null);
+  const fileStripRef = useRef<HTMLDivElement>(null);
 
   const activeIdx = outputs.findIndex((o) => o.id === activeId);
   const activeOutput = activeIdx >= 0 ? outputs[activeIdx] : outputs[0] ?? null;
@@ -126,11 +126,11 @@ export function PdfSplitPreviewModal({
   }, [open, activeIdx, outputs, onSelectId, onClose]);
 
   useEffect(() => {
-    if (!open || !activeOutput || !pillStripRef.current) return;
-    const activePill = pillStripRef.current.querySelector<HTMLElement>(
-      `[data-split-pill-id="${CSS.escape(activeOutput.id)}"]`,
+    if (!open || !activeOutput || !fileStripRef.current) return;
+    const activeCard = fileStripRef.current.querySelector<HTMLElement>(
+      `[data-split-card-id="${CSS.escape(activeOutput.id)}"]`,
     );
-    activePill?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    activeCard?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   }, [open, activeOutput]);
 
   const content = (
@@ -274,8 +274,8 @@ export function PdfSplitPreviewModal({
                 </button>
 
                 <div
-                  ref={pillStripRef}
-                  className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto hide-scrollbar py-0.5"
+                  ref={fileStripRef}
+                  className="flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto hide-scrollbar scroll-fade-x px-3 py-1"
                 >
                   {outputs.map((item, idx) => {
                     const selected = item.id === activeOutput.id;
@@ -283,20 +283,24 @@ export function PdfSplitPreviewModal({
                       <button
                         key={item.id}
                         type="button"
-                        data-split-pill-id={item.id}
+                        data-split-card-id={item.id}
+                        aria-pressed={selected}
                         onClick={() => {
                           onSelectId(item.id);
                           play("select", { emphasis: "subtle" });
                         }}
                         className={cn(
-                          "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap",
+                          "flex shrink-0 snap-center items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors",
                           selected
                             ? "bg-primary text-primary-foreground shadow-xs"
                             : "border border-border/70 bg-card text-muted-foreground hover:text-foreground",
                         )}
                       >
-                        <span className="tabular-nums opacity-75">#{idx + 1}</span>
-                        <span className="max-w-36 truncate">{item.label}</span>
+                        <FileText className="size-5" aria-hidden="true" />
+                        <span>
+                          <span className="block max-w-36 truncate">#{idx + 1} · {item.label}</span>
+                          <span className="block text-[11px] font-normal">{item.pageCount} page{item.pageCount === 1 ? "" : "s"} · {formatBytes(item.bytes.length)}</span>
+                        </span>
                       </button>
                     );
                   })}

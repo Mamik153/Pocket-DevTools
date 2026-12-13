@@ -1,3 +1,4 @@
+import { SearchSelect } from "@/components/ui/search-select";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
@@ -604,7 +605,7 @@ export function RedactPanel({ onActiveChange }: { onActiveChange?: (active: bool
                 </Label>
                 <Textarea
                   id="redact-phrases"
-                  rows={3}
+                  style={{ height: "6rem" }}
                   value={phrasesInput}
                   onChange={(e) => setPhrasesInput(e.target.value)}
                   placeholder={"Jane Doe\nAccount 4471"}
@@ -767,20 +768,12 @@ export function RedactPanel({ onActiveChange }: { onActiveChange?: (active: bool
               <div className="grid grid-cols-2 gap-3 border-t border-border pt-3">
                 <div className="space-y-1">
                   <Label className="text-xs">Redaction colour</Label>
-                  <div className="flex items-center gap-2 pt-1">
-                    {BAR_COLORS.map((c) => (
-                      <button data-cuelume-tap=""
-                        key={c.hex}
-                        type="button"
-                        aria-label={c.label}
-                        onClick={() => setBarColor(c.hex)}
-                        className={`h-6 w-6 rounded-full border ${
-                          barColor === c.hex ? "ring-2 ring-primary border-primary" : "border-border"
-                        }`}
-                        style={{ backgroundColor: c.hex }}
-                      />
-                    ))}
-                  </div>
+                  <SearchSelect
+                    label="Redaction colour"
+                    value={barColor}
+                    options={BAR_COLORS.map(({ hex, label }) => ({ id: hex, label, color: hex }))}
+                    onChange={setBarColor}
+                  />
                 </div>
 
                 <div className="space-y-1">

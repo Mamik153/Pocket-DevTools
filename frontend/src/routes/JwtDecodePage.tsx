@@ -1,5 +1,6 @@
+import { ChoiceCards } from "@/components/ui/choice-cards";
 import { useMemo, useState } from "react";
-import { ChevronRight, KeyRound } from "lucide-react";
+import { ChevronRight, KeyRound, FileJson, ShieldCheck } from "lucide-react";
 import { CipherOutputBox } from "@/components/common/CipherOutput";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { Button } from "@/components/ui/button";
@@ -112,7 +113,7 @@ export function JwtDecodePage() {
             <Textarea
               value={token}
               onChange={(event) => setToken(event.target.value)}
-              className="min-h-[160px] w-full max-w-full break-all [overflow-wrap:anywhere] font-mono text-base md:text-sm"
+              className="h-[160px] w-full max-w-full break-all [overflow-wrap:anywhere] font-mono text-base md:text-sm"
               aria-label="JWT input"
             />
             <div className="flex flex-wrap gap-2">
@@ -200,30 +201,13 @@ export function JwtDecodePage() {
         backLabel="Token"
       >
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-1.5 rounded-full border border-border/60 bg-secondary/60 p-1">
-            <button
-              type="button"
-              onClick={() => setMobileTab("payload")}
-              className={`rounded-full py-1.5 text-xs font-semibold transition-colors ${
-                mobileTab === "payload"
-                  ? "bg-card text-foreground shadow-xs"
-                  : "text-muted-foreground"
-              }`}
-            >
-              Payload
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileTab("header")}
-              className={`rounded-full py-1.5 text-xs font-semibold transition-colors ${
-                mobileTab === "header"
-                  ? "bg-card text-foreground shadow-xs"
-                  : "text-muted-foreground"
-              }`}
-            >
-              Header
-            </button>
-          </div>
+          <ChoiceCards
+            label="Inspect token"
+            choices={[
+              { id: "payload", title: "Payload", description: "Read claims and expiration dates.", icon: <FileJson size={20} />, selected: mobileTab === "payload", onSelect: () => setMobileTab("payload") },
+              { id: "header", title: "Header", description: "Check the token type and signing algorithm.", icon: <ShieldCheck size={20} />, selected: mobileTab === "header", onSelect: () => setMobileTab("header") },
+            ]}
+          />
 
           {mobileTab === "payload" ? (
             <div className="space-y-3">

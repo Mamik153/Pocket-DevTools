@@ -92,7 +92,7 @@ export function RegexTesterPage() {
             <Textarea
               value={text}
               onChange={(event) => setText(event.target.value)}
-              className="min-h-[200px] md:min-h-[260px] font-mono text-base md:text-sm"
+              className="h-[200px] md:h-[260px] font-mono text-base md:text-sm"
               aria-label="Regex test text"
             />
           </CardContent>

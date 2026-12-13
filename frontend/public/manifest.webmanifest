@@ -7,7 +7,7 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#2563eb",
+  "theme_color": "#f8fafc",
   "background_color": "#f8fafc",
   "categories": ["developer", "utilities", "productivity"],
   "icons": [
