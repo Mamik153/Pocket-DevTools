@@ -177,7 +177,7 @@ export function FillPanel({ onActiveChange }: { onActiveChange?: (active: boolea
           role="status"
           aria-busy="true"
           aria-label="Reading form fields"
-          className="grid gap-6 lg:grid-cols-12 items-start"
+          className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start"
         >
           <span className="sr-only">Reading form fields</span>
           <Skeleton className="h-[420px] w-full rounded-2xl lg:col-span-7" />
@@ -198,7 +198,7 @@ export function FillPanel({ onActiveChange }: { onActiveChange?: (active: boolea
 
       {file && pages.length > 0 && !loading && fields.length === 0 && (
         <div className="rounded-xl border border-border bg-card px-4 py-4 text-sm text-muted-foreground">
-          <p className="font-medium text-foreground">No fillable AcroForm fields found in {file.name}.</p>
+          <p className="font-medium text-foreground [overflow-wrap:anywhere]">No fillable AcroForm fields found in {file.name}.</p>
           <p className="mt-1">
             This PDF looks like a flat document without interactive form fields. If you want
             to place text or signatures on a flat PDF, try the <strong>Sign PDF</strong> tool.
@@ -207,10 +207,10 @@ export function FillPanel({ onActiveChange }: { onActiveChange?: (active: boolea
       )}
 
       {file && pages.length > 0 && fields.length > 0 && (
-        <div className="grid gap-6 lg:grid-cols-12 items-start">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
           {/* Interactive Page Preview with Overlaid Inputs */}
           <div className="space-y-3 lg:col-span-7">
-            <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm">
               <span className="truncate font-medium">
                 {file.name}{" "}
                 <span className="text-xs font-normal text-muted-foreground tabular-nums">

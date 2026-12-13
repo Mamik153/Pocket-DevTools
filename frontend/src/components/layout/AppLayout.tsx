@@ -42,6 +42,7 @@ export function AppLayout() {
   const location = useLocation();
   const home = useRef<HomeState>({ category: "all", query: "", scroll: 0 });
   const isHomeRoute = location.pathname === "/";
+  const [toolsScrolled, setToolsScrolled] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const prevRouteRef = useRef(`${location.pathname}${location.searchStr}`);
 
@@ -85,6 +86,7 @@ export function AppLayout() {
         <div className="relative z-10 mx-auto flex h-full w-full flex-col bg-transparent">
           <main
             ref={mainRef}
+            onScroll={(event) => setToolsScrolled(event.currentTarget.scrollTop > 12)}
             className={cn(
               "mx-auto w-full min-w-0 min-h-0 flex-1 border border-border/70 rounded-2xl sm:rounded-3xl relative bg-card/65 backdrop-blur-md shadow-glass",
               isHomeRoute ? "overflow-visible" : "overflow-y-auto overflow-x-hidden hide-scrollbar",
@@ -132,7 +134,7 @@ export function AppLayout() {
           </footer>
         </div>
 
-        <FloatingWidgets />
+        <FloatingWidgets hideShortcuts={!isHomeRoute && toolsScrolled} />
         <InstallAppButton isHomeRoute={isHomeRoute} />
       </div>
     </AppSoundContext.Provider>

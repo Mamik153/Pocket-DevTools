@@ -148,7 +148,7 @@ function formatTimeInZone(date: Date, timeZone: string) {
   }).format(date);
 }
 
-export function FloatingWidgets() {
+export function FloatingWidgets({ hideShortcuts = false }: { hideShortcuts?: boolean }) {
   const [now, setNow] = useState(() => new Date());
   const [snapshot, setSnapshot] = useState<CurrencySnapshot | null>(() => readCachedFxSnapshot());
   const [isLoading, setIsLoading] = useState(false);
@@ -650,6 +650,7 @@ export function FloatingWidgets() {
     <>
       {/* Desktop: top-right stacked floating pills/cards */}
       <aside
+        hidden={hideShortcuts && isCurrencyMinimized && isClockMinimized}
         data-cuelume-theme="bubble"
         className="pointer-events-none fixed right-6 top-6 z-30 hidden md:flex w-[min(22rem,calc(100vw-2rem))] flex-col items-end gap-3"
       >
@@ -749,6 +750,7 @@ export function FloatingWidgets() {
 
       {/* Mobile: compact non-overlapping top-right quick utility triggers aligned with Dynamic Island & Back pill */}
       <div
+        hidden={hideShortcuts && !mobilePanel}
         data-cuelume-theme="bubble"
         className="fixed right-3.5 sm:right-4 top-[calc(1.1875rem+env(safe-area-inset-top))] sm:top-[calc(1.3125rem+env(safe-area-inset-top))] z-30 flex md:hidden items-center gap-1 rounded-full border border-white/60 bg-card/85 p-1 shadow-glass backdrop-blur-xl"
       >

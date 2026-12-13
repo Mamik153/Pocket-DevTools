@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1] - 2026-12-13
+
+### Fixed
+
+- **Merge PDFs** now wraps Add more PDFs, Preview & Reorder and Clear onto separate rows when space is tight. Other upload toolbars use the same layout.
+- **PDF tools** keep long filenames, form fields, signature controls and reorder buttons within the available width.
+- **Image Resize & Compress**, **Audio Converter** and **Audio & Video Trimmer** keep settings and playback controls visible on narrow screens.
+- **FX and clock shortcuts** hide when you scroll down a tool page and return at the top so they don’t cover controls.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added

@@ -53,7 +53,7 @@ export function ReorderableRow<T>({
           ? undefined
           : { scale: 1.02, zIndex: 1, transition: { duration: 0.15 } }
       }
-      className="flex min-w-0 items-center gap-1.5 sm:gap-3 rounded-xl border border-border bg-card px-2.5 sm:px-3 py-2 shadow-sm"
+      className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-3 rounded-xl border border-border bg-card px-2.5 sm:px-3 py-2 shadow-sm"
     >
       <button data-cuelume-tap=""
         type="button"
@@ -79,13 +79,13 @@ export function ReorderableRow<T>({
         </button>
       )}
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 grow basis-28">
         <p className="truncate text-sm font-medium">{name}</p>
         <p className="text-xs text-muted-foreground tabular-nums">{error ?? meta}</p>
       </div>
 
       {/* Reorder is pointer-only, so keyboard users get explicit controls. */}
-      <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+      <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
         {onPreview && (
           <Button
             variant="ghost"

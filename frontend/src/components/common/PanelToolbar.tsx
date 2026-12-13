@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 interface PanelToolbarProps {
   /** File name, status, or counts shown on the left (desktop) / top (mobile). */
   summary: ReactNode;
-  /** Secondary buttons (e.g. Add more, Clear) — balanced row on mobile, inline on sm+. */
+  /** Secondary buttons (e.g. Add more, Clear) — wrapping on mobile, inline on sm+. */
   secondaryActions?: ReactNode;
   /** Primary CTA button (e.g. Export, Download) — full-width on mobile, inline on sm+. */
   primaryAction?: ReactNode;
@@ -12,9 +12,8 @@ interface PanelToolbarProps {
 }
 
 /**
- * Shared responsive toolbar for uploaded-file panels. Keeps secondary actions in a
- * balanced row and promotes the primary export/download action to full-width on mobile,
- * while collapsing back to a single-row bar on `sm:` and larger viewports.
+ * Shared responsive toolbar for uploaded-file panels. Size actions from their content
+ * so they wrap before labels collide. Keep the primary action full-width on mobile.
  */
 export function PanelToolbar({
   summary,
@@ -29,12 +28,12 @@ export function PanelToolbar({
         className,
       )}
     >
-      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">{summary}</div>
+      <div className="min-w-0 flex-1 sm:basis-36 [overflow-wrap:anywhere]">{summary}</div>
 
       {(secondaryActions || primaryAction) && (
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
           {secondaryActions && (
-            <div className="flex w-full flex-wrap items-center gap-2 [&>*]:min-w-0 [&>*]:flex-1 sm:w-auto sm:[&>*]:flex-initial">
+            <div className="flex w-full flex-wrap items-center gap-2 [&>*]:flex-auto sm:w-auto sm:[&>*]:flex-initial">
               {secondaryActions}
             </div>
           )}

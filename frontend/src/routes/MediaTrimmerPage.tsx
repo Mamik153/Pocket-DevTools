@@ -483,7 +483,7 @@ export function MediaTrimmerPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Left/Top: Player + Interactive Timeline */}
             <div className="space-y-4 lg:col-span-7 min-w-0">
               <Card className="overflow-hidden border-border/80 bg-card/90 shadow-sm">
@@ -589,7 +589,7 @@ export function MediaTrimmerPage() {
 
                   {/* Transport Controls */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                    <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2">
                       <Button
                         type="button"
                         onClick={togglePlay}
@@ -638,7 +638,7 @@ export function MediaTrimmerPage() {
 
                   {/* Interactive Waveform & Dual Trim Scrubber */}
                   <div className="space-y-3 rounded-2xl border border-border/80 bg-secondary/20 p-3.5 sm:p-4">
-                    <div className="flex items-center justify-between text-xs font-medium text-muted-foreground tabular-nums">
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-medium text-muted-foreground tabular-nums">
                       <span>In: {formatMediaTime(trimStart)}</span>
                       <span className="font-semibold text-foreground">
                         Clip: {formatMediaTime(Math.max(0, trimEnd - trimStart))}
@@ -1106,7 +1106,7 @@ export function MediaTrimmerPage() {
         }
         footer={
           exported ? (
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="flex flex-wrap gap-2.5 [&>*]:flex-auto">
               <Button
                 type="button"
                 variant="outline"

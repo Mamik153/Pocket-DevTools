@@ -110,7 +110,7 @@ export function UnlockPanel({ onActiveChange }: { onActiveChange?: (active: bool
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 [overflow-wrap:anywhere]">
       <PanelToolbar
         summary={
           <div className="min-w-0 text-sm">
