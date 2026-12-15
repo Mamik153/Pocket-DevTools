@@ -17,6 +17,7 @@ import {
 } from "@/components/home/FeaturedToolCard";
 import { useAppSound, useHomeState } from "@/components/layout/AppLayout";
 import { MobileInstallActionButton } from "@/components/common/InstallAppButton";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { useScrollExpand } from "@/hooks/usePwaInstall";
 import {
   Card,
@@ -59,12 +60,36 @@ const categoryDescriptions: Record<CategoryFilter, string> = {
 };
 
 const sectionStyles = {
-  docs: { shortLabel: "PDF & Docs", browseGradient: "from-sky-50 to-blue-100/70 border-blue-200/70" },
-  media: { shortLabel: "Media", browseGradient: "from-amber-50 to-orange-100/70 border-orange-200/70" },
-  code: { shortLabel: "Code & AI", browseGradient: "from-violet-50 to-purple-100/70 border-violet-200/70" },
-  finance: { shortLabel: "Finance", browseGradient: "from-amber-50 to-yellow-100/70 border-amber-200/70" },
-  security: { shortLabel: "Security", browseGradient: "from-emerald-50 to-teal-100/70 border-emerald-200/70" },
-  web: { shortLabel: "Utilities", browseGradient: "from-cyan-50 to-sky-100/70 border-sky-200/70" },
+  docs: {
+    shortLabel: "PDF & Docs",
+    browseGradient:
+      "from-sky-50 to-blue-100/70 border-blue-200/70 dark:from-sky-950/70 dark:to-blue-900/45 dark:border-blue-800/60",
+  },
+  media: {
+    shortLabel: "Media",
+    browseGradient:
+      "from-amber-50 to-orange-100/70 border-orange-200/70 dark:from-amber-950/65 dark:to-orange-900/40 dark:border-orange-800/60",
+  },
+  code: {
+    shortLabel: "Code & AI",
+    browseGradient:
+      "from-violet-50 to-purple-100/70 border-violet-200/70 dark:from-violet-950/70 dark:to-purple-900/45 dark:border-violet-800/60",
+  },
+  finance: {
+    shortLabel: "Finance",
+    browseGradient:
+      "from-amber-50 to-yellow-100/70 border-amber-200/70 dark:from-amber-950/65 dark:to-yellow-900/35 dark:border-amber-800/60",
+  },
+  security: {
+    shortLabel: "Security",
+    browseGradient:
+      "from-emerald-50 to-teal-100/70 border-emerald-200/70 dark:from-emerald-950/70 dark:to-teal-900/45 dark:border-emerald-800/60",
+  },
+  web: {
+    shortLabel: "Utilities",
+    browseGradient:
+      "from-cyan-50 to-sky-100/70 border-sky-200/70 dark:from-cyan-950/70 dark:to-sky-900/45 dark:border-sky-800/60",
+  },
 };
 
 const TOOL_SECTIONS = categories.map((section) => ({ ...section, ...sectionStyles[section.id] }));
@@ -172,7 +197,7 @@ function ResourceIconBox({
   }
 
   return (
-    <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/70 bg-white overflow-hidden shadow-2xs">
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/70 bg-white dark:bg-slate-100 shadow-2xs">
       <img
         src={faviconUrl}
         alt=""
@@ -381,7 +406,7 @@ export function HomePage() {
         }}
         transition={{ type: "spring", stiffness: 340, damping: 26 }}
         className={cn(
-          "fixed left-2 min-[460px]:left-1/2 top-3 z-30 min-[460px]:-translate-x-1/2 md:hidden rounded-full border border-white/70 bg-card/90 px-3.5 py-1.5 shadow-glass backdrop-blur-xl",
+          "fixed left-2 min-[350px]:left-1/2 top-3 z-30 min-[350px]:-translate-x-1/2 md:hidden rounded-full border border-white/70 dark:border-white/15 bg-card/90 px-3.5 py-1.5 shadow-glass backdrop-blur-xl",
           isScrolledDown ? "pointer-events-none" : "pointer-events-auto",
         )}
       >
@@ -412,7 +437,7 @@ export function HomePage() {
         animate={headerAnimate}
         transition={headerTransition}
         style={{ transformOrigin: "50% 50%" }}
-        className="hidden md:block fixed left-4 xl:left-1/2 top-3 z-30 w-[calc(100%-16rem)] xl:w-full xl:-translate-x-1/2 rounded-full border border-white/60 bg-card/80 shadow-glass backdrop-blur-xl overflow-hidden px-4 py-2.5"
+        className="hidden md:block fixed left-4 xl:left-1/2 top-3 z-30 w-[calc(100%-16rem)] xl:w-full xl:-translate-x-1/2 rounded-full border border-white/60 dark:border-white/15 bg-card/80 shadow-glass backdrop-blur-xl overflow-hidden px-4 py-2.5"
       >
         <div className="flex items-center justify-between">
           <Link
@@ -462,11 +487,12 @@ export function HomePage() {
             </span>
           </Link>
 
-          <div className="flex items-center gap-2 mr-2">
+          <div className="flex items-center gap-2 mr-1">
             <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-medium text-primary">
               <Monitor className="h-3.5 w-3.5" />
               No sign-up needed
             </span>
+            <ThemeToggle variant="header-pill" />
           </div>
         </div>
       </motion.header>
@@ -523,7 +549,7 @@ export function HomePage() {
           transition={{ type: "spring", stiffness: 260, damping: 24 }}
           className="relative mx-auto hidden w-full max-w-7xl grid-cols-2 items-center gap-4 overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-br from-card/90 via-card/70 to-secondary/30 p-6 shadow-glass backdrop-blur-md md:grid lg:gap-8 lg:p-10"
         >
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(ellipse_at_center,#dbeafe_0%,transparent_72%)]" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(ellipse_at_center,#dbeafe_0%,transparent_72%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(37,99,235,0.22)_0%,transparent_72%)]" />
           <div className="pointer-events-none absolute -bottom-16 -left-16 size-64 rounded-full bg-accent/10 blur-3xl" />
 
           <div className="relative space-y-4">
@@ -548,7 +574,7 @@ export function HomePage() {
         <div className="hidden md:block space-y-4 max-w-7xl w-full mx-auto">
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600 z-1" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-1" />
               <input
                 type="text"
                 data-cuelume-type=""
@@ -900,10 +926,14 @@ export function HomePage() {
         </p>
       </section>
 
-      {/* Mobile Floating Bottom Search Trigger Pill + Action Install Button */}
+      {/* Mobile Floating Bottom Theme Toggle + Search Trigger Pill + Action Install Button */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 md:hidden px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
         <div className="mx-auto flex max-w-md items-center justify-center gap-2">
-          <div className="pointer-events-auto flex min-w-0 flex-1 max-w-[14rem] items-center gap-1.5 rounded-full border border-white/75 bg-card/90 p-1 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.22)] backdrop-blur-2xl">
+          <ThemeToggle
+            variant="mobile-pill"
+            className="pointer-events-auto shrink-0"
+          />
+          <div className="pointer-events-auto flex min-w-0 flex-1 max-w-[14rem] items-center gap-1.5 rounded-full border border-white/75 dark:border-white/15 bg-card/90 p-1 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.22)] dark:shadow-[0_12px_36px_-8px_rgba(0,0,0,0.65)] backdrop-blur-2xl">
             <button
               type="button"
               data-cuelume-tap=""
@@ -1102,7 +1132,7 @@ export function HomePage() {
                               setSearchQuery("");
                               setIsSearchOpen(false);
                             }}
-                            className="relative flex min-h-24 flex-col justify-between overflow-hidden rounded-2xl border border-slate-300/60 bg-gradient-to-br from-slate-200/70 via-slate-100/80 to-indigo-100/70 p-3.5 text-left shadow-xs transition-transform active:scale-[0.97]"
+                            className="relative flex min-h-24 flex-col justify-between overflow-hidden rounded-2xl border border-slate-300/60 dark:border-slate-700/70 bg-gradient-to-br from-slate-200/70 via-slate-100/80 to-indigo-100/70 dark:from-slate-800/80 dark:via-slate-900/80 dark:to-indigo-950/75 p-3.5 text-left shadow-xs transition-transform active:scale-[0.97]"
                           >
                             <ToolIcon id="category-all" className="ml-auto size-9 shadow-xs" />
                             <div>

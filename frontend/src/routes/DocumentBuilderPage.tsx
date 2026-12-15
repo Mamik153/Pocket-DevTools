@@ -592,7 +592,7 @@ export function DocumentBuilderPage() {
                       }));
                       play("close", { emphasis: "subtle" });
                     }}
-                    className="h-9 w-9 text-muted-foreground hover:text-rose-600"
+                    className="h-9 w-9 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -796,7 +796,7 @@ export function DocumentBuilderPage() {
                       }));
                       play("close", { emphasis: "subtle" });
                     }}
-                    className="h-9 w-9 text-muted-foreground hover:text-rose-600"
+                    className="h-9 w-9 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -981,7 +981,7 @@ export function DocumentBuilderPage() {
                         }));
                         play("close", { emphasis: "subtle" });
                       }}
-                      className="h-9 w-9 text-muted-foreground hover:text-rose-600"
+                      className="h-9 w-9 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -1105,7 +1105,7 @@ export function DocumentBuilderPage() {
                           education: p.education.filter((r) => r.id !== edu.id),
                         }))
                       }
-                      className="h-8 w-8 text-muted-foreground hover:text-rose-600"
+                      className="h-8 w-8 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -1232,7 +1232,7 @@ export function DocumentBuilderPage() {
         </div>
 
         {exportError && (
-          <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700" role="alert">
+          <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300" role="alert">
             {exportError}
           </p>
         )}

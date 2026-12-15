@@ -54,9 +54,9 @@ export function NotFoundIllustration({ className = "w-full max-w-[260px] h-auto 
 
       {/* Browser / pocket window */}
       <g transform="translate(46, 32)">
-        <rect x="0" y="0" width="188" height="116" rx="18" fill="#FFFFFF" fillOpacity="0.94" stroke="#CBD5E1" strokeWidth="1.75" />
+        <rect x="0" y="0" width="188" height="116" rx="18" fillOpacity="0.96" strokeWidth="1.75" className="fill-card stroke-border" />
         <rect x="0" y="0" width="188" height="28" rx="18" fill="url(#nf-grad-soft)" />
-        <line x1="0" y1="28" x2="188" y2="28" stroke="#E2E8F0" strokeWidth="1" />
+        <line x1="0" y1="28" x2="188" y2="28" strokeWidth="1" className="stroke-border" />
         <circle cx="16" cy="14" r="4" fill="#EF4444" opacity="0.85" />
         <circle cx="29" cy="14" r="4" fill="#FBBF24" opacity="0.85" />
         <circle cx="42" cy="14" r="4" fill="#10B981" opacity="0.85" />
@@ -90,7 +90,7 @@ export function NotFoundIllustration({ className = "w-full max-w-[260px] h-auto 
       {/* Floating search badge */}
       <g transform="translate(194, 96)">
         <g className="hero-float-1">
-          <rect x="0" y="0" width="46" height="46" rx="14" fill="#FFFFFF" stroke="url(#nf-grad-1)" strokeWidth="2" />
+          <rect x="0" y="0" width="46" height="46" rx="14" stroke="url(#nf-grad-1)" strokeWidth="2" className="fill-card" />
           <circle cx="21" cy="21" r="8" stroke="#2563EB" strokeWidth="2.5" />
           <path d="M27 27L33 33" stroke="#7C3AED" strokeWidth="2.5" strokeLinecap="round" />
         </g>
@@ -127,9 +127,9 @@ export function ErrorStateIllustration({ className = "w-full max-w-[260px] h-aut
 
       {/* Browser / tool card */}
       <g transform="translate(46, 32)">
-        <rect x="0" y="0" width="188" height="116" rx="18" fill="#FFFFFF" fillOpacity="0.94" stroke="#CBD5E1" strokeWidth="1.75" />
+        <rect x="0" y="0" width="188" height="116" rx="18" fillOpacity="0.96" strokeWidth="1.75" className="fill-card stroke-border" />
         <rect x="0" y="0" width="188" height="28" rx="18" fill="url(#err-grad-soft)" />
-        <line x1="0" y1="28" x2="188" y2="28" stroke="#E2E8F0" strokeWidth="1" />
+        <line x1="0" y1="28" x2="188" y2="28" strokeWidth="1" className="stroke-border" />
         <circle cx="16" cy="14" r="4" fill="#EF4444" opacity="0.9" />
         <circle cx="29" cy="14" r="4" fill="#FBBF24" opacity="0.85" />
         <circle cx="42" cy="14" r="4" fill="#10B981" opacity="0.5" />
@@ -143,7 +143,7 @@ export function ErrorStateIllustration({ className = "w-full max-w-[260px] h-aut
       {/* Floating alert badge */}
       <g transform="translate(194, 94)">
         <g className="hero-float-1">
-          <rect x="0" y="0" width="46" height="46" rx="14" fill="#FFFFFF" stroke="url(#err-grad-1)" strokeWidth="2" />
+          <rect x="0" y="0" width="46" height="46" rx="14" stroke="url(#err-grad-1)" strokeWidth="2" className="fill-card" />
           <path d="M23 14V24" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
           <circle cx="23" cy="31" r="2" fill="#EF4444" />
         </g>

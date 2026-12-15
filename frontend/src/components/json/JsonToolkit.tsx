@@ -414,7 +414,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
                   placeholder="Provide valid JSON on the left to generate TOON output."
                 />
                 {(toonSource === "left" ? leftIssue : rightIssue) ? (
-                  <p className="text-sm text-rose-700">
+                  <p className="text-sm text-rose-700 dark:text-rose-400">
                     Fix malformed JSON in the selected source to generate TOON output.
                   </p>
                 ) : null}
@@ -577,11 +577,11 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
                 {difference.path}
               </p>
               <p className="text-xs">
-                <span className="font-semibold text-rose-600">Left:</span>{" "}
+                <span className="font-semibold text-rose-600 dark:text-rose-400">Left:</span>{" "}
                 <code className="break-all">{difference.left}</code>
               </p>
               <p className="text-xs">
-                <span className="font-semibold text-emerald-600">Right:</span>{" "}
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">Right:</span>{" "}
                 <code className="break-all">{difference.right}</code>
               </p>
             </div>
@@ -608,7 +608,7 @@ export function JsonToolkit({ initialMode = "compare" }: JsonToolkitProps) {
             placeholder="Provide valid JSON in the source editor to generate TOON output."
           />
           {(toonSource === "left" ? leftIssue : rightIssue) ? (
-            <p className="text-sm text-rose-700">
+            <p className="text-sm text-rose-700 dark:text-rose-400">
               Fix malformed JSON in the selected source to generate TOON output.
             </p>
           ) : null}

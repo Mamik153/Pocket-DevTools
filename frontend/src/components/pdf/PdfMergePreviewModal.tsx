@@ -140,7 +140,7 @@ export function PdfMergePreviewModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm md:p-6"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm md:p-6"
         >
           <motion.div
             initial={prefersReducedMotion ? false : { y: 20, scale: 0.98 }}
@@ -348,7 +348,7 @@ export function PdfMergePreviewModal({
                                   onRemovePage(page.id);
                                   play("close", { emphasis: "subtle" });
                                 }}
-                                className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-rose-500/15 hover:text-rose-600"
+                                className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400"
                               >
                                 <X className="h-3.5 w-3.5" />
                               </button>
@@ -364,13 +364,13 @@ export function PdfMergePreviewModal({
                                 startDrag(page.id);
                               }
                             }}
-                            className="relative aspect-[3/4] w-full overflow-hidden bg-white p-2 sm:cursor-grab sm:active:cursor-grabbing"
+                            className="relative aspect-[3/4] w-full overflow-hidden bg-secondary/30 p-2 sm:cursor-grab sm:active:cursor-grabbing"
                           >
                             <img
                               src={page.thumbnailUrl}
                               alt={`${page.fileName} page ${page.sourcePageNumber}`}
                               draggable={false}
-                              className="h-full w-full select-none object-contain"
+                              className="h-full w-full select-none rounded bg-white object-contain shadow-2xs"
                             />
                           </div>
 
@@ -423,21 +423,23 @@ export function PdfMergePreviewModal({
                   {pages.map((page, idx) => (
                     <figure
                       key={page.id}
-                      className="overflow-hidden rounded-2xl border border-border/75 bg-white shadow-sm"
+                      className="overflow-hidden rounded-2xl border border-border/75 bg-card shadow-sm"
                     >
-                      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-600">
-                        <span className="truncate font-semibold">{page.fileName}</span>
+                      <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-secondary/40 px-3.5 py-2 text-xs text-muted-foreground">
+                        <span className="truncate font-semibold text-foreground">{page.fileName}</span>
                         <span className="shrink-0 font-mono tabular-nums">
                           {mode === "merged"
                             ? `Page ${idx + 1} of ${pages.length} (orig p.${page.sourcePageNumber})`
                             : `Page ${page.sourcePageNumber} of ${pages.length}`}
                         </span>
                       </div>
-                      <img
-                        src={page.thumbnailUrl}
-                        alt={`${page.fileName} page ${page.sourcePageNumber}`}
-                        className="w-full h-auto block"
-                      />
+                      <div className="bg-white">
+                        <img
+                          src={page.thumbnailUrl}
+                          alt={`${page.fileName} page ${page.sourcePageNumber}`}
+                          className="w-full h-auto block"
+                        />
+                      </div>
                     </figure>
                   ))}
                 </div>

@@ -58,7 +58,7 @@ export function FeaturedToolCard({
 
         <div
           className={cn(
-            "overflow-hidden rounded-2xl border border-black/5 shadow-sm",
+            "overflow-hidden rounded-2xl border border-black/5 dark:border-white/10 shadow-sm",
             themeBackgrounds[theme],
           )}
         >
@@ -72,20 +72,20 @@ export function FeaturedToolCard({
             className="h-40 w-full select-none object-cover"
           />
 
-          <div className="flex items-center justify-between gap-2.5 bg-white/50 px-3 py-2.5">
+          <div className="flex items-center justify-between gap-2.5 bg-white/55 dark:bg-slate-950/70 backdrop-blur-md px-3 py-2.5">
             <div className="flex min-w-0 items-center gap-2.5">
               <ToolIcon id={tool.id} className="size-10" />
               <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-slate-950">
+                <p className="truncate text-xs font-semibold text-slate-950 dark:text-slate-50">
                   {tool.name}
                 </p>
-                <p className="truncate text-[11px] text-slate-600">
+                <p className="truncate text-[11px] text-slate-700 dark:text-slate-300">
                   {subtitle}
                 </p>
               </div>
             </div>
 
-            <span className="shrink-0 rounded-full bg-white px-3.5 py-1 text-xs font-bold text-slate-900 shadow-xs transition-transform duration-150 group-hover:scale-105">
+            <span className="shrink-0 rounded-full bg-white text-slate-900 dark:bg-slate-900 dark:text-white dark:border dark:border-white/15 px-3.5 py-1 text-xs font-bold shadow-xs transition-transform duration-150 group-hover:scale-105">
               {tool.ctaLabel}
             </span>
           </div>

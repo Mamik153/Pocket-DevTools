@@ -990,7 +990,7 @@ export function MediaTrimmerPage() {
                   )}
 
                   {error && (
-                    <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700" role="alert">
+                    <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300" role="alert">
                       {error}
                     </p>
                   )}
@@ -1040,7 +1040,7 @@ export function MediaTrimmerPage() {
                           {exported.file.name}
                         </p>
                       </div>
-                      <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-700">
+                      <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                         {formatBytes(exported.file.size)}
                       </span>
                     </div>
@@ -1174,7 +1174,7 @@ export function MediaTrimmerPage() {
               </div>
               <div className="text-right">
                 <p className="text-muted-foreground">Exported</p>
-                <p className="mt-0.5 font-mono font-semibold text-emerald-700 tabular-nums">
+                <p className="mt-0.5 font-mono font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                   {formatMediaTime(exported.durationSec)} • {formatBytes(exported.file.size)}
                 </p>
               </div>

@@ -341,7 +341,7 @@ export function QrBarcodePage() {
     <div className="space-y-4">
       {targetStudio === "qr" ? (
         qrGeneration.error ? (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700">
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
             {qrGeneration.error}
           </div>
         ) : (
@@ -375,7 +375,7 @@ export function QrBarcodePage() {
           </motion.div>
         )
       ) : barcodeGeneration.error ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
           {barcodeGeneration.error}
         </div>
       ) : (
@@ -422,7 +422,7 @@ export function QrBarcodePage() {
         className="w-full rounded-xl"
         onClick={() => void copyRawPayload()}
       >
-        {copiedPayload ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+        {copiedPayload ? <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-4 w-4" />}
         {copiedPayload ? "Copied Encoded Text" : "Copy Encoded Payload"}
       </Button>
     </div>
@@ -684,7 +684,7 @@ export function QrBarcodePage() {
                   Barcode Value
                 </label>
                 {barcodeGeneration.result?.checkDigit && (
-                  <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700">
+                  <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                     Check digit: {barcodeGeneration.result.checkDigit}
                   </span>
                 )}
@@ -798,9 +798,9 @@ export function QrBarcodePage() {
           </div>
 
           {lowContrast && (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-900">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
               <span className="flex items-center gap-1.5">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                 Low contrast ({contrastRatio.toFixed(1)}:1). Scanners may struggle.
               </span>
               <Button

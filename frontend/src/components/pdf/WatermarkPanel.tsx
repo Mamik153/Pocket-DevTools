@@ -379,7 +379,7 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
       {pages.length > 0 && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
           {/* Left: Live Page Preview */}
-          <div className="space-y-3 lg:col-span-7">
+          <div className="min-w-0 space-y-3 lg:col-span-7">
             <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2 text-sm">
               <span className="text-xs text-muted-foreground">Preview</span>
               <div className="flex items-center gap-1.5">
@@ -422,7 +422,7 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
                   className="block w-full h-auto select-none"
                 />
                 {renderWatermarkOverlay(currentPage)}
-                <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-md border border-border bg-card/90 px-2.5 py-1 text-xs font-medium text-foreground opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-md border border-border bg-card/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">
                   <Expand className="h-3.5 w-3.5" aria-hidden="true" />
                   Preview
                 </span>
@@ -431,7 +431,7 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
           </div>
 
           {/* Right: Watermark Controls */}
-          <div className="space-y-4 rounded-xl border border-border bg-card p-4 lg:col-span-5">
+          <div className="min-w-0 space-y-4 rounded-xl border border-border bg-card p-4 lg:col-span-5">
             <div className="space-y-1.5">
               <Label htmlFor="wm-text">Watermark text</Label>
               <Input
@@ -634,29 +634,30 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
           }
           pressedOutsideRef.current = false;
         }}
-        className="image-preview-dialog m-auto w-[min(92vw,58rem)] max-h-[90vh] overflow-hidden rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-2xl"
+        className="image-preview-dialog m-auto w-[min(94vw,58rem)] max-h-[90dvh] overflow-hidden rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-2xl"
       >
         {currentPage && (
-          <div className="flex max-h-[90vh] flex-col">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
-              <div className="min-w-0">
+          <div className="flex max-h-[90dvh] flex-col">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+              <div className="min-w-0 flex-1">
                 <h2 id={previewTitleId} className="truncate text-sm font-semibold sm:text-base">
                   {file.name} — Page {currentPage.pageNumber} of {pages.length}
                 </h2>
-                <p className="text-xs text-muted-foreground">
+                <p className="truncate text-xs text-muted-foreground">
                   {currentPageHasWatermark && text.trim()
                     ? `Live "${text.trim()}" watermark preview`
                     : "No watermark on this page range"}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <Button
                   size="sm"
                   onClick={() => void onExport()}
                   disabled={!text.trim() || exporting}
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  Download PDF
+                  <span className="hidden sm:inline">Download PDF</span>
+                  <span className="sm:hidden">Save</span>
                 </Button>
                 <button
                   type="button"
@@ -670,25 +671,27 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
               </div>
             </div>
 
-            <div className="relative flex flex-1 items-center justify-center overflow-auto bg-secondary/30 p-4 sm:p-6">
+            <div className="relative flex min-h-0 flex-1 overflow-hidden bg-secondary/30">
               {previewIdx > 0 && (
                 <button
                   type="button"
                   onClick={() => setPreviewIdx((i) => Math.max(0, i - 1))}
                   aria-label="Previous page"
-                  className="absolute left-3 top-1/2 z-10 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-md transition-transform hover:scale-105"
+                  className="absolute left-2.5 sm:left-3 top-1/2 z-10 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-md backdrop-blur-sm transition-transform hover:scale-105"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
 
-              <div className="relative max-h-[70vh] overflow-hidden rounded-lg border border-border bg-white shadow-sm">
-                <img
-                  src={currentPage.url}
-                  alt={`Page ${currentPage.pageNumber} preview`}
-                  className="block max-h-[70vh] w-auto max-w-full object-contain select-none"
-                />
-                {renderWatermarkOverlay(currentPage)}
+              <div className="flex min-h-[220px] w-full flex-1 items-center justify-center overflow-auto p-4 sm:p-6">
+                <div className="relative max-h-[65dvh] overflow-hidden rounded-lg border border-border bg-white shadow-sm">
+                  <img
+                    src={currentPage.url}
+                    alt={`Page ${currentPage.pageNumber} preview`}
+                    className="block max-h-[65dvh] w-auto max-w-full object-contain select-none"
+                  />
+                  {renderWatermarkOverlay(currentPage)}
+                </div>
               </div>
 
               {previewIdx < pages.length - 1 && (
@@ -696,7 +699,7 @@ export function WatermarkPanel({ onActiveChange }: { onActiveChange?: (active: b
                   type="button"
                   onClick={() => setPreviewIdx((i) => Math.min(pages.length - 1, i + 1))}
                   aria-label="Next page"
-                  className="absolute right-3 top-1/2 z-10 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-md transition-transform hover:scale-105"
+                  className="absolute right-2.5 sm:right-3 top-1/2 z-10 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-md backdrop-blur-sm transition-transform hover:scale-105"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>

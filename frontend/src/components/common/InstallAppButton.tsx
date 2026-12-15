@@ -182,7 +182,7 @@ export function MobileInstallActionButton({
           title="Install Pocket DevTools"
           subtitle="Add to your device for quick standalone access"
           showCloseButton={false}
-          className="bg-linear-to-b from-card/98 via-card/95 to-blue-50/90"
+          className="bg-linear-to-b from-card/98 via-card/95 to-blue-50/90 dark:to-blue-950/90"
         >
           <div className="space-y-4">
             <div className="flex items-center gap-3 rounded-2xl border border-primary/15 bg-primary/5 p-3">
@@ -292,7 +292,7 @@ export function InstallAppButton({ isHomeRoute }: { isHomeRoute: boolean }) {
           initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.94 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="inline-flex items-center gap-1 rounded-full border border-white/65 bg-card/90 p-1 pl-2.5 shadow-glass backdrop-blur-xl"
+          className="inline-flex items-center gap-1 rounded-full border border-white/65 dark:border-white/15 bg-card/90 p-1 pl-2.5 shadow-glass backdrop-blur-xl"
         >
           <button
             type="button"

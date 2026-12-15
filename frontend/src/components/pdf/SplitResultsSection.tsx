@@ -112,7 +112,7 @@ function SplitOutputCard({
         {output.exceedsLimit && (
           <span
             title="This single page exceeds your target file size limit"
-            className="absolute right-2.5 top-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-amber-500/95 px-2 py-0.5 text-[10px] font-bold text-white shadow-2xs"
+            className="absolute right-2.5 top-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-slate-950 shadow-2xs"
           >
             <AlertTriangle className="h-3 w-3" aria-hidden="true" />
             Over limit

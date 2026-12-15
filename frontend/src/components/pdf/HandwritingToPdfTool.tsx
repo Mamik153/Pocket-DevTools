@@ -531,7 +531,7 @@ export function HandwritingToPdfTool({
                   className="block w-full h-auto"
                 />
               )}
-              <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1 rounded-md border border-border bg-card/90 px-2.5 py-1 text-xs font-medium text-foreground opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+              <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1 rounded-md border border-border bg-card/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">
                 <Expand className="h-3.5 w-3.5" aria-hidden="true" />
                 Preview
               </span>

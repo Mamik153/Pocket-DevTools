@@ -221,7 +221,7 @@ export function PromptImproverPage() {
                     width={36}
                     height={36}
                     draggable={false}
-                    className="size-9 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xs"
+                    className="size-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-100 p-1.5 shadow-xs"
                   />
                 ))}
               </span>
@@ -783,7 +783,7 @@ export function PromptImproverPage() {
                 Improve Prompt
               </Button>
             </div>
-            {error ? <p className="text-sm text-rose-700">{error}</p> : null}
+            {error ? <p className="text-sm text-rose-700 dark:text-rose-400">{error}</p> : null}
           </CardContent>
         </Card>
 
@@ -930,9 +930,9 @@ export function PromptImproverPage() {
                         className="flex items-start gap-2 text-xs leading-snug"
                       >
                         {item.severity === "fixed" ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 mt-0.5 text-emerald-600" />
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
                         ) : item.severity === "warning" ? (
-                          <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-600" />
+                          <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                         ) : (
                           <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-primary" />
                         )}

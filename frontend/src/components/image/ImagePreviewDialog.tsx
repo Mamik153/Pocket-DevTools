@@ -152,39 +152,50 @@ export function ImagePreviewDialog({
         }
         pressedOutsideRef.current = false;
       }}
-      className="image-preview-dialog m-auto w-[min(92vw,58rem)] max-h-[90vh] overflow-hidden rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-2xl"
+      className="image-preview-dialog m-auto w-[min(94vw,58rem)] max-h-[90dvh] overflow-hidden rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-2xl"
     >
       {item && (
-        <div className="flex max-h-[90vh] flex-col">
+        <div className="flex max-h-[90dvh] flex-col">
           {/* Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
-            <div className="min-w-0 flex-1">
-              <h2 id={titleId} className="truncate text-sm font-semibold sm:text-base">
-                {item.outputFilename}
-              </h2>
-              <p className="text-xs text-muted-foreground tabular-nums">
-                {item.subtitle ? (
-                  <>
-                    {item.subtitle}
-                    {dimensions ? ` · ${dimensions.width} × ${dimensions.height} px` : ""}
-                  </>
-                ) : originalByteSize !== undefined && outputByteSize !== undefined ? (
-                  <>
-                    {formatBytes(originalByteSize)} → {formatBytes(outputByteSize)}
-                    {deltaPct !== 0 && ` (${deltaPct > 0 ? `+${deltaPct}%` : `${deltaPct}%`})`}
-                    {dimensions ? ` · ${dimensions.width} × ${dimensions.height} px` : ""}
-                  </>
-                ) : (
-                  <>
-                    {outputByteSize !== undefined ? formatBytes(outputByteSize) : ""}
-                    {outputByteSize !== undefined && dimensions ? " · " : ""}
-                    {dimensions ? `${dimensions.width} × ${dimensions.height} px` : ""}
-                  </>
-                )}
-              </p>
+          <div className="flex shrink-0 flex-col gap-2.5 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-start justify-between gap-2 sm:flex-1">
+              <div className="min-w-0 flex-1">
+                <h2 id={titleId} className="truncate text-sm font-semibold sm:text-base">
+                  {item.outputFilename}
+                </h2>
+                <p className="truncate text-xs text-muted-foreground tabular-nums">
+                  {item.subtitle ? (
+                    <>
+                      {item.subtitle}
+                      {dimensions ? ` · ${dimensions.width} × ${dimensions.height} px` : ""}
+                    </>
+                  ) : originalByteSize !== undefined && outputByteSize !== undefined ? (
+                    <>
+                      {formatBytes(originalByteSize)} → {formatBytes(outputByteSize)}
+                      {deltaPct !== 0 && ` (${deltaPct > 0 ? `+${deltaPct}%` : `${deltaPct}%`})`}
+                      {dimensions ? ` · ${dimensions.width} × ${dimensions.height} px` : ""}
+                    </>
+                  ) : (
+                    <>
+                      {outputByteSize !== undefined ? formatBytes(outputByteSize) : ""}
+                      {outputByteSize !== undefined && dimensions ? " · " : ""}
+                      {dimensions ? `${dimensions.width} × ${dimensions.height} px` : ""}
+                    </>
+                  )}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => dialogRef.current?.close()}
+                aria-label="Close image preview"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:hidden"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
               {hasComparison && (
                 <div className="inline-flex rounded-lg border border-border bg-secondary/40 p-0.5 text-xs">
                   <button
@@ -214,28 +225,30 @@ export function ImagePreviewDialog({
                 </div>
               )}
 
-              {onDownload && (
-                <Button size="sm" onClick={() => onDownload(item)}>
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  {downloadLabel}
-                </Button>
-              )}
+              <div className="ml-auto flex items-center gap-2 sm:ml-0">
+                {onDownload && (
+                  <Button size="sm" className="h-8 sm:h-9" onClick={() => onDownload(item)}>
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    {downloadLabel}
+                  </Button>
+                )}
 
-              <button
-                type="button"
-                autoFocus
-                onClick={() => dialogRef.current?.close()}
-                aria-label="Close image preview"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={() => dialogRef.current?.close()}
+                  aria-label="Close image preview"
+                  className="hidden h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:inline-flex"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
 
           {/* Image Stage */}
           <div
-            className={`relative flex flex-1 items-center justify-center overflow-auto p-4 sm:p-6 min-h-[260px] ${
+            className={`relative flex min-h-0 flex-1 overflow-hidden ${
               item.transparentStage === false ? "bg-secondary/30" : "checkerboard-bg"
             }`}
           >
@@ -244,36 +257,38 @@ export function ImagePreviewDialog({
                 type="button"
                 onClick={onPrev}
                 aria-label="Previous image"
-                className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-md transition-transform hover:scale-105"
+                className="absolute left-2.5 sm:left-3 top-1/2 z-10 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-md backdrop-blur-sm transition-transform hover:scale-105"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
 
-            {activeUrl && (
-              <img
-                src={activeUrl}
-                alt={`${viewMode === "primary" ? primaryLabel : secondaryLabel} preview of ${item.name}`}
-                onLoad={(event) => {
-                  if (viewMode === "primary") {
-                    setDimensions({
-                      width: event.currentTarget.naturalWidth,
-                      height: event.currentTarget.naturalHeight,
-                    });
-                  }
-                }}
-                className={`max-h-[65vh] max-w-full rounded-lg object-contain shadow-sm ${
-                  item.transparentStage === false ? "bg-white" : ""
-                }`}
-              />
-            )}
+            <div className="flex min-h-[220px] w-full flex-1 items-center justify-center overflow-auto p-4 sm:p-6">
+              {activeUrl && (
+                <img
+                  src={activeUrl}
+                  alt={`${viewMode === "primary" ? primaryLabel : secondaryLabel} preview of ${item.name}`}
+                  onLoad={(event) => {
+                    if (viewMode === "primary") {
+                      setDimensions({
+                        width: event.currentTarget.naturalWidth,
+                        height: event.currentTarget.naturalHeight,
+                      });
+                    }
+                  }}
+                  className={`max-h-[62dvh] max-w-full rounded-lg object-contain shadow-sm ${
+                    item.transparentStage === false ? "bg-white" : ""
+                  }`}
+                />
+              )}
+            </div>
 
             {hasNext && (
               <button
                 type="button"
                 onClick={onNext}
                 aria-label="Next image"
-                className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-md transition-transform hover:scale-105"
+                className="absolute right-2.5 sm:right-3 top-1/2 z-10 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-md backdrop-blur-sm transition-transform hover:scale-105"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>

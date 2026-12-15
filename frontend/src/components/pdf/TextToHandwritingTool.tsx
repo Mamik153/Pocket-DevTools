@@ -532,7 +532,7 @@ export function TextToHandwritingTool({
                             zoomed ? "w-[135%] max-w-none" : "w-full"
                           }`}
                         />
-                        <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-md border border-border bg-card/90 px-2 py-0.5 text-[11px] font-medium text-foreground opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                        <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-md border border-border bg-card/90 px-2 py-0.5 text-[11px] font-medium text-foreground shadow-sm backdrop-blur sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">
                           <Expand className="h-3 w-3" aria-hidden="true" />
                           Preview
                         </span>
@@ -553,7 +553,7 @@ export function TextToHandwritingTool({
                             zoomed ? "w-[135%] max-w-none" : "w-full"
                           }`}
                         />
-                        <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-md border border-border bg-card/90 px-2 py-0.5 text-[11px] font-medium text-foreground opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                        <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-md border border-border bg-card/90 px-2 py-0.5 text-[11px] font-medium text-foreground shadow-sm backdrop-blur sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">
                           <Expand className="h-3 w-3" aria-hidden="true" />
                           Preview
                         </span>
@@ -572,7 +572,7 @@ export function TextToHandwritingTool({
 
         {/* Right Column: Sticky Style, Ink, Paper/Layout, More Options, Download */}
         {showWorkspace && (
-          <div className="space-y-4 rounded-xl border border-border bg-card p-4 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto">
+          <div className="min-w-0 space-y-4 rounded-xl border border-border bg-card p-4 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto">
             {/* Handwriting Style Cards */}
             <div className="space-y-2">
               <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -664,7 +664,11 @@ export function TextToHandwritingTool({
                   title: INK_COLORS[ink].label,
                   description: { blue: "Everyday notes", black: "Formal documents", green: "Annotations", red: "Corrections" }[ink],
                   selected: options.ink === ink,
-                  icon: <PenLine size={22} color={INK_COLORS[ink].hex} />,
+                  icon: (
+                    <span className="inline-flex size-7 items-center justify-center rounded-full bg-white/95 p-1 shadow-2xs ring-1 ring-border/50">
+                      <PenLine size={16} color={INK_COLORS[ink].hex} />
+                    </span>
+                  ),
                   onSelect: () => setOptions((prev) => ({ ...prev, ink })),
                 })),
               ]}

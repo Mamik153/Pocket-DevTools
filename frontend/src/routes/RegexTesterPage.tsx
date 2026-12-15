@@ -136,7 +136,7 @@ export function RegexTesterPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="max-h-[420px] space-y-2 overflow-y-auto">
-            {result.error ? <p className="text-sm text-rose-700">{result.error}</p> : null}
+            {result.error ? <p className="text-sm text-rose-700 dark:text-rose-400">{result.error}</p> : null}
             {!result.error && result.matches.length === 0 ? (
               <p className="text-sm text-muted-foreground">No matches.</p>
             ) : null}
@@ -158,7 +158,7 @@ export function RegexTesterPage() {
       >
         <div className="space-y-2.5">
           {result.error ? (
-            <p className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+            <p className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
               {result.error}
             </p>
           ) : result.matches.length === 0 ? (

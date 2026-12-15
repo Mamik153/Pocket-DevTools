@@ -373,10 +373,10 @@ export function LoanCalculatorPage() {
             <div className="space-y-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-3.5">
               <div className="flex items-center justify-between text-sm">
                 <label htmlFor="extra-prepayment" className="flex items-center gap-1.5 font-medium">
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+                  <Sparkles className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                   Extra Monthly Prepayment
                 </label>
-                <span className="font-mono text-xs font-bold text-emerald-700">
+                <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
                   +{formatCurrencyValue(extraPrepayment, currency)}/mo
                 </span>
               </div>
@@ -419,7 +419,7 @@ export function LoanCalculatorPage() {
               <motion.div
                 initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="rounded-2xl border border-emerald-500/35 bg-emerald-500/10 p-3.5 text-xs sm:text-sm text-emerald-900"
+                className="rounded-2xl border border-emerald-500/35 bg-emerald-500/10 p-3.5 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200"
               >
                 Prepaying saves{" "}
                 <span className="font-bold">
@@ -573,14 +573,14 @@ export function LoanCalculatorPage() {
                     ? loanResult.yearlySchedule.map((row) => (
                         <tr key={row.year} className="hover:bg-secondary/25">
                           <td className="px-3 py-2 font-sans font-semibold">Year {row.year}</td>
-                          <td className="px-3 py-2 text-right text-blue-600">
+                          <td className="px-3 py-2 text-right text-blue-600 dark:text-blue-400">
                             {formatCurrencyValue(row.principalPaid, currency)}
                           </td>
-                          <td className="px-3 py-2 text-right text-amber-600">
+                          <td className="px-3 py-2 text-right text-amber-600 dark:text-amber-400">
                             {formatCurrencyValue(row.interestPaid, currency)}
                           </td>
                           {extraPrepayment > 0 && (
-                            <td className="px-3 py-2 text-right text-emerald-600">
+                            <td className="px-3 py-2 text-right text-emerald-600 dark:text-emerald-400">
                               {formatCurrencyValue(row.extraPaid, currency)}
                             </td>
                           )}
@@ -592,14 +592,14 @@ export function LoanCalculatorPage() {
                     : loanResult.monthlySchedule.map((row) => (
                         <tr key={row.month} className="hover:bg-secondary/25">
                           <td className="px-3 py-2 font-sans font-medium">Month {row.month}</td>
-                          <td className="px-3 py-2 text-right text-blue-600">
+                          <td className="px-3 py-2 text-right text-blue-600 dark:text-blue-400">
                             {formatCurrencyValue(row.principalPaid, currency)}
                           </td>
-                          <td className="px-3 py-2 text-right text-amber-600">
+                          <td className="px-3 py-2 text-right text-amber-600 dark:text-amber-400">
                             {formatCurrencyValue(row.interestPaid, currency)}
                           </td>
                           {extraPrepayment > 0 && (
-                            <td className="px-3 py-2 text-right text-emerald-600">
+                            <td className="px-3 py-2 text-right text-emerald-600 dark:text-emerald-400">
                               {formatCurrencyValue(row.extraPaid, currency)}
                             </td>
                           )}
@@ -784,10 +784,10 @@ export function LoanCalculatorPage() {
                 </p>
               </div>
               <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                   Interest Earned
                 </p>
-                <p className="mt-1 text-xl font-bold text-emerald-700 tabular-nums">
+                <p className="mt-1 text-xl font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
                   {formatCurrencyValue(compoundResult.totalInterest, currency)}
                 </p>
               </div>
@@ -801,11 +801,11 @@ export function LoanCalculatorPage() {
                     Year {activeCompoundRow.year}
                   </span>
                   <div className="flex flex-wrap gap-3 font-mono tabular-nums">
-                    <span className="text-blue-600">
+                    <span className="text-blue-600 dark:text-blue-400">
                       Invested:{" "}
                       {formatCurrencyValue(activeCompoundRow.totalPrincipalContributed, currency)}
                     </span>
-                    <span className="text-emerald-600">
+                    <span className="text-emerald-600 dark:text-emerald-400">
                       Interest:{" "}
                       {formatCurrencyValue(activeCompoundRow.totalInterestEarned, currency)}
                     </span>

@@ -74,7 +74,7 @@ export function ImageCompressOptions({
         <div className="flex items-center justify-between gap-2">
           <Label className="text-sm font-semibold">Compression Target</Label>
           {isTargetMode && settings.resize.mode === "original" && (
-            <span className="rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-500 border border-emerald-300/50">
+            <span className="rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
               Keeps resolution
             </span>
           )}

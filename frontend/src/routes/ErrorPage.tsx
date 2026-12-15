@@ -121,7 +121,7 @@ export function ErrorPage({ error, reset, standalone = false }: ErrorPageProps) 
                 >
                   {copied ? (
                     <>
-                      <Check className="h-3 w-3 text-emerald-600" aria-hidden="true" />
+                      <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                       <span>Copied</span>
                     </>
                   ) : (

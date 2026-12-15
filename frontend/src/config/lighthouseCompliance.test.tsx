@@ -21,6 +21,15 @@ function readIndexCss(): string {
   return proc.getBuiltinModule("node:fs").readFileSync(new URL("../index.css", import.meta.url), "utf8");
 }
 
+function extractCssBlock(css: string, selector: string): string {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = css.match(new RegExp(`${escaped}\\s*\\{([\\s\\S]*?)\\}`));
+  if (!match) {
+    throw new Error(`Missing CSS block for ${selector}`);
+  }
+  return match[1];
+}
+
 function parseHslVar(css: string, name: string): [number, number, number] {
   const match = css.match(new RegExp(`--${name}:\\s*([\\d.]+)\\s+([\\d.]+)%\\s+([\\d.]+)%`));
   if (!match) {
@@ -79,19 +88,24 @@ describe("Lighthouse & accessibility compliance", () => {
     expect(viteConfigRaw).not.toMatch(/delete\s+bundle\[fileName\]/);
   });
 
-  it("meets WCAG AA (>= 4.5:1) contrast for muted-foreground and primary tokens", () => {
+  it("meets WCAG AA (>= 4.5:1) contrast for muted-foreground and primary tokens in light and dark modes", () => {
     const indexCss = readIndexCss();
-    const bg = parseHslVar(indexCss, "background");
-    const card = parseHslVar(indexCss, "card");
-    const secondary = parseHslVar(indexCss, "secondary");
-    const mutedFg = parseHslVar(indexCss, "muted-foreground");
-    const primary = parseHslVar(indexCss, "primary");
+    for (const selector of [":root", ".dark"]) {
+      const block = extractCssBlock(indexCss, selector);
+      const bg = parseHslVar(block, "background");
+      const card = parseHslVar(block, "card");
+      const secondary = parseHslVar(block, "secondary");
+      const mutedFg = parseHslVar(block, "muted-foreground");
+      const primary = parseHslVar(block, "primary");
+      const primaryFg = parseHslVar(block, "primary-foreground");
 
-    expect(contrastRatio(mutedFg, bg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(mutedFg, card)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(mutedFg, secondary)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(primary, bg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(primary, secondary)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(mutedFg, bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(mutedFg, card)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(mutedFg, secondary)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(primary, bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(primary, secondary)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(primaryFg, primary)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it("renders CardTitle as h2 by default and allows explicit heading level overrides", () => {

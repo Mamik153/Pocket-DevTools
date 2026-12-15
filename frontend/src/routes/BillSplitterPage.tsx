@@ -350,7 +350,7 @@ export function BillSplitterPage() {
       </div>
 
       {targetMode === "equal" && equalResult.roundingSurplus > 0.01 && (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-800">
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-800 dark:text-emerald-200">
           Rounding up collects{" "}
           <span className="font-bold">
             {formatCurrencyValue(equalResult.roundingSurplus, currency)}
@@ -362,7 +362,7 @@ export function BillSplitterPage() {
       {targetMode === "itemized" && (
         <div className="space-y-2">
           {itemizedResult.unassignedSubtotal > 0.01 && (
-            <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-800">
+            <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
               Unassigned items total{" "}
               <span className="font-semibold">
                 {formatCurrencyValue(itemizedResult.unassignedSubtotal, currency)}
@@ -599,7 +599,7 @@ export function BillSplitterPage() {
                         type="button"
                         aria-label={`Remove ${person.name}`}
                         onClick={() => removePerson(person.id)}
-                        className="grid size-10 shrink-0 place-items-center text-lg text-muted-foreground hover:text-rose-600"
+                        className="grid size-10 shrink-0 place-items-center text-lg text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400"
                       >
                         ×
                       </button>
@@ -662,7 +662,7 @@ export function BillSplitterPage() {
                         size="icon"
                         aria-label={`Remove ${item.name}`}
                         onClick={() => removeItem(item.id)}
-                        className="justify-self-end text-muted-foreground hover:text-rose-600"
+                        className="justify-self-end text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -713,7 +713,7 @@ export function BillSplitterPage() {
           <div className="space-y-2.5" data-cuelume-theme="bubble">
             <div className="flex items-center justify-between text-sm">
               <span className="font-medium">Tip Percentage</span>
-              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-700">
+              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
                 {tipPercent}% ({formatCurrencyValue(activeTip, currency)})
               </span>
             </div>

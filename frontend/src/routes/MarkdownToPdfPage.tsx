@@ -433,10 +433,10 @@ export function MarkdownToPdfPage() {
               ) : null}
 
               {shareNotice ? (
-                <p className="text-xs text-emerald-700">{shareNotice}</p>
+                <p className="text-xs text-emerald-700 dark:text-emerald-400">{shareNotice}</p>
               ) : null}
               {shareError ? (
-                <p className="text-xs text-rose-700">{shareError}</p>
+                <p className="text-xs text-rose-700 dark:text-rose-400">{shareError}</p>
               ) : null}
             </CardContent>
           </Card>
@@ -493,7 +493,7 @@ export function MarkdownToPdfPage() {
             </CardHeader>
             <CardContent className="min-h-0 flex-1 overflow-y-auto">
               {exportError ? (
-                <p className="mb-3 text-xs text-rose-700">{exportError}</p>
+                <p className="mb-3 text-xs text-rose-700 dark:text-rose-400">{exportError}</p>
               ) : null}
               <div ref={previewRef} className="p-4 md:p-6">
                 <MarkdownPreview
@@ -536,7 +536,7 @@ export function MarkdownToPdfPage() {
         }
       >
         {exportError ? (
-          <p className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          <p className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
             {exportError}
           </p>
         ) : null}

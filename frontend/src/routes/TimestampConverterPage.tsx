@@ -126,7 +126,7 @@ export function TimestampConverterPage() {
             <div className="flex flex-wrap gap-2">
               <Button onClick={convertEpochToDate}>To Date</Button>
             </div>
-            {epochError ? <p className="text-sm text-rose-700" role="alert">{epochError}</p> : null}
+            {epochError ? <p className="text-sm text-rose-700 dark:text-rose-400" role="alert">{epochError}</p> : null}
             {humanReadable ? (
               <div className="flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-secondary/20 p-2.5">
                 <p className="min-w-0 flex-1 break-words font-mono text-xs">{humanReadable}</p>
@@ -139,7 +139,7 @@ export function TimestampConverterPage() {
                   onClick={() => void copyText("human", humanReadable)}
                 >
                   {copiedKey === "human" ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
@@ -202,7 +202,7 @@ export function TimestampConverterPage() {
               </label>
             </div>
             <Button onClick={convertDateToEpoch}>To Epoch (ms)</Button>
-            {dateError ? <p className="text-sm text-rose-700" role="alert">{dateError}</p> : null}
+            {dateError ? <p className="text-sm text-rose-700 dark:text-rose-400" role="alert">{dateError}</p> : null}
             {convertedEpoch !== null && !dateError ? (
               <div className="flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-secondary/20 p-2.5">
                 <p className="min-w-0 flex-1 font-mono text-xs tabular-nums">
@@ -217,7 +217,7 @@ export function TimestampConverterPage() {
                   onClick={() => void copyText("epoch", convertedEpoch.toString())}
                 >
                   {copiedKey === "epoch" ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
