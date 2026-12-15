@@ -54,7 +54,7 @@ function UuidDrawerList({
         <span
           className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
             isScrambling
-              ? "bg-emerald-500/15 text-emerald-700"
+              ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
               : "bg-secondary text-muted-foreground"
           }`}
         >
@@ -74,12 +74,12 @@ function UuidDrawerList({
                 <span className="min-w-0 flex-1 break-all tabular-nums">
                   <span className="text-foreground">{row.resolved}</span>
                   {row.cipher ? (
-                    <span className="text-emerald-600 font-semibold">{row.cipher}</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{row.cipher}</span>
                   ) : null}
                 </span>
                 <span className="shrink-0 text-muted-foreground">
                   {isRowCopied ? (
-                    <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                    <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                   ) : (
                     <Copy className="h-4 w-4" aria-hidden="true" />
                   )}
@@ -193,7 +193,7 @@ export function UuidGeneratorPage() {
               </Button>
               <Button variant="outline" onClick={() => void copyAll()}>
                 {copied ? (
-                  <Check className="h-4 w-4 text-emerald-600 animate-pop-in" aria-hidden="true" />
+                  <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400 animate-pop-in" aria-hidden="true" />
                 ) : (
                   <Copy className="h-4 w-4" aria-hidden="true" />
                 )}
@@ -230,7 +230,7 @@ export function UuidGeneratorPage() {
               <span
                 className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium transition-colors ${
                   isScrambling
-                    ? "bg-emerald-500/15 text-emerald-700"
+                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                     : "bg-secondary text-muted-foreground"
                 }`}
               >
@@ -256,7 +256,7 @@ export function UuidGeneratorPage() {
                       <span className="select-all truncate tabular-nums">
                         <span className="text-foreground">{row.resolved}</span>
                         {row.cipher && (
-                          <span className="text-emerald-600 font-semibold">{row.cipher}</span>
+                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{row.cipher}</span>
                         )}
                       </span>
                       <button
@@ -266,7 +266,7 @@ export function UuidGeneratorPage() {
                         className="shrink-0 rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
                       >
                         {isRowCopied ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                          <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                         ) : (
                           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
@@ -288,7 +288,7 @@ export function UuidGeneratorPage() {
         rightAction={
           <Button size="sm" variant="outline" onClick={() => void copyAll()} className="h-8 rounded-full px-3 text-xs">
             {copied ? (
-              <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             ) : (
               <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             )}

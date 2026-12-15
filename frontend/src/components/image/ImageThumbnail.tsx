@@ -18,6 +18,15 @@ export function ImageThumbnail({
     return () => URL.revokeObjectURL(next);
   }, [blob]);
 
+  if (!url) {
+    return (
+      <div
+        aria-hidden="true"
+        className={cn("h-12 w-12 shrink-0 rounded-md border border-border bg-secondary/40", className)}
+      />
+    );
+  }
+
   return (
     <img
       src={url}

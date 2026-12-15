@@ -7,6 +7,7 @@ import { SeoManager } from "@/components/seo/SeoManager";
 import { cn } from "@/lib/utils";
 import { FloatingWidgets } from "@/components/widgets/FloatingWidgets";
 import { InstallAppButton } from "@/components/common/InstallAppButton";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { PwaInstallProvider } from "@/hooks/usePwaInstall";
 
 interface HomeState {
@@ -119,6 +120,8 @@ export function AppLayout() {
                 )}
                 Sound
               </button>
+              <span aria-hidden="true">•</span>
+              <ThemeToggle variant="footer" />
               <span aria-hidden="true">•</span>
               <span className="hidden sm:inline">Pocket DevTools • Made with care by</span>
               <span className="sm:hidden"><span className="@max-[19rem]:hidden">Pocket DevTools • </span>By</span>

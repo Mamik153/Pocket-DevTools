@@ -586,7 +586,7 @@ export function FloatingWidgets({ hideShortcuts = false }: { hideShortcuts?: boo
         >
           <div className="flex items-center gap-2">
             <p className="text-sm font-medium">{zone.label}</p>
-            <RelativeTimeZoneLabel className="h-5 rounded-sm border border-violet-600/20 bg-violet-100/70 px-1.5 text-[10px] text-violet-900">
+            <RelativeTimeZoneLabel className="h-5 rounded-sm border border-violet-600/20 bg-violet-100/70 px-1.5 text-[10px] text-violet-900 dark:border-violet-400/25 dark:bg-violet-900/50 dark:text-violet-200">
               {zone.code}
             </RelativeTimeZoneLabel>
           </div>
@@ -600,7 +600,7 @@ export function FloatingWidgets({ hideShortcuts = false }: { hideShortcuts?: boo
   );
 
   const renderCurrencyCard = (onClose: () => void) => (
-    <Card className="pointer-events-auto w-full border-blue-700/20 bg-gradient-to-br from-card via-card to-blue-100/50 shadow-lg shadow-blue-900/10">
+    <Card className="pointer-events-auto w-full border-blue-700/20 bg-gradient-to-br from-card via-card to-blue-100/50 shadow-lg shadow-blue-900/10 dark:border-blue-500/25 dark:to-blue-950/55 dark:shadow-black/40">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -626,7 +626,7 @@ export function FloatingWidgets({ hideShortcuts = false }: { hideShortcuts?: boo
   );
 
   const renderClockCard = (onClose: () => void) => (
-    <Card className="pointer-events-auto w-full border-violet-700/20 bg-gradient-to-br from-card via-card to-violet-100/55 shadow-lg shadow-violet-900/10">
+    <Card className="pointer-events-auto w-full border-violet-700/20 bg-gradient-to-br from-card via-card to-violet-100/55 shadow-lg shadow-violet-900/10 dark:border-violet-500/25 dark:to-violet-950/55 dark:shadow-black/40">
       <CardHeader className="space-y-0 pb-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
@@ -673,7 +673,7 @@ export function FloatingWidgets({ hideShortcuts = false }: { hideShortcuts?: boo
                   void fetchRates(true);
                 }
               }}
-              className="pointer-events-auto inline-flex max-w-full items-center gap-3 rounded-full border border-blue-600/25 bg-gradient-to-r from-card via-card to-blue-100/60 px-3 py-2 shadow-lg shadow-blue-900/10 backdrop-blur-sm"
+              className="pointer-events-auto inline-flex max-w-full items-center gap-3 rounded-full border border-blue-600/25 bg-gradient-to-r from-card via-card to-blue-100/60 px-3 py-2 shadow-lg shadow-blue-900/10 backdrop-blur-sm dark:border-blue-500/30 dark:to-blue-950/60 dark:shadow-black/40"
             >
               <div className="flex items-center gap-1.5 truncate text-xs">
                 <span className="font-semibold">FX:</span>
@@ -725,7 +725,7 @@ export function FloatingWidgets({ hideShortcuts = false }: { hideShortcuts?: boo
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: -8 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
-              className="pointer-events-auto inline-flex max-w-full items-center gap-3 rounded-full border border-violet-600/25 bg-gradient-to-r from-card via-card to-violet-100/65 px-3 py-2 shadow-lg shadow-violet-900/10 backdrop-blur-sm"
+              className="pointer-events-auto inline-flex max-w-full items-center gap-3 rounded-full border border-violet-600/25 bg-gradient-to-r from-card via-card to-violet-100/65 px-3 py-2 shadow-lg shadow-violet-900/10 backdrop-blur-sm dark:border-violet-500/30 dark:to-violet-950/60 dark:shadow-black/40"
             >
               <p className="truncate text-xs">
                 <span className="font-semibold">Clock:</span>{" "}
@@ -764,7 +764,7 @@ export function FloatingWidgets({ hideShortcuts = false }: { hideShortcuts?: boo
       <div
         hidden={hideShortcuts && !mobilePanel}
         data-cuelume-theme="bubble"
-        className="fixed right-3.5 sm:right-4 top-[calc(1.1875rem+env(safe-area-inset-top))] sm:top-[calc(1.3125rem+env(safe-area-inset-top))] z-30 flex md:hidden items-center gap-1 rounded-full border border-white/60 bg-card/85 p-1 shadow-glass backdrop-blur-xl"
+        className="fixed right-3.5 sm:right-4 top-[calc(1.1875rem+env(safe-area-inset-top))] sm:top-[calc(1.3125rem+env(safe-area-inset-top))] z-30 flex md:hidden items-center gap-1 rounded-full border border-white/60 dark:border-white/15 bg-card/85 p-1 shadow-glass backdrop-blur-xl"
       >
         <button
           type="button"
@@ -811,7 +811,7 @@ export function FloatingWidgets({ hideShortcuts = false }: { hideShortcuts?: boo
         onClose={() => setMobilePanel(null)}
         title="INR Conversion"
         subtitle="Latest available exchange rates"
-        className="bg-gradient-to-b from-card/98 via-card/95 to-blue-50/90"
+        className="bg-gradient-to-b from-card/98 via-card/95 to-blue-50/90 dark:to-blue-950/90"
       >
         {renderCurrencyContent("-mobile")}
       </MobileBottomDrawer>
@@ -821,7 +821,7 @@ export function FloatingWidgets({ hideShortcuts = false }: { hideShortcuts?: boo
         onClose={() => setMobilePanel(null)}
         title="World Clock"
         subtitle="Live time across key regions"
-        className="bg-gradient-to-b from-card/98 via-card/95 to-violet-50/90"
+        className="bg-gradient-to-b from-card/98 via-card/95 to-violet-50/90 dark:to-violet-950/90"
       >
         {renderClockContent()}
       </MobileBottomDrawer>

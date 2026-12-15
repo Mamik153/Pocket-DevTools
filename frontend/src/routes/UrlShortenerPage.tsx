@@ -176,7 +176,7 @@ export function UrlShortenerPage() {
               </Button>
             </div>
 
-            {error ? <p className="text-sm text-rose-700" role="alert">{error}</p> : null}
+            {error ? <p className="text-sm text-rose-700 dark:text-rose-400" role="alert">{error}</p> : null}
           </CardContent>
         </Card>
 

@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.4] - 2026-12-15
+
+### Added
+
+- **Light and dark theme toggle** switches between light and dark mode across every page and tool, using an expanding ripple animation from the toggle button.
+- **Mobile home** places the theme toggle to the left of the bottom search bar, while desktop views include it in the floating home header and site footer.
+- **Theme preferences** save in browser storage under `preferences` and apply before initial paint to prevent flashing on reload.
+
+### Fixed
+
+- **Image and PDF preview modals** fit cleanly on mobile screens with full dark-mode styling, readable headers, visible close buttons, and anchored navigation controls.
+- **Watermark PDF and Text to Handwriting** stay within mobile screen bounds without horizontal overflow.
+- **Tool alerts, editors, badges, and illustrations** preserve contrast and readability in dark mode.
+
 ## [0.4.3] - 2026-12-14
 
 ### Added

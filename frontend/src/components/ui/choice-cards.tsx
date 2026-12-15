@@ -96,7 +96,7 @@ export function ChoiceCards({ label, choices, featured }: ChoiceCardsProps) {
             className={cn(
               "flex shrink-0 snap-center md:snap-start flex-col rounded-2xl border text-left shadow-xs transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary active:bg-secondary",
               featured ? "w-[min(81%,15rem)] gap-1.5 p-3.5" : "w-[min(74%,10rem)] gap-1 p-3",
-              choice.selected ? "border-primary bg-blue-50 ring-1 ring-inset ring-primary/20" : "border-border bg-card hover:border-primary/50",
+              choice.selected ? "border-primary bg-blue-50 dark:bg-primary/15 ring-1 ring-inset ring-primary/20" : "border-border bg-card hover:border-primary/50",
             )}
           >
             <span className="flex w-full items-center justify-between gap-1">

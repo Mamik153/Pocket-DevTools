@@ -189,7 +189,7 @@ export function MarkdownTtsDynamicIsland({
           }
           className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-[60] w-[min(calc(100vw-1rem),34rem)] -translate-x-1/2 md:bottom-auto md:top-8"
         >
-          <div className="flex items-center gap-1.5 rounded-full border border-white/70 bg-card px-2 py-1.5 shadow-glass backdrop-blur-xl sm:gap-2 sm:px-2.5">
+          <div className="flex items-center gap-1.5 rounded-full border border-white/70 dark:border-white/15 bg-card px-2 py-1.5 shadow-glass backdrop-blur-xl sm:gap-2 sm:px-2.5">
             <span
               className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary sm:flex"
               aria-hidden="true"
@@ -393,7 +393,7 @@ export function MarkdownTtsDynamicIsland({
 
           {tts.error ? (
             <p
-              className="mx-auto mt-1.5 w-fit max-w-full rounded-full border border-rose-200 bg-rose-50/95 px-3 py-1 text-center text-[11px] font-medium text-rose-700 shadow-xs backdrop-blur-md"
+              className="mx-auto mt-1.5 w-fit max-w-full rounded-full border border-rose-200 bg-rose-50/95 px-3 py-1 text-center text-[11px] font-medium text-rose-700 shadow-xs backdrop-blur-md dark:border-rose-500/35 dark:bg-rose-950/90 dark:text-rose-200"
               role="status"
             >
               {tts.error}

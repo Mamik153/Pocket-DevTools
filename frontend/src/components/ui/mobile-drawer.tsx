@@ -223,7 +223,7 @@ export function MobileBottomDrawer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 z-40 bg-foreground/30 backdrop-blur-xs md:hidden"
+            className="fixed inset-0 z-40 bg-slate-950/40 dark:bg-black/65 backdrop-blur-xs md:hidden"
           />
           <motion.div
             key="bottom-drawer-sheet"
@@ -239,7 +239,7 @@ export function MobileBottomDrawer({
             dragElastic={{ top: 0.06, bottom: 0.45 }}
             onDragEnd={handleDragEnd}
             className={cn(
-              "fixed inset-x-2.5 bottom-[max(0.625rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-[30px] border border-white/70 bg-card/95 p-5 shadow-[0_24px_64px_-12px_rgba(15,23,42,0.35)] backdrop-blur-2xl md:hidden",
+              "fixed inset-x-2.5 bottom-[max(0.625rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-[30px] border border-white/70 dark:border-white/15 bg-card/95 p-5 shadow-[0_24px_64px_-12px_rgba(15,23,42,0.35)] dark:shadow-[0_24px_64px_-12px_rgba(0,0,0,0.7)] backdrop-blur-2xl md:hidden",
               className,
             )}
           >

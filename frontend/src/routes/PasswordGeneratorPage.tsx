@@ -207,12 +207,12 @@ const formatEntropy = (entropy: number) => `${Math.round(entropy)} bits`;
 
 const getStrength = (entropy: number) => {
   if (entropy >= 90)
-    return { label: "Very strong", toneClass: "text-emerald-700", barClass: "bg-emerald-500", pct: 100 };
+    return { label: "Very strong", toneClass: "text-emerald-700 dark:text-emerald-400", barClass: "bg-emerald-500", pct: 100 };
   if (entropy >= 70)
-    return { label: "Strong", toneClass: "text-green-700", barClass: "bg-green-500", pct: 78 };
+    return { label: "Strong", toneClass: "text-green-700 dark:text-green-400", barClass: "bg-green-500", pct: 78 };
   if (entropy >= 50)
-    return { label: "Moderate", toneClass: "text-amber-700", barClass: "bg-amber-500", pct: 52 };
-  return { label: "Weak", toneClass: "text-rose-700", barClass: "bg-rose-500", pct: 26 };
+    return { label: "Moderate", toneClass: "text-amber-700 dark:text-amber-400", barClass: "bg-amber-500", pct: 52 };
+  return { label: "Weak", toneClass: "text-rose-700 dark:text-rose-400", barClass: "bg-rose-500", pct: 26 };
 };
 
 export function PasswordGeneratorPage() {
@@ -417,14 +417,14 @@ export function PasswordGeneratorPage() {
               </Button>
               <Button variant="secondary" onClick={copyToClipboard} disabled={!password}>
                 {copied ? (
-                  <Check className="mr-2 h-4 w-4 text-emerald-600 animate-pop-in" />
+                  <Check className="mr-2 h-4 w-4 text-emerald-600 dark:text-emerald-400 animate-pop-in" />
                 ) : (
                   <Copy className="mr-2 h-4 w-4" />
                 )}
                 {copied ? "Copied" : "Copy"}
               </Button>
             </div>
-            {error ? <p className="text-sm text-rose-700">{error}</p> : null}
+            {error ? <p className="text-sm text-rose-700 dark:text-rose-400">{error}</p> : null}
           </CardContent>
         </Card>
       </section>
@@ -443,7 +443,7 @@ export function PasswordGeneratorPage() {
             className="h-8 rounded-full px-3 text-xs"
           >
             {copied ? (
-              <Check className="h-3.5 w-3.5 text-emerald-600" />
+              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
             ) : (
               <Copy className="h-3.5 w-3.5" />
             )}

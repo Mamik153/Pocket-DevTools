@@ -10,6 +10,25 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Pocket DevTools" />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("preferences");
+        if (!raw) return;
+        var prefs = JSON.parse(raw);
+        if (prefs && prefs.theme === "dark") {
+          var root = document.documentElement;
+          root.classList.add("dark");
+          root.dataset.theme = "dark";
+          root.style.colorScheme = "dark";
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", "#080d17");
+          var apple = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+          if (apple) apple.setAttribute("content", "black-translucent");
+        }
+      } catch (_) {}
+    })();
+  </script>
   <link rel="icon" type="image/x-icon" href="/logo.ico" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />

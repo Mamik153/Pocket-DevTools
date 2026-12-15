@@ -437,7 +437,7 @@ export function RedactPanel({ onActiveChange }: { onActiveChange?: (active: bool
 
       {/* Hidden metadata notice */}
       {scanResult && scanResult.metadataFindings.length > 0 && (
-        <div className="animate-pop-in flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-950">
+        <div className="animate-pop-in flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-950 dark:text-amber-200">
           <ShieldAlert className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
           <span>
             <strong>Hidden metadata detected</strong> (

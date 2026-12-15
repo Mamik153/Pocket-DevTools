@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { bind } from "cuelume";
 import { RouterProvider } from "@tanstack/react-router";
 import { router } from "@/router";
+import { ThemeProvider } from "@/hooks/useTheme";
 import { AppErrorBoundary } from "@/routes/ErrorPage";
 
 export default function App() {
@@ -9,7 +10,9 @@ export default function App() {
 
   return (
     <AppErrorBoundary>
-      <RouterProvider router={router} />
+      <ThemeProvider>
+        <RouterProvider router={router} />
+      </ThemeProvider>
     </AppErrorBoundary>
   );
 }

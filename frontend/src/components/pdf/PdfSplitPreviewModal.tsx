@@ -144,7 +144,7 @@ export function PdfSplitPreviewModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm md:p-6"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm md:p-6"
         >
           <motion.div
             initial={prefersReducedMotion ? false : { y: 20, scale: 0.98 }}
@@ -292,8 +292,8 @@ export function PdfSplitPreviewModal({
                         className={cn(
                           "flex shrink-0 snap-center items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors",
                           selected
-                            ? "bg-primary text-primary-foreground shadow-xs"
-                            : "border border-border/70 bg-card text-muted-foreground hover:text-foreground",
+                            ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                            : "border-border/70 bg-card text-muted-foreground hover:text-foreground",
                         )}
                       >
                         <FileText className="size-5" aria-hidden="true" />
@@ -376,11 +376,11 @@ export function PdfSplitPreviewModal({
                       key={page.pageNumber}
                       className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs"
                     >
-                      <div className="aspect-[3/4] w-full bg-white p-2">
+                      <div className="aspect-[3/4] w-full bg-secondary/30 p-2">
                         <img
                           src={page.url}
                           alt={`${activeOutput.fileName} page ${page.pageNumber}`}
-                          className="h-full w-full object-contain"
+                          className="h-full w-full rounded bg-white object-contain shadow-2xs"
                         />
                       </div>
                       <figcaption className="border-t border-border/50 px-2.5 py-1.5 text-center text-[11px] font-medium text-muted-foreground tabular-nums">
@@ -394,19 +394,21 @@ export function PdfSplitPreviewModal({
                   {pages.map((page) => (
                     <figure
                       key={page.pageNumber}
-                      className="overflow-hidden rounded-2xl border border-border/75 bg-white shadow-sm"
+                      className="overflow-hidden rounded-2xl border border-border/75 bg-card shadow-sm"
                     >
-                      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-600">
-                        <span className="truncate font-semibold">{activeOutput.fileName}</span>
+                      <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-secondary/40 px-3.5 py-2 text-xs text-muted-foreground">
+                        <span className="truncate font-semibold text-foreground">{activeOutput.fileName}</span>
                         <span className="shrink-0 font-mono tabular-nums">
                           Page {page.pageNumber} of {pages.length}
                         </span>
                       </div>
-                      <img
-                        src={page.url}
-                        alt={`${activeOutput.fileName} page ${page.pageNumber}`}
-                        className="block h-auto w-full"
-                      />
+                      <div className="bg-white">
+                        <img
+                          src={page.url}
+                          alt={`${activeOutput.fileName} page ${page.pageNumber}`}
+                          className="block h-auto w-full"
+                        />
+                      </div>
                     </figure>
                   ))}
                 </div>

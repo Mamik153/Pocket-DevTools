@@ -733,7 +733,7 @@ export function SplitPanel({
                         onClick={() =>
                           setRangeRows((curr) => curr.filter((item) => item.id !== row.id))
                         }
-                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-rose-500/15 hover:text-rose-600"
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -1408,7 +1408,7 @@ export function SplitPanel({
                       type="button"
                       aria-label={`Delete page ${pos}`}
                       onClick={() => toggleDeletePage(page.id)}
-                      className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-rose-500/15 hover:text-rose-600"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -1432,7 +1432,7 @@ export function SplitPanel({
                     }
                   }}
                   className={cn(
-                    "relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden bg-white p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden bg-secondary/30 p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     (isExtractPick || mode === "layout") && "cursor-pointer",
                   )}
                 >
@@ -1447,7 +1447,7 @@ export function SplitPanel({
                             ? `rotate(${page.rotationDelta}deg)`
                             : undefined,
                       }}
-                      className="max-h-full max-w-full select-none object-contain transition-transform duration-200"
+                      className="max-h-full max-w-full select-none rounded bg-white object-contain shadow-2xs transition-transform duration-200"
                     />
                   ) : (
                     <Loader2 className="h-5 w-5 animate-spin text-muted-foreground/60" />
@@ -1896,7 +1896,7 @@ export function SplitPanel({
               {failure}
             </p>
           )}
-          <div className="rounded-2xl border border-border/80 bg-card p-3.5">
+          <div className="min-w-0 rounded-2xl border border-border/80 bg-card p-3.5">
             {renderModeConfig()}
           </div>
 

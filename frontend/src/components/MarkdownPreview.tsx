@@ -122,7 +122,7 @@ export function MarkdownPreview({ markdown, activeSources, lineOffset = 0 }: Mar
 
   // Keep the rendered document stable as playback advances.
   return useMemo(() => (
-    <div ref={viewerRef} className="markdown-viewer min-w-0 max-w-none prose prose-stone prose-headings:font-semibold prose-a:text-primary hover:prose-a:text-accent prose-code:break-words">
+    <div ref={viewerRef} className="markdown-viewer min-w-0 max-w-none prose prose-stone dark:prose-invert prose-headings:font-semibold prose-a:text-primary hover:prose-a:text-accent prose-code:break-words">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         // plainText keeps these as text nodes so String(children) can read the
